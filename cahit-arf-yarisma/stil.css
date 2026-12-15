@@ -116,15 +116,15 @@ button, input { font: inherit; }
 }
 .ust-bar { display: flex; align-items: center; gap: 2vw; }
 .marka { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.logo-rozet {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: #fff; border-radius: 12px; padding: 6px 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+/* logo: arka plansız, koyu zeminde okunsun diye beyaz */
+.logo-rozet { display: inline-flex; align-items: center; justify-content: center; }
+.logo-rozet img {
+  display: block; height: 50px; width: auto;
+  filter: brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0, 0, 0, .45));
 }
-.logo-rozet img { display: block; height: 40px; width: auto; }
-.logo-rozet.buyuk { padding: 10px 20px; border-radius: 16px; margin-bottom: 1.6vh; }
+.logo-rozet.buyuk { margin-bottom: 1.6vh; }
 .logo-rozet.buyuk img { height: clamp(44px, 6.5vh, 80px); }
-.kapak-logo { padding: 10px 18px; border-radius: 16px; margin-bottom: 1.4em; display: flex; width: fit-content; }
+.kapak-logo { margin-bottom: 1.4em; display: flex; width: fit-content; }
 .kapak-logo img { height: clamp(48px, 7vh, 80px); }
 .marka .portre {
   width: 52px; height: 52px; object-fit: cover; object-position: top;
@@ -241,6 +241,10 @@ button, input { font: inherit; }
 .sure-halka.ek-anim { animation: ekPop .5s ease; }
 @keyframes titre { 50% { transform: scale(1.08); } }
 @keyframes ekPop { 40% { transform: scale(1.08); filter: drop-shadow(0 0 30px #2ecc71); } }
+.muzik-adi {
+  color: var(--soluk); font-size: clamp(12px, .95vw, 16px); letter-spacing: .04em;
+  margin-top: -1vh;
+}
 .sure-dugmeler { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .sure-dugmeler .dugme { width: 100%; }
 

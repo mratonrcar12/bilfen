@@ -88,8 +88,34 @@
   });
 
   // ---------------- süre ----------------
-  const zm = { toplam: 0, kalan: 0, bitis: 0, calisiyor: false, bitti: false, raf: 0 };
-  const muzik = $("sureMuzik");
+  const zm = { toplam: 0, kalan: 0, bitis: 0, calisiyor: false, bitti: false, raf: 0, muzikBasladi: false };
+
+  // ---- süre müziği: her soruda farklı parça (muzik.js) ya da sorular.js'de verilen dosya ----
+  const dosyaCalar = $("sureMuzik");
+  const calar = {
+    kaynak(i) {
+      const m = SORULAR[i].muzik;
+      if (typeof m === "string") return { dosya: m };
+      return { parca: typeof m === "number" ? m - 1 : i };
+    },
+    ad(i) {
+      const k = this.kaynak(i);
+      return k.dosya ? k.dosya.split("/").pop().replace(/\.[^.]+$/, "") : Muzik.parcaAdi(k.parca);
+    },
+    cal(devam) {
+      if (!d.ses) return;
+      sesKilidiAc();
+      const k = this.kaynak(d.soru);
+      if (k.dosya) {
+        if (dosyaCalar.getAttribute("src") !== k.dosya) dosyaCalar.src = k.dosya;
+        if (!devam) dosyaCalar.currentTime = 0;
+        dosyaCalar.play().catch(() => {});
+      } else if (ac) {
+        devam ? Muzik.devam(ac, k.parca) : Muzik.baslat(ac, k.parca);
+      }
+    },
+    dur() { dosyaCalar.pause(); Muzik.durdur(); },
+  };
 
   function sureKur(saniye) {
     cancelAnimationFrame(zm.raf);
@@ -97,7 +123,9 @@
     zm.kalan = zm.toplam;
     zm.calisiyor = false;
     zm.bitti = false;
-    muzik.pause(); muzik.currentTime = 0;
+    zm.muzikBasladi = false;
+    calar.dur();
+    Muzik.sonOn(false);
     sureCiz();
   }
   function sureBaslat() {
@@ -105,7 +133,8 @@
     zm.calisiyor = true;
     zm.bitti = false;
     zm.bitis = performance.now() + zm.kalan;
-    if (d.ses) muzik.play().catch(() => {});
+    calar.cal(zm.muzikBasladi);
+    zm.muzikBasladi = true;
     dongu();
   }
   function sureDuraklat() {
@@ -113,12 +142,13 @@
     zm.kalan = Math.max(0, zm.bitis - performance.now());
     zm.calisiyor = false;
     cancelAnimationFrame(zm.raf);
-    muzik.pause();
+    calar.dur();
     sureCiz();
   }
   function dongu() {
     zm.kalan = Math.max(0, zm.bitis - performance.now());
     if (zm.kalan <= 0) return sureBitti(true);
+    Muzik.sonOn(zm.kalan <= 10000);
     sureCiz();
     zm.raf = requestAnimationFrame(dongu);
   }
@@ -127,7 +157,7 @@
     zm.kalan = 0;
     zm.calisiyor = false;
     zm.bitti = true;
-    muzik.pause();
+    calar.dur();
     if (sesli && d.ses) zil();
     sureCiz();
     $("ekranSoru").classList.add("degerlendir");
@@ -188,6 +218,7 @@
     const s = SORULAR[i];
     $("soruSayac").textContent = `Soru ${i + 1} / ${SORULAR.length}`;
     $("soruNo").textContent = i + 1;
+    $("muzikAdi").textContent = "♪ " + calar.ad(i);
     const m = $("soruMetni");
     m.innerHTML = s.soru;
     m.style.animation = "none"; void m.offsetWidth; m.style.animation = "belir .5s ease";
@@ -308,7 +339,7 @@
   $("dSifirla").addEventListener("click", sifirla);
   $("dSes").addEventListener("click", () => {
     d.ses = !d.ses; kaydet(); sesDugmesi();
-    if (!d.ses) muzik.pause(); else if (zm.calisiyor) muzik.play().catch(() => {});
+    if (!d.ses) calar.dur(); else if (zm.calisiyor) calar.cal(true);
   });
   $("dTamEkran").addEventListener("click", tamEkran);
   function sesDugmesi() { $("dSes").textContent = d.ses ? "🔊" : "🔇"; }

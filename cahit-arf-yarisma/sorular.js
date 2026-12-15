@@ -16,7 +16,11 @@ const AYARLAR = {
   takimlar: ["1. Grup", "2. Grup", "3. Grup", "4. Grup", "5. Grup"],
 };
 
-// soru ve cevap alanlarında HTML kullanılabilir
+// soru ve cevap alanlarında HTML kullanılabilir.
+// SÜRE MÜZİĞİ: her soru sırayla farklı bir parça çalar (Gerilim, Düşünce, Saat,
+// Merak, Matematik, Dedektif). Bir soruya özel seçmek için o soruya ekleyin:
+//   muzik: 3                      → 3. parça (Saat)
+//   muzik: "assets/benim.mp3"     → kendi müzik dosyanız
 const SORULAR = [
   {
     soru: "Okunuşunda <b>N</b> harfi bulunmayan üç basamaklı en büyük sayı kaçtır?",

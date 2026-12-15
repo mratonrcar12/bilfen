@@ -29,6 +29,11 @@ Puanlar tarayıcıda saklanır; sayfa yenilense de kaybolmaz. **↺** düğmesi 
 ## Düzenleme
 Sorular, süre (45 sn), ek süre (10 sn), doğru puanı (10) ve takım adları **`sorular.js`** dosyasındadır.
 
+## Süre müzikleri
+Süre akarken her soruda sırayla farklı bir parça çalar: **Gerilim, Düşünce, Saat, Merak, Matematik, Dedektif**.
+Parçalar `muzik.js` içinde tarayıcıda üretilir (dosya gerekmez, telif sorunu yoktur). Son 10 saniyede tempo
+artar ve kalp atışı eklenir. Bir soruya özel parça ya da kendi müzik dosyanızı `sorular.js`'de `muzik:` alanıyla seçebilirsiniz.
+
 ## Tanıtım videosu (önemli)
 `assets/tanitim.mp4`, sunumdaki 105 MB'lık videonun sıkıştırılmış hâlidir (45 MB, 720p). GitHub tek dosyada 100 MB üstünü kabul etmez; videoyu değiştirirseniz bu sınırın altında tutun.
 
