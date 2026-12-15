@@ -36,10 +36,9 @@ Sorular, süre (45 sn), ek süre (10 sn), doğru puanı (10) ve takım adları *
 - **YouTube / Drive yerine** videoyu sıkıştırıp (100 MB altı, örn. HandBrake ile) `assets/` içine koyup `.gitignore`'daki satırı silin.
 - **Etkinlik günü yedek:** Video bulunamazsa açılış ekranında **"Bilgisayardan video seç"** düğmesi çıkar; dosyayı doğrudan seçip oynatabilirsiniz.
 
-## GitHub Pages ile yayınlama
-1. GitHub'da yeni bir depo açın (örn. `cahit-arf-yarisma`).
-2. Bu klasördeki dosyaları yükleyin (`git push` ya da web arayüzünde *Add file → Upload files*).
-3. *Settings → Pages → Source: Deploy from a branch → `main` / root* seçin.
-4. Birkaç dakika sonra site `https://KULLANICI.github.io/cahit-arf-yarisma/` adresinde açılır.
+## Yayın adresi
+Bu proje `bilfen` deposunun `cahit-arf-yarisma/` klasöründedir. GitHub Pages açıksa
+(*Settings → Pages → Deploy from a branch → `main` / root*) site şu adreste çalışır:
+https://mratonrcar12.github.io/bilfen/cahit-arf-yarisma/
 
 Yerelde denemek için klasörde: `python -m http.server` → http://localhost:8000
