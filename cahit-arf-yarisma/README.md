@@ -30,11 +30,9 @@ Puanlar tarayıcıda saklanır; sayfa yenilense de kaybolmaz. **↺** düğmesi 
 Sorular, süre (45 sn), ek süre (10 sn), doğru puanı (10) ve takım adları **`sorular.js`** dosyasındadır.
 
 ## Tanıtım videosu (önemli)
-`assets/tanitim.mp4` **105 MB**'tır; GitHub tek dosyada **100 MB** üstünü kabul etmez, bu yüzden `.gitignore` ile depodan hariç tutuldu. Seçenekler:
+`assets/tanitim.mp4`, sunumdaki 105 MB'lık videonun sıkıştırılmış hâlidir (45 MB, 720p). GitHub tek dosyada 100 MB üstünü kabul etmez; videoyu değiştirirseniz bu sınırın altında tutun.
 
-- **GitHub Release (önerilen):** Depoda *Releases → Draft a new release* açın, `tanitim.mp4`'ü ek olarak yükleyin (2 GB'a kadar). Dosyanın indirme bağlantısını kopyalayıp `sorular.js` içindeki `videoAdresi` satırına yazın.
-- **YouTube / Drive yerine** videoyu sıkıştırıp (100 MB altı, örn. HandBrake ile) `assets/` içine koyup `.gitignore`'daki satırı silin.
-- **Etkinlik günü yedek:** Video bulunamazsa açılış ekranında **"Bilgisayardan video seç"** düğmesi çıkar; dosyayı doğrudan seçip oynatabilirsiniz.
+**Yedek:** Video yüklenemezse açılış ekranında **"Bilgisayardan video seç"** düğmesi çıkar; dosyayı doğrudan seçip oynatabilirsiniz.
 
 ## Yayın adresi
 Bu proje `bilfen` deposunun `cahit-arf-yarisma/` klasöründedir. GitHub Pages açıksa
