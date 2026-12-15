@@ -29,11 +29,14 @@
   video.addEventListener("error", () => { $("videoHata").hidden = false; });
   $("videoOynat").addEventListener("click", () => {
     $("videoKapak").hidden = true;
-    $("videoBasla").hidden = false;
     video.currentTime = 0;
     video.play().catch(() => { $("videoKapak").hidden = false; $("videoHata").hidden = false; });
   });
-  video.addEventListener("ended", () => $("videoBasla").classList.add("vurgu"));
+  // video bitince grup isimleri sahnesine geç; yarışma oradaki "Yarışmayı Başlat" ile başlar
+  video.addEventListener("ended", () => {
+    takimEkrani();
+    $("videoKapak").hidden = false;   // geri dönülürse kapak hazır olsun
+  });
   video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
   $("videoDosya").addEventListener("change", (e) => {
     const f = e.target.files[0];
@@ -94,6 +97,7 @@
   });
   $("dTakimBasla").addEventListener("click", () => {
     tamEkranaGir();   // grup ekranında tam ekrandan çıkıldıysa yeniden gir
+    sesKilidiAc();    // video bitişiyle gelindiyse sesi bu tıklamada aç
     takimlariKaydet();
     sorulaGec();
   });
@@ -373,8 +377,6 @@
     takimlariCiz();
     sureKur(AYARLAR.soruSuresi);   // tüm müzikleri de durdurur
     $("videoKapak").hidden = false;
-    $("videoBasla").hidden = true;
-    $("videoBasla").classList.remove("vurgu");
     ekranGoster("ekranVideo");
   }
 

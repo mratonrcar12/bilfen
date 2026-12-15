@@ -100,18 +100,12 @@ button, input { font: inherit; }
   background: rgba(255, 77, 94, .14); border: 1px solid rgba(255, 77, 94, .45);
   display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
 }
-.video-basla {
-  position: absolute; right: 3vw; bottom: 3vw;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
-}
 .kose-tam-ekran {
   position: absolute; top: 18px; right: 18px; z-index: 5;
   padding: .3em .55em; font-size: 18px; line-height: 1;
   opacity: .55; transition: opacity .2s;
 }
 .kose-tam-ekran:hover, .kose-tam-ekran:focus-visible { opacity: 1; }
-.video-basla.vurgu { animation: nabiz 1.4s ease-in-out infinite; }
-@keyframes nabiz { 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(70, 150, 255, .9); } }
 
 /* ---------- 2) soru ekranı ---------- */
 #ekranSoru {
