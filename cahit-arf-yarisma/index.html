@@ -17,7 +17,8 @@
     <div id="videoKapak" class="video-kapak">
       <img src="assets/cahit-arf.png" alt="Cahit Arf portresi" class="kapak-portre">
       <div class="kapak-yazi">
-        <div class="ust-etiket">İskenderun Liseleri · Anma Günü Etkinliği</div>
+        <div class="logo-rozet kapak-logo"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+        <div class="ust-etiket">Anma Günü Etkinliği</div>
         <h1>Ordinaryüs Profesör<br><span>Cahit Arf</span></h1>
         <p>Bilgi ve Akıl Yarışması</p>
         <div class="kapak-dugmeler">
@@ -36,11 +37,25 @@
     <button id="videoBasla" class="dugme buyuk birincil video-basla js-basla" hidden>Yarışmaya Başla ▶</button>
   </section>
 
+  <!-- 1b) GRUP İSİMLERİ -->
+  <section id="ekranTakim" class="ekran">
+    <div class="skor-kart takim-giris">
+      <div class="logo-rozet buyuk"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+      <h1>Grup İsimleri</h1>
+      <p class="skor-alt">Grupların adını yazın. Boş bırakılan grup “1. Grup”, “2. Grup” … olarak kalır.</p>
+      <form id="takimForm" class="takim-form" autocomplete="off"></form>
+      <div class="skor-dugmeler">
+        <button id="dTakimBasla" class="dugme buyuk birincil">Yarışmaya Başla ▶</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 2) SORU EKRANI -->
   <section id="ekranSoru" class="ekran">
     <header class="ust-bar">
       <div class="marka">
-        <img src="assets/cahit-arf.png" alt="">
+        <div class="logo-rozet"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+        <img class="portre" src="assets/cahit-arf.png" alt="">
         <div><b>Cahit Arf</b><span>Anma Günü Yarışması</span></div>
       </div>
       <div id="soruSayac" class="soru-sayac">Soru 1 / 14</div>
@@ -99,7 +114,7 @@
   <!-- 3) PUAN TABLOSU / SONUÇ -->
   <section id="ekranSkor" class="ekran">
     <div class="skor-kart">
-      <img src="assets/bayrak.png" alt="" class="skor-bayrak">
+      <div class="logo-rozet buyuk"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
       <h1 id="skorBaslik">Puan Tablosu</h1>
       <p id="skorAlt" class="skor-alt"></p>
       <ol id="skorListe" class="skor-liste"></ol>

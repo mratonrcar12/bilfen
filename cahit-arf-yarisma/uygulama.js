@@ -47,9 +47,45 @@
   function yarismayaBasla() {
     video.pause();
     sesKilidiAc();
+    const yeni = d.soru === 0 && !Object.keys(d.isaret).length && !Object.keys(d.cevapAcik).length;
+    if (yeni) takimEkrani();
+    else sorulaGec();
+  }
+  function sorulaGec() {
     ekranGoster("ekranSoru");
     soruAc(Math.min(d.soru, SORULAR.length - 1));
   }
+
+  // ---------------- grup isimleri ekranı ----------------
+  function takimEkrani() {
+    $("takimForm").innerHTML = AYARLAR.takimlar.map((varsayilan, t) => `
+      <label class="takim-satir">
+        <span class="takim-rozet">${t + 1}</span>
+        <input type="text" maxlength="28" placeholder="${kacis(varsayilan)}"
+               value="${d.takimlar[t] !== varsayilan ? kacis(d.takimlar[t]) : ""}">
+      </label>`).join("");
+    ekranGoster("ekranTakim");
+    setTimeout(() => $("takimForm").querySelector("input").focus(), 50);
+  }
+  function takimlariKaydet() {
+    $("takimForm").querySelectorAll("input").forEach((inp, t) => {
+      d.takimlar[t] = inp.value.trim() || AYARLAR.takimlar[t];
+    });
+    kaydet();
+  }
+  $("takimForm").addEventListener("submit", (e) => e.preventDefault());
+  $("takimForm").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const girisler = [...$("takimForm").querySelectorAll("input")];
+    const k = girisler.indexOf(e.target);
+    if (k < girisler.length - 1) girisler[k + 1].focus();
+    else $("dTakimBasla").click();
+  });
+  $("dTakimBasla").addEventListener("click", () => {
+    takimlariKaydet();
+    sorulaGec();
+  });
 
   // ---------------- süre ----------------
   const zm = { toplam: 0, kalan: 0, bitis: 0, calisiyor: false, bitti: false, raf: 0 };
@@ -281,9 +317,10 @@
     else document.documentElement.requestFullscreen().catch(() => {});
   }
   function sifirla() {
-    if (!confirm("Tüm puanlar ve işaretler silinip yarışma baştan başlatılsın mı? (Takım adları korunur)")) return;
-    const adlar = d.takimlar;
-    d = bos(); d.takimlar = adlar; kaydet();
+    if (!confirm("Tüm puanlar, işaretler ve grup isimleri silinip yarışma baştan başlatılsın mı?")) return;
+    const ses = d.ses;
+    d = bos(); d.ses = ses; kaydet();
+    takimlariCiz();
     sureKur(AYARLAR.soruSuresi);
     $("finalMuzik").pause();
     $("videoKapak").hidden = false;
