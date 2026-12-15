@@ -353,11 +353,19 @@
     if (!d.ses) calar.dur(); else if (zm.calisiyor) calar.cal(true);
   });
   $("dTamEkran").addEventListener("click", tamEkran);
+  $("kapakTamEkran").addEventListener("click", tamEkran);
   function sesDugmesi() { $("dSes").textContent = d.ses ? "🔊" : "🔇"; }
+  function tamEkranda() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function tamEkran() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
+    if (tamEkranda()) {
+      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+    } else tamEkranaGir();
   }
+  function tamEkranYazisi() {
+    $("kapakTamEkran").textContent = tamEkranda() ? "⛶ Tam Ekrandan Çık" : "⛶ Tam Ekran";
+  }
+  document.addEventListener("fullscreenchange", tamEkranYazisi);
+  document.addEventListener("webkitfullscreenchange", tamEkranYazisi);
   function sifirla() {
     if (!confirm("Tüm puanlar, işaretler ve grup isimleri silinip yarışma baştan başlatılsın mı?")) return;
     const ses = d.ses;
