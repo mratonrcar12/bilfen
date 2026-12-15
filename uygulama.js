@@ -1,0 +1,315 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const KAYIT = "cahitArfYarisma.v1";
+  const CEVRE = 2 * Math.PI * 52;
+
+  // ---------------- durum (tarayıcıda saklanır, sayfa yenilense de kaybolmaz) ----------------
+  const bos = () => ({
+    soru: 0,
+    takimlar: AYARLAR.takimlar.slice(),
+    isaret: {},          // { soruIndex: ["d" | "y" | null, ...] }
+    cevapAcik: {},       // { soruIndex: true }
+    ses: true,
+  });
+  let d;
+  try { d = Object.assign(bos(), JSON.parse(localStorage.getItem(KAYIT)) || {}); } catch { d = bos(); }
+  const kaydet = () => localStorage.setItem(KAYIT, JSON.stringify(d));
+
+  // ---------------- ekranlar ----------------
+  function ekranGoster(ad) {
+    document.querySelectorAll(".ekran").forEach((e) => e.classList.remove("aktif"));
+    $(ad).classList.add("aktif");
+  }
+
+  // ---------------- açılış videosu ----------------
+  const video = $("tanitimVideo");
+  video.src = AYARLAR.videoAdresi;
+  $("videoAdresYazi").textContent = AYARLAR.videoAdresi;
+  video.addEventListener("error", () => { $("videoHata").hidden = false; });
+  $("videoOynat").addEventListener("click", () => {
+    $("videoKapak").hidden = true;
+    $("videoBasla").hidden = false;
+    video.currentTime = 0;
+    video.play().catch(() => { $("videoKapak").hidden = false; $("videoHata").hidden = false; });
+  });
+  video.addEventListener("ended", () => $("videoBasla").classList.add("vurgu"));
+  video.addEventListener("click", () => (video.paused ? video.play() : video.pause()));
+  $("videoDosya").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    video.src = URL.createObjectURL(f);
+    $("videoHata").hidden = true;
+    $("videoOynat").click();
+  });
+  document.querySelectorAll(".js-basla").forEach((b) => b.addEventListener("click", yarismayaBasla));
+
+  function yarismayaBasla() {
+    video.pause();
+    sesKilidiAc();
+    ekranGoster("ekranSoru");
+    soruAc(Math.min(d.soru, SORULAR.length - 1));
+  }
+
+  // ---------------- süre ----------------
+  const zm = { toplam: 0, kalan: 0, bitis: 0, calisiyor: false, bitti: false, raf: 0 };
+  const muzik = $("sureMuzik");
+
+  function sureKur(saniye) {
+    cancelAnimationFrame(zm.raf);
+    zm.toplam = saniye * 1000;
+    zm.kalan = zm.toplam;
+    zm.calisiyor = false;
+    zm.bitti = false;
+    muzik.pause(); muzik.currentTime = 0;
+    sureCiz();
+  }
+  function sureBaslat() {
+    if (zm.calisiyor || zm.kalan <= 0) return;
+    zm.calisiyor = true;
+    zm.bitti = false;
+    zm.bitis = performance.now() + zm.kalan;
+    if (d.ses) muzik.play().catch(() => {});
+    dongu();
+  }
+  function sureDuraklat() {
+    if (!zm.calisiyor) return;
+    zm.kalan = Math.max(0, zm.bitis - performance.now());
+    zm.calisiyor = false;
+    cancelAnimationFrame(zm.raf);
+    muzik.pause();
+    sureCiz();
+  }
+  function dongu() {
+    zm.kalan = Math.max(0, zm.bitis - performance.now());
+    if (zm.kalan <= 0) return sureBitti(true);
+    sureCiz();
+    zm.raf = requestAnimationFrame(dongu);
+  }
+  function sureBitti(sesli) {
+    cancelAnimationFrame(zm.raf);
+    zm.kalan = 0;
+    zm.calisiyor = false;
+    zm.bitti = true;
+    muzik.pause();
+    if (sesli && d.ses) zil();
+    sureCiz();
+    $("ekranSoru").classList.add("degerlendir");
+  }
+  function ekSureVer() {
+    const ek = AYARLAR.ekSure * 1000;
+    if (zm.calisiyor) {
+      zm.bitis += ek;
+      zm.kalan = zm.bitis - performance.now();
+    } else {
+      zm.kalan += ek;
+    }
+    zm.toplam = Math.max(zm.toplam, zm.kalan);
+    const h = $("sureHalka");
+    h.classList.remove("ek-anim"); void h.offsetWidth; h.classList.add("ek-anim");
+    if (zm.bitti) sureBaslat();   // süre bitmişse ek süreyle yeniden başlar
+    sureCiz();
+  }
+  function sureCiz() {
+    const sn = Math.ceil(zm.kalan / 1000);
+    $("sureSayi").textContent = sn;
+    const oran = zm.toplam ? zm.kalan / zm.toplam : 0;
+    $("sureYay").style.strokeDashoffset = CEVRE * (1 - oran);
+    const h = $("sureHalka");
+    h.classList.toggle("az", zm.calisiyor && sn <= 10);
+    h.classList.toggle("bitti", zm.bitti);
+    h.classList.toggle("durdu", !zm.calisiyor && !zm.bitti);
+    $("sureDurum").textContent = zm.bitti ? "süre doldu" : zm.calisiyor ? "saniye" : "duraklatıldı";
+    const dd = $("dDuraklat");
+    dd.textContent = zm.calisiyor ? "⏸ Duraklat" : "▶ Başlat / Devam";
+    dd.disabled = zm.bitti || zm.kalan <= 0;
+    $("dBitir").disabled = zm.bitti;
+  }
+
+  // bitiş sesi (dosya gerektirmez)
+  let ac;
+  function sesKilidiAc() {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
+  }
+  function zil() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    [0, 0.28, 0.56].forEach((g, i) => {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = "square";
+      o.frequency.value = i === 2 ? 330 : 440;
+      v.gain.setValueAtTime(0.0001, t + g);
+      v.gain.exponentialRampToValueAtTime(0.25, t + g + 0.02);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + g + (i === 2 ? 0.7 : 0.22));
+      o.connect(v).connect(ac.destination);
+      o.start(t + g); o.stop(t + g + 0.75);
+    });
+  }
+
+  // ---------------- soru ----------------
+  function soruAc(i) {
+    d.soru = i; kaydet();
+    const s = SORULAR[i];
+    $("soruSayac").textContent = `Soru ${i + 1} / ${SORULAR.length}`;
+    $("soruNo").textContent = i + 1;
+    const m = $("soruMetni");
+    m.innerHTML = s.soru;
+    m.style.animation = "none"; void m.offsetWidth; m.style.animation = "belir .5s ease";
+    $("cevapMetni").innerHTML = s.cevap;
+    $("cevapKutu").hidden = !d.cevapAcik[i];
+    cevapDugmesi();
+    $("dOnceki").disabled = i === 0;
+    $("dSonraki").textContent = i === SORULAR.length - 1 ? "Sonuçları Göster 🏆" : "Sonraki Soru ▶";
+
+    const tamamlandi = d.cevapAcik[i] || (d.isaret[i] || []).some(Boolean);
+    $("ekranSoru").classList.toggle("degerlendir", !!tamamlandi);
+    sureKur(AYARLAR.soruSuresi);
+    if (tamamlandi) { zm.kalan = 0; zm.bitti = true; sureCiz(); }
+    else sureBaslat();
+    takimlariCiz();
+  }
+
+  function cevapGoster() {
+    const i = d.soru;
+    d.cevapAcik[i] = !d.cevapAcik[i];
+    kaydet();
+    $("cevapKutu").hidden = !d.cevapAcik[i];
+    cevapDugmesi();
+    if (d.cevapAcik[i] && !zm.bitti) sureBitti(false);
+  }
+  function cevapDugmesi() { $("dCevap").textContent = d.cevapAcik[d.soru] ? "Cevabı Gizle" : "Cevabı Göster"; }
+
+  // ---------------- takımlar ve puan ----------------
+  function puanlar() {
+    return d.takimlar.map((_, t) => {
+      let dogru = 0, yanlis = 0;
+      Object.values(d.isaret).forEach((a) => { if (a[t] === "d") dogru++; else if (a[t] === "y") yanlis++; });
+      return { dogru, yanlis, puan: dogru * AYARLAR.dogruPuani };
+    });
+  }
+
+  function takimlariCiz() {
+    const p = puanlar();
+    const a = d.isaret[d.soru] || [];
+    $("takimKartlari").innerHTML = d.takimlar.map((ad, t) => `
+      <div class="takim ${a[t] === "d" ? "dogru" : a[t] === "y" ? "yanlis" : ""}">
+        <div class="takim-ust">
+          <span class="takim-ad" contenteditable="true" spellcheck="false" data-t="${t}" title="Adı değiştirmek için tıklayın">${kacis(ad)}</span>
+          <span class="takim-puan">${p[t].puan} p</span>
+        </div>
+        <div class="takim-dugmeler">
+          <button class="d ${a[t] === "d" ? "secili" : ""}" data-t="${t}" data-v="d">✓ Doğru</button>
+          <button class="y ${a[t] === "y" ? "secili" : ""}" data-t="${t}" data-v="y">✗ Yanlış</button>
+        </div>
+      </div>`).join("");
+    $("miniSkor").innerHTML = d.takimlar.map((ad, t) => `<div>${kacis(ad)}<b>${p[t].puan}</b></div>`).join("");
+  }
+
+  $("takimKartlari").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]");
+    if (!b) return;
+    const t = +b.dataset.t, v = b.dataset.v;
+    const a = d.isaret[d.soru] || (d.isaret[d.soru] = d.takimlar.map(() => null));
+    a[t] = a[t] === v ? null : v;
+    kaydet();
+    takimlariCiz();
+  });
+  $("takimKartlari").addEventListener("keydown", (e) => {
+    if (e.target.classList.contains("takim-ad") && e.key === "Enter") { e.preventDefault(); e.target.blur(); }
+  });
+  $("takimKartlari").addEventListener("focusout", (e) => {
+    if (!e.target.classList.contains("takim-ad")) return;
+    const t = +e.target.dataset.t;
+    d.takimlar[t] = e.target.textContent.trim() || AYARLAR.takimlar[t];
+    kaydet();
+    takimlariCiz();
+  });
+
+  const kacis = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------------- puan tablosu ----------------
+  function skorGoster(final) {
+    sureDuraklat();
+    const p = puanlar();
+    const sirali = d.takimlar.map((ad, t) => ({ ad, ...p[t] })).sort((x, y) => y.puan - x.puan || x.yanlis - y.yanlis);
+    let sira = 0, onceki = null;
+    $("skorListe").innerHTML = sirali.map((s, k) => {
+      if (s.puan !== onceki) { sira = k + 1; onceki = s.puan; }
+      return `<li class="${sira === 1 && s.puan > 0 ? "lider" : ""}" style="animation-delay:${k * 0.12}s">
+        <span class="sira">${sira === 1 && s.puan > 0 ? "🏆" : sira + "."}</span>
+        <span class="ad">${kacis(s.ad)}</span>
+        <span class="detay">${s.dogru} doğru · ${s.yanlis} yanlış</span>
+        <span class="puan">${s.puan} puan</span>
+      </li>`;
+    }).join("");
+    $("skorBaslik").textContent = final ? "Yarışma Sonucu" : "Puan Tablosu";
+    $("skorAlt").textContent = final
+      ? "Tüm takımları tebrik ederiz!"
+      : `${d.soru + 1}. soruya kadar · her doğru cevap ${AYARLAR.dogruPuani} puan`;
+    $("dSkorGeri").textContent = final ? "Son Soruya Dön" : "Yarışmaya Dön";
+    ekranGoster("ekranSkor");
+    if (final && d.ses) { const f = $("finalMuzik"); f.currentTime = 0; f.play().catch(() => {}); }
+  }
+  function skordanDon() {
+    $("finalMuzik").pause();
+    ekranGoster("ekranSoru");
+    if (!zm.bitti && zm.kalan > 0) sureBaslat();
+  }
+
+  // ---------------- düğmeler ----------------
+  $("dDuraklat").addEventListener("click", () => (zm.calisiyor ? sureDuraklat() : sureBaslat()));
+  $("dEkSure").addEventListener("click", ekSureVer);
+  $("dBitir").addEventListener("click", () => sureBitti(true));
+  $("dCevap").addEventListener("click", cevapGoster);
+  $("dOnceki").addEventListener("click", () => d.soru > 0 && soruAc(d.soru - 1));
+  $("dSonraki").addEventListener("click", () => {
+    if (d.soru < SORULAR.length - 1) soruAc(d.soru + 1);
+    else skorGoster(true);
+  });
+  $("dSkor").addEventListener("click", () => skorGoster(false));
+  $("dSkorGeri").addEventListener("click", skordanDon);
+  $("dYeniden").addEventListener("click", sifirla);
+  $("dSifirla").addEventListener("click", sifirla);
+  $("dSes").addEventListener("click", () => {
+    d.ses = !d.ses; kaydet(); sesDugmesi();
+    if (!d.ses) muzik.pause(); else if (zm.calisiyor) muzik.play().catch(() => {});
+  });
+  $("dTamEkran").addEventListener("click", tamEkran);
+  function sesDugmesi() { $("dSes").textContent = d.ses ? "🔊" : "🔇"; }
+  function tamEkran() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  }
+  function sifirla() {
+    if (!confirm("Tüm puanlar ve işaretler silinip yarışma baştan başlatılsın mı? (Takım adları korunur)")) return;
+    const adlar = d.takimlar;
+    d = bos(); d.takimlar = adlar; kaydet();
+    sureKur(AYARLAR.soruSuresi);
+    $("finalMuzik").pause();
+    $("videoKapak").hidden = false;
+    $("videoBasla").hidden = true;
+    $("videoBasla").classList.remove("vurgu");
+    ekranGoster("ekranVideo");
+  }
+
+  // klavye kısayolları
+  document.addEventListener("keydown", (e) => {
+    if (e.target.isContentEditable || e.target.tagName === "INPUT") return;
+    if (e.key === "f" || e.key === "F") return tamEkran();
+    const soruda = $("ekranSoru").classList.contains("aktif");
+    if (!soruda) return;
+    switch (e.key) {
+      case " ": e.preventDefault(); zm.calisiyor ? sureDuraklat() : sureBaslat(); break;
+      case "t": case "T": case "+": ekSureVer(); break;
+      case "e": case "E": if (!zm.bitti) sureBitti(true); break;
+      case "c": case "C": cevapGoster(); break;
+      case "s": case "S": skorGoster(false); break;
+      case "ArrowRight": $("dSonraki").click(); break;
+      case "ArrowLeft": $("dOnceki").click(); break;
+    }
+  });
+
+  sesDugmesi();
+  sureKur(AYARLAR.soruSuresi);
+  takimlariCiz();
+})();
