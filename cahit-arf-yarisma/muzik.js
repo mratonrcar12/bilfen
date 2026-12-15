@@ -151,6 +151,41 @@ const Muzik = (() => {
     },
   ];
 
+  // ---------- sonuç ekranı: kutlama (Do majör fanfar) ----------
+  function bakir(m, t, sure, ses = 0.09) {          // nefesli çalgı benzeri ses
+    ton(m, t, sure, { tip: "sawtooth", ses, atak: 0.03, filtre: 2400, q: 2 });
+    ton(m + 12, t, sure * 0.8, { tip: "square", ses: ses * 0.25, atak: 0.03, filtre: 3000 });
+  }
+  function zilCarp(t, ses = 0.22) { sus(t, ses, 1.6, 5000); }
+
+  const KUTLAMA = {
+    ad: "Kutlama", bpm: 132, uzunluk: 64, kazanc: 0.8,
+    cal(a, t, s) {
+      const b = a % 16, olcu = Math.floor(a / 16);
+      const akorlar = [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]];
+      const k = akorlar[olcu];
+      // fanfar melodisi
+      const melodi = [
+        { 0: 67, 3: 67, 4: 72, 8: 76, 12: 74 },
+        { 0: 72, 4: 69, 6: 72, 8: 77, 12: 76 },
+        { 0: 74, 4: 71, 6: 74, 8: 79, 12: 77 },
+        { 0: 76, 4: 74, 6: 76, 8: 79 },
+      ][olcu];
+      if (melodi[b]) bakir(melodi[b], t, s * (olcu === 3 && b === 8 ? 7.5 : 3.5));
+      // akor vuruşları
+      if (b % 4 === 2) k.forEach((m) => ton(m, t, s * 1.4, { tip: "triangle", ses: 0.05, atak: 0.004 }));
+      if (b === 0) k.forEach((m) => ton(m - 12, t, s * 14, { tip: "sawtooth", ses: 0.03, atak: 0.15, filtre: 1200 }));
+      // bas
+      if (b % 4 === 0) ton(k[0] - 24, t, s * 3, { tip: "triangle", ses: 0.3, atak: 0.01 });
+      // davullar
+      if (b % 4 === 0) davul(t, 0.6);
+      if (b === 4 || b === 12) sus(t, 0.2, 0.14, 1800, "bandpass");
+      if (b % 2 === 1) sus(t, 0.03);
+      if (b === 0 && olcu === 0) zilCarp(t);
+      if (olcu === 3 && b >= 12) davul(t, 0.25 + (b - 12) * 0.1, 220, 120); // tamtam geçişi
+    },
+  };
+
   // ---------- zamanlayıcı ----------
   function planla() {
     while (sonraki < ac.currentTime + 0.12) {
@@ -186,6 +221,14 @@ const Muzik = (() => {
       this.durdur();
       parca = PARCALAR[i % PARCALAR.length];
       adim = 0;
+      calismaBaslat();
+    },
+    kutla(ctx) {
+      hazirla(ctx);
+      this.durdur();
+      parca = KUTLAMA;
+      adim = 0;
+      son10 = false;
       calismaBaslat();
     },
     devam(ctx, i) {                      // duraklatılan parçayı kaldığı yerden sürdür

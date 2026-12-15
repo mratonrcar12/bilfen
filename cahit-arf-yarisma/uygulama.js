@@ -315,10 +315,10 @@
       : `${d.soru + 1}. soruya kadar · her doğru cevap ${AYARLAR.dogruPuani} puan`;
     $("dSkorGeri").textContent = final ? "Son Soruya Dön" : "Yarışmaya Dön";
     ekranGoster("ekranSkor");
-    if (final && d.ses) { const f = $("finalMuzik"); f.currentTime = 0; f.play().catch(() => {}); }
+    if (final && d.ses) { sesKilidiAc(); if (ac) Muzik.kutla(ac); }
   }
   function skordanDon() {
-    $("finalMuzik").pause();
+    Muzik.durdur();
     ekranGoster("ekranSoru");
     if (!zm.bitti && zm.kalan > 0) sureBaslat();
   }
@@ -352,8 +352,7 @@
     const ses = d.ses;
     d = bos(); d.ses = ses; kaydet();
     takimlariCiz();
-    sureKur(AYARLAR.soruSuresi);
-    $("finalMuzik").pause();
+    sureKur(AYARLAR.soruSuresi);   // tüm müzikleri de durdurur
     $("videoKapak").hidden = false;
     $("videoBasla").hidden = true;
     $("videoBasla").classList.remove("vurgu");
