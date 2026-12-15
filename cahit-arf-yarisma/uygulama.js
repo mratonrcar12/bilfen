@@ -362,7 +362,7 @@
     } else tamEkranaGir();
   }
   function tamEkranYazisi() {
-    $("kapakTamEkran").textContent = tamEkranda() ? "⛶ Tam Ekrandan Çık" : "⛶ Tam Ekran";
+    $("kapakTamEkran").title = tamEkranda() ? "Tam ekrandan çık (F)" : "Tam ekran (F)";
   }
   document.addEventListener("fullscreenchange", tamEkranYazisi);
   document.addEventListener("webkitfullscreenchange", tamEkranYazisi);
