@@ -44,7 +44,17 @@
   });
   document.querySelectorAll(".js-basla").forEach((b) => b.addEventListener("click", yarismayaBasla));
 
+  function tamEkranaGir() {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    try {
+      const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      if (p && p.catch) p.catch(() => {});
+    } catch {}
+  }
+
   function yarismayaBasla() {
+    tamEkranaGir();   // tıklama anında çağrılmalı; tarayıcı yalnızca kullanıcı tıklamasıyla izin verir
     video.pause();
     sesKilidiAc();
     const yeni = d.soru === 0 && !Object.keys(d.isaret).length && !Object.keys(d.cevapAcik).length;
@@ -83,6 +93,7 @@
     else $("dTakimBasla").click();
   });
   $("dTakimBasla").addEventListener("click", () => {
+    tamEkranaGir();   // grup ekranında tam ekrandan çıkıldıysa yeniden gir
     takimlariKaydet();
     sorulaGec();
   });
