@@ -247,7 +247,7 @@ const SCENES=[
  {n:'Başla / Bitir',dur:9,cap:'Elips: Başla ve Bitir. Her akış şeması bir “Başla” ile açılır, bir “Bitir” ile kapanır.',
   say:'Elips şekli Başla ve Bitir için kullanılır. Her akış şeması bir Başla ile açılır, bir Bitir ile kapanır.',
   svg:()=>head('Başla / Bitir → Elips')+vs('term',480,215,380,120,'Başla',.5,48)+va('480,278 480,345',2.2,'')+vs('term',480,400,300,96,'Bitir',2.6,40)},
- {n:'Giriş / Çıkış',dur:11,tts:true,cap:'Paralelkenar giriş, dalgalı dörtgen çıkış şeklidir: veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
+ {n:'Giriş / Çıkış',dur:10.8,cap:'Paralelkenar giriş, dalgalı dörtgen çıkış şeklidir: veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
   say:'Paralelkenar giriş şeklidir; kullanıcıdan veri almak için kullanılır. Dalgalı dörtgen ise çıkış şeklidir; sonucu ekrana yazmak için kullanılır.',
   svg:()=>head('Giriş ve Çıkış')+vs('io',270,220,360,120,'A, B gir',.5,40)+vt(270,320,26,'Giriş → Paralelkenar',1.4,'middle',700)+vt(270,360,24,'veri alınır',1.8,'middle',600)+
    vs('out',690,220,320,120,'T yaz',3,40)+vt(690,320,26,'Çıkış → Dalgalı dörtgen',3.9,'middle',700)+vt(690,360,24,'sonuç ekrana yazılır',4.3,'middle',600)},
