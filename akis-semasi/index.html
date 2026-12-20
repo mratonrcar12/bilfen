@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f6ff,#0e1330);--paper:light-dark(#ffffff,#161c40);--ink:light-dark(#17192e,#eef0ff);--mute:light-dark(#545a7a,#aab0d6);
 --line:light-dark(#d8def3,#2b3365);--band:#2747e8;--band2:#1d36b8;--acc:#ffcc33;
---f-term:#ff8a7a;--f-io:#7cc4ff;--f-proc:#ffd54a;--f-dec:#c3a6ff;--f-conn:#8fe0c4;--f-chip:#ffffff;
+--f-term:#ff8a7a;--f-io:#7cc4ff;--f-out:#ffb38a;--f-proc:#ffd54a;--f-dec:#c3a6ff;--f-conn:#8fe0c4;--f-chip:#ffffff;
 --ok:#1f9d55;--bad:#e5383b;--grid:light-dark(#e6ebfa,#1d2450)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -83,6 +83,7 @@ section h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .card{position:relative;width:180px;height:64px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:none}
 .card svg{position:absolute;inset:0}
 .card span{position:relative;font-weight:800;font-size:16px;color:#17192e;text-align:center;padding:0 26px;line-height:1.15}
+.card.out span{padding-bottom:8px}
 .card.dec span{font-size:14px;padding:0 40px}
 .card.sel{filter:drop-shadow(0 0 0 var(--band)) drop-shadow(0 0 6px var(--band))}
 .card.sel svg path{stroke:var(--band);stroke-width:4}
@@ -156,7 +157,7 @@ footer a,details a{color:inherit}
   <h2>Akış şeması şekilleri</h2>
   <p class="lead">Her şeklin bir görevi var. Şekiller okla birbirine bağlanır ve algoritmanın adımları okların yönünde, sırayla yapılır.</p>
   <div class="shapes" id="shapes"></div>
-  <p class="note">Not: Bazı kitaplarda ekrana/yazıcıya çıktı için “belge” şekli, döngü için altıgen de kullanılır. Bu atölyede giriş ve çıkış için paralelkenar, döngü için geri dönen ok kullanılır. “←” işareti “sağdaki değeri soldakine aktar” demektir. “mod” bölümden kalandır (7 mod 2 = 1).</p>
+  <p class="note">Not: Bu atölyede giriş için paralelkenar, çıkış için dalgalı dörtgen, döngü için karardan geri dönen ok kullanılır. Bazı kaynaklarda giriş ve çıkış için aynı paralelkenar kullanılır; kitabınıza göre ayrımı sınıfta tartışabilirsiniz. “←” işareti “sağdaki değeri soldakine aktar” demektir. “mod” bölümden kalandır (7 mod 2 = 1).</p>
  </div>
 </section>
 
@@ -207,6 +208,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function shapePath(t,w,h,i=2){
  const r=(h-2*i)/2;
  if(t==='term')return `M${i+r} ${i}H${w-i-r}A${r} ${r} 0 0 1 ${w-i-r} ${h-i}H${i+r}A${r} ${r} 0 0 1 ${i+r} ${i}Z`;
+ if(t==='out'){const b=h-i-14;return `M${i} ${i}H${w-i}V${b}C${w*.8} ${b-16} ${w*.65} ${b-16} ${w*.5} ${b}S${w*.2} ${b+16} ${i} ${b}Z`}
  if(t==='io'){const o=h*.34;return `M${i+o} ${i}H${w-i}L${w-i-o} ${h-i}H${i}Z`}
  if(t==='proc')return `M${i+4} ${i}H${w-i-4}Q${w-i} ${i} ${w-i} ${i+4}V${h-i-4}Q${w-i} ${h-i} ${w-i-4} ${h-i}H${i+4}Q${i} ${h-i} ${i} ${h-i-4}V${i+4}Q${i} ${i} ${i+4} ${i}Z`;
  if(t==='dec')return `M${w/2} ${i}L${w-i} ${h/2}L${w/2} ${h-i}L${i} ${h/2}Z`;
@@ -219,7 +221,8 @@ const smallSvg=(t,w=110,h=60)=>t==='arrow'
 
 const SHAPES=[
  ['term','Başla / Bitir','Elips (yuvarlatılmış dikdörtgen). Algoritmanın başını ve sonunu gösterir.'],
- ['io','Giriş / Çıkış','Paralelkenar. Veri girilir (A gir) ya da sonuç ekrana yazılır (T yaz).'],
+ ['io','Giriş','Paralelkenar. Kullanıcıdan veri alınır: A, B gir.'],
+ ['out','Çıkış','Dalgalı dörtgen. Sonuç ekrana yazılır: T yaz.'],
  ['proc','İşlem','Dikdörtgen. Hesaplama ve atama yapılır: T ← A + B.'],
  ['dec','Karar','Eşkenar dörtgen. Soru sorulur; Evet ve Hayır diye iki yola ayrılır.'],
  ['conn','Bağlantı','Küçük daire. Şemanın sayfaya sığmayan parçalarını birleştirir.'],
@@ -240,14 +243,14 @@ const SCENES=[
   say:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır. Haydi şekilleri tanıyalım!',
   svg:()=>vt(70,200,72,'Akış şeması',0,'start')+vt(70,262,30,'Bir algoritmanın adımlarını',.6,'start',600)+vt(70,302,30,'şekiller ve oklarla gösterir.',.9,'start',600)+
    vs('term',730,90,220,60,'Başla',1.2,26)+va('730,122 730,158',2,'')+vs('io',730,195,220,60,'Gir',2.2,26)+va('730,227 730,263',3,'')+
-   vs('proc',730,300,220,60,'Hesapla',3.2,26)+va('730,332 730,368',4,'')+vs('io',730,405,220,60,'Yaz',4.2,26)+va('730,437 730,463',5,'')+vs('term',730,495,220,52,'Bitir',5.2,26)},
+   vs('proc',730,300,220,60,'Hesapla',3.2,26)+va('730,332 730,368',4,'')+vs('out',730,405,220,60,'Yaz',4.2,26)+va('730,437 730,463',5,'')+vs('term',730,495,220,52,'Bitir',5.2,26)},
  {n:'Başla / Bitir',dur:9,cap:'Elips: Başla ve Bitir. Her akış şeması bir “Başla” ile açılır, bir “Bitir” ile kapanır.',
   say:'Elips şekli Başla ve Bitir için kullanılır. Her akış şeması bir Başla ile açılır, bir Bitir ile kapanır.',
   svg:()=>head('Başla / Bitir → Elips')+vs('term',480,215,380,120,'Başla',.5,48)+va('480,278 480,345',2.2,'')+vs('term',480,400,300,96,'Bitir',2.6,40)},
- {n:'Giriş / Çıkış',dur:8.3,cap:'Paralelkenar: Giriş ve çıkış. Kullanıcıdan veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
-  say:'Paralelkenar, giriş ve çıkış şeklidir. Kullanıcıdan veri almak ya da sonucu ekrana yazmak için kullanılır.',
-  svg:()=>head('Giriş / Çıkış → Paralelkenar')+vs('io',300,250,380,120,'A, B gir',.5,42)+vs('io',680,250,320,120,'T yaz',1.8,42)+
-   vt(300,370,26,'⌨ veri girişi',1.4,'middle',700)+vt(680,370,26,'🖥 ekrana çıktı',2.6,'middle',700)},
+ {n:'Giriş / Çıkış',dur:11,tts:true,cap:'Paralelkenar giriş, dalgalı dörtgen çıkış şeklidir: veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
+  say:'Paralelkenar giriş şeklidir; kullanıcıdan veri almak için kullanılır. Dalgalı dörtgen ise çıkış şeklidir; sonucu ekrana yazmak için kullanılır.',
+  svg:()=>head('Giriş ve Çıkış')+vs('io',270,220,360,120,'A, B gir',.5,40)+vt(270,320,26,'Giriş → Paralelkenar',1.4,'middle',700)+vt(270,360,24,'veri alınır',1.8,'middle',600)+
+   vs('out',690,220,320,120,'T yaz',3,40)+vt(690,320,26,'Çıkış → Dalgalı dörtgen',3.9,'middle',700)+vt(690,360,24,'sonuç ekrana yazılır',4.3,'middle',600)},
  {n:'İşlem',dur:11.6,cap:'Dikdörtgen: İşlem. Hesaplama ve atama yapılır. T ← A + B: “A ile B’yi topla, sonucu T’ye aktar.”',
   say:'Dikdörtgen, işlem şeklidir. Hesaplama ve atama burada yapılır. T, A artı B demek: A ile B yi topla, sonucu T ye aktar.',
   svg:()=>head('İşlem → Dikdörtgen')+vs('proc',480,240,440,130,'T ← A + B',.5,50)+vt(480,375,28,'← işareti: sağdaki değeri soldakine aktar',2,'middle',700)+
@@ -270,7 +273,7 @@ const SCENES=[
   say:'Şimdi hepsini birleştirelim. Başla. A ve B yi gir. T, A artı B. T yi yaz. Bitir. İşte ilk programımızın akış şeması!',
   svg:()=>vt(60,70,34,'Örnek:',0,'start')+vt(60,112,28,'İki sayının toplamı',.3,'start',600)+
    vs('term',560,70,270,62,'Başla',.6,28)+va('560,103 560,138',1.6,'')+vs('io',560,170,270,62,'A, B gir',1.8,28)+va('560,203 560,238',3,'')+
-   vs('proc',560,270,270,62,'T ← A + B',3.2,28)+va('560,303 560,338',4.4,'')+vs('io',560,370,270,62,'T yaz',4.6,28)+va('560,403 560,438',5.8,'')+vs('term',560,470,270,62,'Bitir',6,28)+
+   vs('proc',560,270,270,62,'T ← A + B',3.2,28)+va('560,303 560,338',4.4,'')+vs('out',560,370,270,62,'T yaz',4.6,28)+va('560,403 560,438',5.8,'')+vs('term',560,470,270,62,'Bitir',6,28)+
    vt(60,300,24,'A = 4, B = 7',7.2,'start',700)+vt(60,340,24,'T = 11',7.8,'start',700)+vt(60,380,24,'Ekran: 11',8.4,'start',700)},
  {n:'Kurallar',dur:11.9,cap:'Kurallar: Tek bir Başla olur • Oklar yönü gösterir • Karar kutusunun iki çıkışı vardır • Her yol Bitir’e ulaşır. Şimdi sıra sende!',
   say:'Unutma: Tek bir Başla olur. Oklar yönü gösterir. Karar kutusundan iki çıkış vardır. Her yol sonunda Bitir e ulaşır. Şimdi sıra sende!',
@@ -297,7 +300,7 @@ function stopAudio(){AUD.forEach(a=>{if(a){a.onended=a.onerror=null;a.pause()}})
 function speak(txt){
  try{speechSynthesis.cancel()}catch(e){}
  spkId++;stopAudio();talking=false;if(!sound)return;
- if(mp3ok===false)return ttsSpeak(txt);
+ if(mp3ok===false||SCENES[si].tts)return ttsSpeak(txt);
  const k=si,a=AUD[k]||(AUD[k]=new Audio(`ses/s${k+1}.mp3`));
  try{a.currentTime=0}catch(e){}
  talking=true;a.onended=()=>{talking=false};
@@ -363,38 +366,38 @@ const ifLayout=(yd,yo,yb)=>[
 const BASE=[
  {id:'sekil',name:'Şekilleri tanı',goal:'Her şeklin altına doğru adını sürükle.',H:395,
   slots:[['m1',110,150],['m2',320,150],['m3',530,150],['m4',110,345],['m5',320,345],['m6',530,345]],arrows:[],
-  deco:[['dec',110,62],['term',320,62],['arrow',530,62],['proc',110,257],['conn',320,257],['io',530,257]],
-  cards:[C('a','chip','Başla / Bitir'),C('b','chip','Giriş / Çıkış'),C('c','chip','İşlem'),C('d','chip','Karar'),C('e','chip','Bağlantı'),C('f','chip','Akış yönü')],
-  sols:[{m:{m1:'d',m2:'a',m3:'f',m4:'c',m5:'e',m6:'b'}}]},
+  deco:[['dec',110,62],['term',320,62],['arrow',530,62],['proc',110,257],['io',320,257],['out',530,257]],
+  cards:[C('a','chip','Başla / Bitir'),C('b','chip','Giriş'),C('c','chip','İşlem'),C('d','chip','Karar'),C('e','chip','Çıkış'),C('f','chip','Akış yönü')],
+  sols:[{m:{m1:'d',m2:'a',m3:'f',m4:'c',m5:'b',m6:'e'}}]},
  {id:'toplam',name:'İki sayının toplamı',goal:'Kullanıcıdan iki sayı alıp toplamlarını ekrana yazan programın akış şemasını tamamla.',H:500,
   slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,350],['s5',320,450]],
-  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('top','proc','T ← A + B'),C('yaz','io','T yaz'),C('bit','term','Bitir'),
+  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('top','proc','T ← A + B'),C('yaz','out','T yaz'),C('bit','term','Bitir'),
    C('d1','proc','A, B gir','Veri girişi dikdörtgenle değil, paralelkenarla gösterilir.'),C('d2','io','T ← A + B','Hesaplama (atama) paralelkenarla değil, dikdörtgenle gösterilir.'),C('d3','proc','T ← A − B','Toplam isteniyor; çıkarma değil toplama yapılmalı.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'top',s4:'yaz',s5:'bit'},run:[['s1','Program başladı.'],['s2','A = 4, B = 7 girildi.'],['s3','T = 4 + 7 = 11'],['s4','Ekran ▸ 11'],['s5','Program bitti.']]}]},
  {id:'dikdortgen',name:'Dikdörtgenin alanı ve çevresi',goal:'Kenar uzunlukları a ve b olan dikdörtgenin alanını (A) ve çevresini (Ç) hesaplayıp yazan akış şemasını tamamla.',H:600,
   slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,350],['s5',320,450],['s6',320,550]],
-  cards:[C('bas','term','Başla'),C('gir','io','a, b gir'),C('al','proc','A ← a × b'),C('ce','proc','Ç ← 2 × (a + b)'),C('yaz','io','A, Ç yaz'),C('bit','term','Bitir'),
+  cards:[C('bas','term','Başla'),C('gir','io','a, b gir'),C('al','proc','A ← a × b'),C('ce','proc','Ç ← 2 × (a + b)'),C('yaz','out','A, Ç yaz'),C('bit','term','Bitir'),
    C('d1','proc','Ç ← a + b','Çevre bütün kenarların toplamıdır: 2 × (a + b).'),C('d2','proc','A ← 2 × (a + b)','Alan, kenarların çarpımıdır: a × b.'),C('d3','dec','a > b ?','Bu problemde karşılaştırma (karar) gerekmez.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'al',s4:'ce',s5:'yaz',s6:'bit'},run:[['s1','Program başladı.'],['s2','a = 5, b = 3 girildi.'],['s3','A = 5 × 3 = 15'],['s4','Ç = 2 × (5 + 3) = 16'],['s5','Ekran ▸ 15, 16'],['s6','Program bitti.']]},
         {m:{s1:'bas',s2:'gir',s3:'ce',s4:'al',s5:'yaz',s6:'bit'},run:[['s1','Program başladı.'],['s2','a = 5, b = 3 girildi.'],['s3','Ç = 2 × (5 + 3) = 16'],['s4','A = 5 × 3 = 15'],['s5','Ekran ▸ 15, 16'],['s6','Program bitti.']]}]},
  {id:'buyuk',name:'Büyük olan sayı',goal:'Girilen iki sayıdan büyük olanı ekrana yazan akış şemasını tamamla.',H:540,
   slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',150,380],['s5',490,380],['s6',320,490]],
   arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),...ifLayout(260,380,490)],
-  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('k1','dec','A > B ?'),C('k2','dec','B > A ?'),C('ya','io','A yaz'),C('yb','io','B yaz'),C('bit','term','Bitir'),
-   C('d1','proc','A > B ?','Soru soran (karar) adımı eşkenar dörtgenle gösterilir.'),C('d2','io','A + B yaz','Toplamı değil, büyük olan sayıyı yazmalıyız.')],
+  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('k1','dec','A > B ?'),C('k2','dec','B > A ?'),C('ya','out','A yaz'),C('yb','out','B yaz'),C('bit','term','Bitir'),
+   C('d1','proc','A > B ?','Soru soran (karar) adımı eşkenar dörtgenle gösterilir.'),C('d2','out','A + B yaz','Toplamı değil, büyük olan sayıyı yazmalıyız.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'ya',s5:'yb',s6:'bit'},run:[['s1','Program başladı.'],['s2','A = 8, B = 5 girildi.'],['s3','8 > 5 ? → Evet'],['s4','Ekran ▸ 8'],['s6','Program bitti.']]},
         {m:{s1:'bas',s2:'gir',s3:'k2',s4:'yb',s5:'ya',s6:'bit'},run:[['s1','Program başladı.'],['s2','A = 8, B = 5 girildi.'],['s3','5 > 8 ? → Hayır'],['s5','Ekran ▸ 8'],['s6','Program bitti.']]}]},
  {id:'tekcift',name:'Tek mi, çift mi?',goal:'Girilen N sayısının tek mi çift mi olduğunu yazan akış şemasını tamamla. (mod: bölümden kalan)',H:540,
   slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',150,380],['s5',490,380],['s6',320,490]],
   arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),...ifLayout(260,380,490)],
-  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('k1','dec','N mod 2 = 0 ?'),C('k2','dec','N mod 2 = 1 ?'),C('ci','io','“Çift” yaz'),C('te','io','“Tek” yaz'),C('bit','term','Bitir'),
-   C('d1','proc','N ← N / 2','Bölüm değil, 2 ile bölümden kalan (mod) önemlidir.'),C('d2','proc','“Tek” yaz','Ekrana yazdırma bir çıkıştır; paralelkenarla gösterilir.')],
+  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('k1','dec','N mod 2 = 0 ?'),C('k2','dec','N mod 2 = 1 ?'),C('ci','out','“Çift” yaz'),C('te','out','“Tek” yaz'),C('bit','term','Bitir'),
+   C('d1','proc','N ← N / 2','Bölüm değil, 2 ile bölümden kalan (mod) önemlidir.'),C('d2','proc','“Tek” yaz','Ekrana yazdırma bir çıkıştır; dalgalı dörtgenle gösterilir.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'ci',s5:'te',s6:'bit'},run:[['s1','Program başladı.'],['s2','N = 7 girildi.'],['s3','7 mod 2 = 1, “= 0 ?” → Hayır'],['s5','Ekran ▸ Tek'],['s6','Program bitti.']]},
         {m:{s1:'bas',s2:'gir',s3:'k2',s4:'te',s5:'ci',s6:'bit'},run:[['s1','Program başladı.'],['s2','N = 7 girildi.'],['s3','7 mod 2 = 1, “= 1 ?” → Evet'],['s4','Ekran ▸ Tek'],['s6','Program bitti.']]}]},
  {id:'gecti',name:'Geçti mi, kaldı mı?',goal:'İki yazılı notunun ortalaması 50 ve üzeri olan öğrenci “Geçti”, değilse “Kaldı” yazdıran akış şemasını tamamla.',H:640,
   slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,360],['s5',150,480],['s6',490,480],['s7',320,590]],
   arrows:[...chain([[0,320,50],[0,320,150],[0,320,250],[0,320,360]]),...ifLayout(360,480,590)],
-  cards:[C('bas','term','Başla'),C('gir','io','Y1, Y2 gir'),C('ort','proc','Ort ← (Y1 + Y2) / 2'),C('k1','dec','Ort ≥ 50 ?'),C('k2','dec','Ort < 50 ?'),C('g','io','“Geçti” yaz'),C('k','io','“Kaldı” yaz'),C('bit','term','Bitir'),
+  cards:[C('bas','term','Başla'),C('gir','io','Y1, Y2 gir'),C('ort','proc','Ort ← (Y1 + Y2) / 2'),C('k1','dec','Ort ≥ 50 ?'),C('k2','dec','Ort < 50 ?'),C('g','out','“Geçti” yaz'),C('k','out','“Kaldı” yaz'),C('bit','term','Bitir'),
    C('d1','proc','Ort ← Y1 + Y2 / 2','İşlem önceliği! Parantez yoksa önce Y2 / 2 yapılır; ortalama yanlış çıkar.'),C('d2','dec','Ort > 50 ?','Ortalaması tam 50 olan öğrenci de geçmeli: ≥ kullan.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'ort',s4:'k1',s5:'g',s6:'k',s7:'bit'},run:[['s1','Program başladı.'],['s2','Y1 = 40, Y2 = 70 girildi.'],['s3','Ort = (40 + 70) / 2 = 55'],['s4','55 ≥ 50 ? → Evet'],['s5','Ekran ▸ Geçti'],['s7','Program bitti.']]},
         {m:{s1:'bas',s2:'gir',s3:'ort',s4:'k2',s5:'k',s6:'g',s7:'bit'},run:[['s1','Program başladı.'],['s2','Y1 = 40, Y2 = 70 girildi.'],['s3','Ort = (40 + 70) / 2 = 55'],['s4','55 < 50 ? → Hayır'],['s6','Ekran ▸ Geçti'],['s7','Program bitti.']]}]},
@@ -402,14 +405,14 @@ const BASE=[
   slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',320,370],['s5',320,480],['s6',320,580]],
   arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),{p:[[320,302],[320,334]],l:['Evet',332,322]},{p:[[320,406],[320,444]]},
    {p:[[415,260],[545,260],[545,425],[326,425]],l:['Hayır',430,250]},...chain([[0,320,480],[0,320,580]])],
-  cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k','dec','x < 0 ?'),C('n','proc','x ← −x'),C('y','io','x yaz'),C('bit','term','Bitir'),
+  cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k','dec','x < 0 ?'),C('n','proc','x ← −x'),C('y','out','x yaz'),C('bit','term','Bitir'),
    C('d1','dec','x > 0 ?','Yalnız negatif sayının işareti değişmeli; x > 0 iken −x yaparsak sonuç negatif olur.'),C('d2','proc','x ← x × 2','Mutlak değer için sayının işareti değiştirilir: x ← −x.'),C('d3','io','x ← −x','Atama bir işlemdir; dikdörtgenle gösterilir.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'k',s4:'n',s5:'y',s6:'bit'},run:[['s1','Program başladı.'],['s2','x = −6 girildi.'],['s3','−6 < 0 ? → Evet'],['s4','x = −(−6) = 6'],['s5','Ekran ▸ 6'],['s6','Program bitti.']]}]},
  {id:'dongu',name:'1’den N’e kadar toplam',goal:'1 + 2 + … + N toplamını döngü ile hesaplayıp yazan akış şemasını tamamla.',H:665,
   slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,360],['s5',320,470],['s6',320,570],['s7',520,470],['s8',520,570]],
   arrows:[...chain([[0,320,50],[0,320,150],[0,320,250],[0,320,360]]),{p:[[320,402],[320,434]],l:['Evet',332,424]},{p:[[320,506],[320,534]]},
    {p:[[320,606],[320,636],[105,636],[105,360],[223,360]],l:['↺ döngü',112,500]},{p:[[415,360],[520,360],[520,434]],l:['Hayır',430,350]},{p:[[520,506],[520,534]]}],
-  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k','dec','i ≤ N ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('y','io','T yaz'),C('bit','term','Bitir'),
+  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k','dec','i ≤ N ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('y','out','T yaz'),C('bit','term','Bitir'),
    C('d1','proc','i ← i − 1','Sayaç azalırsa koşul hep doğru kalır: sonsuz döngü!'),C('d2','proc','T ← T × i','Bu çarpım olur (faktöriyel), toplam değil.'),C('d3','dec','i < N ?','i < N olursa son sayı N toplama eklenmez.')],
   sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k',s5:'ek',s6:'ar',s7:'y',s8:'bit'},run:[['s1','Program başladı.'],['s2','N = 3 girildi.'],['s3','T = 0, i = 1'],['s4','1 ≤ 3 ? → Evet'],['s5','T = 0 + 1 = 1'],['s6','i = 2'],['s4','2 ≤ 3 ? → Evet'],['s5','T = 1 + 2 = 3'],['s6','i = 3'],['s4','3 ≤ 3 ? → Evet'],['s5','T = 3 + 3 = 6'],['s6','i = 4'],['s4','4 ≤ 3 ? → Hayır'],['s7','Ekran ▸ 6'],['s8','Program bitti.']]}]}
 ];
@@ -422,35 +425,35 @@ function L(id,name,goal,items,dist,run){
 }
 const sk=by('sekil');
 const islev={...sk,id:'islev',name:'Şekil ne işe yarar?',goal:'Her şeklin altına görevini sürükle.',
- deco:[['term',110,62],['io',320,62],['dec',530,62],['proc',110,257],['arrow',320,257],['conn',530,257]],
- cards:[C('a','chip','Başlar / biter'),C('b','chip','Veri alır / yazar'),C('c','chip','Soru sorar'),C('d','chip','Hesap yapar'),C('e','chip','Yönü gösterir'),C('f','chip','Parçaları bağlar')],
+ deco:[['term',110,62],['io',320,62],['out',530,62],['dec',110,257],['proc',320,257],['conn',530,257]],
+ cards:[C('a','chip','Başlar / biter'),C('b','chip','Veri alır'),C('c','chip','Sonucu gösterir'),C('d','chip','Soru sorar'),C('e','chip','Hesap yapar'),C('f','chip','Parçaları bağlar')],
  sols:[{m:{m1:'a',m2:'b',m3:'c',m4:'d',m5:'e',m6:'f'}}]};
 const merhaba=L('merhaba','Merhaba programı','Adını soran ve “Merhaba” yazan programın akış şemasını tamamla.',
- [['term','Başla'],['io','Ad gir'],['io','“Merhaba” yaz'],['term','Bitir']],
- [['proc','Ad gir','Veri girişi dikdörtgenle değil, paralelkenarla gösterilir.'],['proc','“Merhaba” yaz','Ekrana yazdırma bir çıkıştır; paralelkenarla gösterilir.']],
+ [['term','Başla'],['io','Ad gir'],['out','“Merhaba” yaz'],['term','Bitir']],
+ [['proc','Ad gir','Veri girişi dikdörtgenle değil, paralelkenarla gösterilir.'],['proc','“Merhaba” yaz','Ekrana yazdırma bir çıkıştır; dalgalı dörtgenle gösterilir.']],
  [['s1','Program başladı.'],['s2','Ad = Ayşe girildi.'],['s3','Ekran ▸ Merhaba'],['s4','Program bitti.']]);
 const kare=L('kare','Karenin alanı','Kenarı a olan karenin alanını hesaplayıp yazan akış şemasını tamamla.',
- [['term','Başla'],['io','a gir'],['proc','A ← a × a'],['io','A yaz'],['term','Bitir']],
+ [['term','Başla'],['io','a gir'],['proc','A ← a × a'],['out','A yaz'],['term','Bitir']],
  [['proc','A ← a + a','Karenin alanı kenarın kendisiyle çarpımıdır: a × a.'],['proc','A ← 4 × a','Bu karenin çevresidir. Alan için a × a gerekir.']],
  [['s1','Program başladı.'],['s2','a = 4 girildi.'],['s3','A = 4 × 4 = 16'],['s4','Ekran ▸ 16'],['s5','Program bitti.']]);
 const ort3=L('ort3','Üç sayının ortalaması','Üç sayıyı alıp aritmetik ortalamasını yazan akış şemasını tamamla.',
- [['term','Başla'],['io','a, b, c gir'],['proc','O ← (a + b + c) / 3'],['io','O yaz'],['term','Bitir']],
+ [['term','Başla'],['io','a, b, c gir'],['proc','O ← (a + b + c) / 3'],['out','O yaz'],['term','Bitir']],
  [['proc','O ← a + b + c / 3','Parantez yok: önce c / 3 yapılır, ortalama yanlış çıkar.'],['proc','O ← (a + b + c) / 2','Üç sayının ortalaması için toplam 3’e bölünür.']],
  [['s1','Program başladı.'],['s2','a = 6, b = 9, c = 12'],['s3','O = (6 + 9 + 12) / 3 = 9'],['s4','Ekran ▸ 9'],['s5','Program bitti.']]);
 const fahr=L('fahr','Santigrattan Fahrenheit’a','Santigrat derece C’yi Fahrenheit’a çeviren (F = C × 9 / 5 + 32) akış şemasını tamamla.',
- [['term','Başla'],['io','C gir'],['proc','F ← C × 9 / 5 + 32'],['io','F yaz'],['term','Bitir']],
+ [['term','Başla'],['io','C gir'],['proc','F ← C × 9 / 5 + 32'],['out','F yaz'],['term','Bitir']],
  [['proc','F ← C × 5 / 9 + 32','Oranlar ters yazılmış: Fahrenheit için C × 9 / 5 kullanılır.'],['proc','F ← C + 32','Önce C, 9 / 5 ile çarpılmalı, sonra 32 eklenmeli.']],
  [['s1','Program başladı.'],['s2','C = 100 girildi.'],['s3','F = 100 × 9 / 5 + 32 = 212'],['s4','Ekran ▸ 212'],['s5','Program bitti.']]);
 const pozitif={id:'pozitif',name:'Pozitif mi?',goal:'Girilen x sayısı pozitifse “Pozitif”, değilse “Pozitif değil” yazan akış şemasını tamamla.',H:540,
  slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',150,380],['s5',490,380],['s6',320,490]],
  arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),...ifLayout(260,380,490)],
- cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k1','dec','x > 0 ?'),C('k2','dec','x ≤ 0 ?'),C('poz','io','“Pozitif” yaz'),C('deg','io','“Pozitif değil” yaz'),C('bit','term','Bitir'),
+ cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k1','dec','x > 0 ?'),C('k2','dec','x ≤ 0 ?'),C('poz','out','“Pozitif” yaz'),C('deg','out','“Pozitif değil” yaz'),C('bit','term','Bitir'),
   C('d1','proc','x > 0 ?','Soru soran (karar) adımı eşkenar dörtgenle gösterilir.'),C('d2','dec','x < 0 ?','x < 0 negatif olup olmadığını sorar; pozitiflik için x > 0 sorulur.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'poz',s5:'deg',s6:'bit'},run:[['s1','Program başladı.'],['s2','x = 5 girildi.'],['s3','5 > 0 ? → Evet'],['s4','Ekran ▸ Pozitif'],['s6','Program bitti.']]},
        {m:{s1:'bas',s2:'gir',s3:'k2',s4:'deg',s5:'poz',s6:'bit'},run:[['s1','Program başladı.'],['s2','x = 5 girildi.'],['s3','5 ≤ 0 ? → Hayır'],['s5','Ekran ▸ Pozitif'],['s6','Program bitti.']]}]};
 const mt=by('mutlak');
 const indirim={...mt,id:'indirim',name:'İndirim hesabı',goal:'Alışveriş tutarı T, 100 TL ve üzeriyse %10 indirim yapılıp ödenecek tutar yazılacak. Akış şemasını tamamla.',
- cards:[C('bas','term','Başla'),C('gir','io','T gir'),C('k','dec','T ≥ 100 ?'),C('n','proc','T ← T × 0,9'),C('y','io','T yaz'),C('bit','term','Bitir'),
+ cards:[C('bas','term','Başla'),C('gir','io','T gir'),C('k','dec','T ≥ 100 ?'),C('n','proc','T ← T × 0,9'),C('y','out','T yaz'),C('bit','term','Bitir'),
   C('d1','proc','T ← T × 0,1','%10 indirimde ödenecek tutar T × 0,9 olur. T × 0,1 yalnızca %10’unu verir.'),C('d2','dec','T > 100 ?','Tam 100 TL de indirimli olmalı: ≥ kullan.'),C('d3','io','T ← T × 0,9','Hesaplama (atama) bir işlemdir; dikdörtgenle gösterilir.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'k',s4:'n',s5:'y',s6:'bit'},run:[['s1','Program başladı.'],['s2','T = 200 girildi.'],['s3','200 ≥ 100 ? → Evet'],['s4','T = 200 × 0,9 = 180'],['s5','Ekran ▸ 180'],['s6','Program bitti.']]}]};
 const isaret={id:'isaret',name:'Pozitif, negatif, sıfır',goal:'Girilen x sayısının pozitif mi, negatif mi, sıfır mı olduğunu yazan akış şemasını tamamla. İki karar arka arkaya gelir.',H:660,
@@ -459,20 +462,20 @@ const isaret={id:'isaret',name:'Pozitif, negatif, sıfır',goal:'Girilen x sayı
   {p:[[225,260],[110,260],[110,344]],l:['Evet',140,250]},{p:[[415,260],[470,260],[470,334]],l:['Hayır',425,250]},
   {p:[[375,380],[230,380],[230,454]],l:['Evet',290,370]},{p:[[470,416],[470,454]],l:['Hayır',482,440]},
   {p:[[110,416],[110,600],[225,600]]},{p:[[230,526],[230,564]]},{p:[[470,526],[470,600],[415,600]]}],
- cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k1','dec','x > 0 ?'),C('k2','dec','x < 0 ?'),C('p','io','“Pozitif” yaz'),C('n','io','“Negatif” yaz'),C('sf','io','“Sıfır” yaz'),C('bit','term','Bitir'),
-  C('d1','dec','x ≥ 0 ?','x ≥ 0 sıfırı da pozitif sayar; sıfırı ayıramayız.'),C('d2','proc','“Sıfır” yaz','Ekrana yazdırma bir çıkıştır; paralelkenarla gösterilir.')],
+ cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k1','dec','x > 0 ?'),C('k2','dec','x < 0 ?'),C('p','out','“Pozitif” yaz'),C('n','out','“Negatif” yaz'),C('sf','out','“Sıfır” yaz'),C('bit','term','Bitir'),
+  C('d1','dec','x ≥ 0 ?','x ≥ 0 sıfırı da pozitif sayar; sıfırı ayıramayız.'),C('d2','proc','“Sıfır” yaz','Ekrana yazdırma bir çıkıştır; dalgalı dörtgenle gösterilir.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'p',s5:'k2',s6:'n',s7:'sf',s8:'bit'},run:[['s1','Program başladı.'],['s2','x = −3 girildi.'],['s3','−3 > 0 ? → Hayır'],['s5','−3 < 0 ? → Evet'],['s6','Ekran ▸ Negatif'],['s8','Program bitti.']]},
        {m:{s1:'bas',s2:'gir',s3:'k2',s4:'n',s5:'k1',s6:'p',s7:'sf',s8:'bit'},run:[['s1','Program başladı.'],['s2','x = −3 girildi.'],['s3','−3 < 0 ? → Evet'],['s4','Ekran ▸ Negatif'],['s8','Program bitti.']]}]};
 const say5={id:'say5',name:'1’den 5’e kadar yazdır',goal:'1, 2, 3, 4, 5 sayılarını ekrana yazan akış şemasını tamamla. Karardan geri dönen ok bir döngü oluşturur.',H:580,
  slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',320,370],['s5',320,470],['s6',520,370]],
  arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),{p:[[320,296],[320,334]],l:['Evet',332,324]},{p:[[320,406],[320,434]]},
   {p:[[320,506],[320,540],[105,540],[105,260],[225,260]],l:['↺ döngü',112,400]},{p:[[415,260],[520,260],[520,334]],l:['Hayır',430,250]}],
- cards:[C('bas','term','Başla'),C('ilk','proc','i ← 1'),C('k','dec','i ≤ 5 ?'),C('y','io','i yaz'),C('ar','proc','i ← i + 1'),C('bit','term','Bitir'),
-  C('d1','dec','i < 5 ?','5 de yazılmalı; i < 5 olursa döngü 4’te biter. ≤ kullan.'),C('d2','proc','i ← i − 1','Sayaç azalırsa koşul hep doğru kalır: sonsuz döngü!'),C('d3','proc','i yaz','Ekrana yazdırma bir çıkıştır; paralelkenarla gösterilir.')],
+ cards:[C('bas','term','Başla'),C('ilk','proc','i ← 1'),C('k','dec','i ≤ 5 ?'),C('y','out','i yaz'),C('ar','proc','i ← i + 1'),C('bit','term','Bitir'),
+  C('d1','dec','i < 5 ?','5 de yazılmalı; i < 5 olursa döngü 4’te biter. ≤ kullan.'),C('d2','proc','i ← i − 1','Sayaç azalırsa koşul hep doğru kalır: sonsuz döngü!'),C('d3','proc','i yaz','Ekrana yazdırma bir çıkıştır; dalgalı dörtgenle gösterilir.')],
  sols:[{m:{s1:'bas',s2:'ilk',s3:'k',s4:'y',s5:'ar',s6:'bit'},run:(()=>{const r=[['s1','Program başladı.'],['s2','i = 1']];for(let i=1;i<=5;i++)r.push(['s3',`${i} ≤ 5 ? → Evet`],['s4',`Ekran ▸ ${i}`],['s5',`i = ${i+1}`]);r.push(['s3','6 ≤ 5 ? → Hayır'],['s6','Program bitti.']);return r})()}]};
 const dg=by('dongu');
 const fakt={...dg,id:'fakt',name:'Faktöriyel N!',goal:'N! = 1 × 2 × … × N değerini döngü ile hesaplayıp yazan akış şemasını tamamla.',
- cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','F ← 1 , i ← 1'),C('k','dec','i ≤ N ?'),C('ek','proc','F ← F × i'),C('ar','proc','i ← i + 1'),C('y','io','F yaz'),C('bit','term','Bitir'),
+ cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','F ← 1 , i ← 1'),C('k','dec','i ≤ N ?'),C('ek','proc','F ← F × i'),C('ar','proc','i ← i + 1'),C('y','out','F yaz'),C('bit','term','Bitir'),
   C('d1','proc','F ← F + i','Faktöriyel çarpımdır: F ← F × i.'),C('d2','proc','F ← 0 , i ← 1','Çarpmaya 0 ile başlarsak sonuç hep 0 çıkar. F ← 1 ile başlanır.'),C('d3','dec','i < N ?','i < N olursa N sayısı çarpıma girmez.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k',s5:'ek',s6:'ar',s7:'y',s8:'bit'},run:(()=>{const r=[['s1','Program başladı.'],['s2','N = 3 girildi.'],['s3','F = 1 , i = 1']];let F=1;for(let i=1;i<=3;i++){F*=i;r.push(['s4',`${i} ≤ 3 ? → Evet`],['s5',`F = ${F}`],['s6',`i = ${i+1}`])}r.push(['s4','4 ≤ 3 ? → Hayır'],['s7','Ekran ▸ 6'],['s8','Program bitti.']);return r})()}]};
 const evenArr=extra=>[
@@ -484,12 +487,12 @@ const evenArr=extra=>[
 const evenSlots=[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,360],['s5',320,470],['s6',320,570],['s7',320,670],['s8',540,360]];
 const ciftYaz={id:'ciftyaz',name:'Çift sayıları yazdır',goal:'1’den N’e kadar olan çift sayıları yazan akış şemasını tamamla. Döngünün içinde bir karar var: çift değilse yazılmadan geçilir.',H:790,
  slots:evenSlots,arrows:evenArr([]),
- cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','i ← 1'),C('k1','dec','i ≤ N ?'),C('k2','dec','i mod 2 = 0 ?'),C('y','io','i yaz'),C('ar','proc','i ← i + 1'),C('bit','term','Bitir'),
+ cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','i ← 1'),C('k1','dec','i ≤ N ?'),C('k2','dec','i mod 2 = 0 ?'),C('y','out','i yaz'),C('ar','proc','i ← i + 1'),C('bit','term','Bitir'),
   C('d1','dec','i mod 2 = 1 ?','Bu soru tek sayıları seçer; biz çift sayıları yazıyoruz.'),C('d2','proc','i ← i − 1','Sayaç azalırsa döngü hiç bitmez.'),C('d3','dec','i < N ?','i < N olursa N sayısı denenmez.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k1',s5:'k2',s6:'y',s7:'ar',s8:'bit'},run:(()=>{const r=[['s1','Program başladı.'],['s2','N = 4 girildi.'],['s3','i = 1']];for(let i=1;i<=4;i++){r.push(['s4',`${i} ≤ 4 ? → Evet`]);if(i%2){r.push(['s5',`${i} mod 2 = ${i%2}, “= 0 ?” → Hayır`])}else r.push(['s5',`${i} mod 2 = 0 → Evet`],['s6',`Ekran ▸ ${i}`]);r.push(['s7',`i = ${i+1}`])}r.push(['s4','5 ≤ 4 ? → Hayır'],['s8','Program bitti.']);return r})()}]};
 const ciftTop={id:'ciftop',name:'Çift sayıların toplamı',goal:'1’den N’e kadar olan çift sayıların toplamını bulup yazan akış şemasını tamamla. Döngü ve karar birlikte kullanılır.',H:790,
  slots:[...evenSlots.slice(0,7),['s8',540,360],['s9',540,470]],arrows:evenArr([{p:[[540,396],[540,434]]}]),
- cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k1','dec','i ≤ N ?'),C('k2','dec','i mod 2 = 0 ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('ty','io','T yaz'),C('bit','term','Bitir'),
+ cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k1','dec','i ≤ N ?'),C('k2','dec','i mod 2 = 0 ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('ty','out','T yaz'),C('bit','term','Bitir'),
   C('d1','proc','T ← T × i','Toplam isteniyor; çarpma değil toplama yapılmalı: T ← T + i.'),C('d2','dec','i mod 2 = 1 ?','Bu soru tek sayıları seçer; biz çift sayıları topluyoruz.'),C('d3','proc','T ← 1 , i ← 1','Toplamaya 0 ile başlanır; 1 ile başlarsak sonuç 1 fazla çıkar.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k1',s5:'k2',s6:'ek',s7:'ar',s8:'ty',s9:'bit'},run:(()=>{const r=[['s1','Program başladı.'],['s2','N = 4 girildi.'],['s3','T = 0 , i = 1']];let T=0;for(let i=1;i<=4;i++){r.push(['s4',`${i} ≤ 4 ? → Evet`]);if(i%2)r.push(['s5',`${i} mod 2 = 1 → Hayır`]);else{T+=i;r.push(['s5',`${i} mod 2 = 0 → Evet`],['s6',`T = ${T}`])}r.push(['s7',`i = ${i+1}`])}r.push(['s4','5 ≤ 4 ? → Hayır'],['s8','Ekran ▸ 6'],['s9','Program bitti.']);return r})()}]};
 const TASKS=[by('sekil'),islev,merhaba,by('toplam'),kare,ort3,by('dikdortgen'),fahr,pozitif,by('buyuk'),by('tekcift'),by('gecti'),by('mutlak'),indirim,isaret,say5,by('dongu'),fakt,ciftYaz,ciftTop];
@@ -619,7 +622,7 @@ $('hintb').onclick=()=>{
  let best=t.sols[0],bs=-1;for(const s of t.sols){const n=Object.keys(s.m).filter(k=>p[k]===s.m[k]).length;if(n>bs){bs=n;best=s}}
  const id=t.slots.map(s=>s[0]).find(k=>p[k]!==best.m[k]);
  if(!id){$('fb').innerHTML='Bütün kutular doğru görünüyor. <b style="font-size:inherit">Kontrol Et</b>’e bas!';return}
- const c=card(best.m[id]),nm={term:'Başla/Bitir (elips)',io:'Giriş/Çıkış (paralelkenar)',proc:'İşlem (dikdörtgen)',dec:'Karar (eşkenar dörtgen)',chip:'ad etiketi'}[c.t];
+ const c=card(best.m[id]),nm={term:'Başla/Bitir (elips)',io:'Giriş (paralelkenar)',out:'Çıkış (dalgalı dörtgen)',proc:'İşlem (dikdörtgen)',dec:'Karar (eşkenar dörtgen)',chip:'ad etiketi'}[c.t];
  checked=null;renderBoard();const el=document.querySelector(`.slot[data-s="${id}"]`);el.classList.add('live');setTimeout(()=>el.classList.remove('live'),1800);
  $('fb').className='fb';$('fb').innerHTML=t.id==='sekil'?`İpucu: Parlayan kutuya “${esc(c.x)}” gelir.`:`İpucu: Parlayan kutuya bir <b style="font-size:inherit">${nm}</b> şekli gelmeli.`;
 };
