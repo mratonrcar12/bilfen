@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akış Şeması Atölyesi</title>
+<meta name="claude:search" content="Ders için etkileşimli akış şeması (flowchart) atölyesi. Önce şekilleri anlatan sesli, animasyonlu bir tanıtım videosu izlenir; sonra öğrenciler sürükle-bırak ile kartları şemadaki kutulara yerleştirip Kontrol Et ile doğru mu yanlış mı olduğunu görür. Toplama, tek-çift, büyük sayı, geçti-kaldı, mutlak değer ve döngü görevleri vardır. Mavi bant, kareli kağıt zemin ve renkli şema şekilleriyle bir sınıf etkinliği görünümündedir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6ff,#0e1330);--paper:light-dark(#ffffff,#161c40);--ink:light-dark(#17192e,#eef0ff);--mute:light-dark(#545a7a,#aab0d6);
+--line:light-dark(#d8def3,#2b3365);--band:#2747e8;--band2:#1d36b8;--acc:#ffcc33;
+--f-term:#ff8a7a;--f-io:#7cc4ff;--f-proc:#ffd54a;--f-dec:#c3a6ff;--f-conn:#8fe0c4;--f-chip:#ffffff;
+--ok:#1f9d55;--bad:#e5383b;--grid:light-dark(#e6ebfa,#1d2450)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:#fff;padding:22px 0 30px}
+header .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:6px 0 0;max-width:60ch;color:#dfe5ff}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:99px;background:var(--band2)}
+nav a:hover{background:#fff;color:var(--band)}
+/* video */
+.player{background:#0b0f2a;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px #0003}
+.stage{position:relative;aspect-ratio:16/9;background:#fbfcff}
+.stage svg{display:block;width:100%;height:100%}
+.stage text{font-family:"Baloo 2",Nunito,sans-serif;fill:#17192e}
+.big{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:#17192e;font-size:40px;box-shadow:0 8px 24px #0004;display:grid;place-items:center}
+.big[hidden]{display:none}
+.cap{min-height:64px;padding:12px 18px;color:#fff;background:#141a44;font-size:17px;font-weight:600}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#0b0f2a;color:#fff}
+.ctrl button{background:#273070;color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:800}
+.ctrl button:hover{background:#38449a}
+.bar{flex:1 1 200px;height:12px;background:#273070;border-radius:9px;cursor:pointer;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:9px;width:0}
+.tm{font-variant-numeric:tabular-nums;font-size:14px;color:#c9cff5}
+.chap{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 14px;background:#0b0f2a}
+.chap button{flex:none;border:1px solid #38449a;background:transparent;color:#dfe3ff;border-radius:99px;padding:8px 13px;font-size:14px;font-weight:700}
+.chap button.on{background:var(--acc);color:#17192e;border-color:var(--acc)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0;animation:dr 1s ease forwards,fi .5s ease forwards}
+.pop{opacity:0;animation:pp .5s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{to{fill-opacity:1}}@keyframes pp{to{opacity:1}}
+.paused *{animation-play-state:paused!important}
+/* sections */
+section{padding:40px 0}
+section h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.shape{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.shape h3{font-size:21px}.shape p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+/* workshop */
+#atolye{background:var(--paper);border-top:1px solid var(--line)}
+.tasks{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tasks button{flex:none;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800;text-align:left}
+.tasks button small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.tasks button.on{border-color:var(--band);background:var(--band);color:#fff}.tasks button.on small{color:#dfe5ff}
+.tasks button.done::after{content:" ✓";color:var(--ok)}.tasks button.on.done::after{color:var(--acc)}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:880px){.bench{grid-template-columns:minmax(0,1fr)}}
+.goal{background:var(--bg);border-left:6px solid var(--acc);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.goal b{font-family:"Baloo 2";font-size:22px;display:block;line-height:1.1}
+.boardwrap{position:relative;background:var(--bg) ;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.board{position:absolute;left:0;top:0;width:640px;transform-origin:0 0}
+.board>svg{position:absolute;inset:0;overflow:visible}
+.board .lbl{font:800 15px Nunito,sans-serif;fill:var(--ink)}
+.board .ar{fill:none;stroke:var(--ink);stroke-width:2.5}
+.slot{position:absolute;width:190px;height:72px;border:2.5px dashed light-dark(#8c96c8,#5a64a8);border-radius:12px;background:light-dark(#ffffffb0,#161c40b0);display:grid;place-items:center;transition:background .15s}
+.slot::before{content:"?";position:absolute;font:800 26px "Baloo 2";color:light-dark(#b4bce0,#3d467e)}
+.slot.full{border-color:transparent;background:transparent}.slot.full::before{display:none}
+.slot.over{background:light-dark(#fff3c4,#3a3a1a);border-color:var(--acc)}
+.slot.ok{border:3px solid var(--ok);background:light-dark(#e3f7ea,#123322)}
+.slot.bad{border:3px solid var(--bad);background:light-dark(#fde5e5,#3a1418);animation:sh .4s}
+.slot.live{box-shadow:0 0 0 5px var(--acc),0 0 24px var(--acc)}
+@keyframes sh{25%{translate:-5px}75%{translate:5px}}
+.card{position:relative;width:180px;height:64px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:none}
+.card svg{position:absolute;inset:0}
+.card span{position:relative;font-weight:800;font-size:16px;color:#17192e;text-align:center;padding:0 26px;line-height:1.15}
+.card.dec span{font-size:14px;padding:0 40px}
+.card.sel{filter:drop-shadow(0 0 0 var(--band)) drop-shadow(0 0 6px var(--band))}
+.card.sel svg path{stroke:var(--band);stroke-width:4}
+.card.lift{opacity:.3}
+.ghost{position:fixed;z-index:1000;pointer-events:none;filter:drop-shadow(0 10px 14px #0005);rotate:-3deg}
+.side{position:sticky;top:12px}
+@media(max-width:880px){.side{position:static}}
+.pal{min-height:110px;display:flex;flex-wrap:wrap;gap:10px;padding:14px;border:2px dashed var(--line);border-radius:16px;background:var(--bg);justify-content:center}
+.pal:empty::after{content:"Bütün kartlar yerleştirildi.";color:var(--mute);align-self:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.btns button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:0 16px;font-weight:800}
+.btns .go{background:var(--band);border-color:var(--band);color:#fff;font-size:18px;padding:0 24px}
+.btns .run{background:var(--acc);border-color:var(--acc);color:#17192e}
+.btns button:disabled{opacity:.45;cursor:not-allowed}
+.fb{border-radius:14px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);min-height:56px}
+.fb.win{background:light-dark(#e3f7ea,#123322);border-color:var(--ok)}
+.fb.lose{background:light-dark(#fff1f1,#2e1216);border-color:var(--bad)}
+.fb b{font-family:"Baloo 2";font-size:22px}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.cons{margin-top:12px;background:#0b0f2a;color:#e8ffef;border-radius:12px;padding:12px 14px;font:15px/1.5 ui-monospace,Consolas,monospace;min-height:48px}
+.cons div{opacity:0;animation:pp .3s forwards}
+.cons:empty{display:none}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+details summary{font-weight:800;cursor:pointer}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
+footer a,details a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Akış Şeması Atölyesi</h1>
+    <p>Önce videoyu izle, şekilleri öğren; sonra kartları sürükleyip doğru yerlere bırak ve <b>Kontrol Et</b>'e bas.</p>
+   </div>
+   <nav><a href="#video">1. Video</a><a href="#sekiller">2. Şekiller</a><a href="#atolye">3. Görevler</a></nav>
+  </div>
+  <div class="player" id="video">
+   <div class="stage" id="stage">
+    <svg viewBox="0 0 960 540" id="vsvg" role="img" aria-label="Akış şeması şekillerini anlatan animasyon">
+     <defs>
+      <pattern id="gp" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#e8ecfa" stroke-width="1.5"/></pattern>
+      <marker id="vh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17192e"/></marker>
+     </defs>
+     <rect width="960" height="540" fill="url(#gp)"/>
+     <g id="scene"></g>
+    </svg>
+    <button class="big" id="bigplay" aria-label="Videoyu oynat">▶</button>
+   </div>
+   <div class="cap" id="cap" aria-live="polite">Akış şeması nedir? Oynat düğmesine bas ve izle.</div>
+   <div class="ctrl">
+    <button id="play">▶ Oynat</button>
+    <button id="prev" aria-label="Önceki bölüm">⏮</button>
+    <button id="next" aria-label="Sonraki bölüm">⏭</button>
+    <div class="bar" id="bar" role="slider" aria-label="Video ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barf"></i></div>
+    <span class="tm" id="tm">0:00 / 0:00</span>
+    <button id="snd" aria-pressed="true">🔊 Sesli anlatım</button>
+    <button id="fs">⛶ Tam ekran</button>
+   </div>
+   <div class="chap" id="chap"></div>
+  </div>
+ </div>
+</header>
+
+<section id="sekiller">
+ <div class="wrap">
+  <h2>Akış şeması şekilleri</h2>
+  <p class="lead">Her şeklin bir görevi var. Şekiller okla birbirine bağlanır ve algoritmanın adımları okların yönünde, sırayla yapılır.</p>
+  <div class="shapes" id="shapes"></div>
+  <p class="note">Not: Bazı kitaplarda ekrana/yazıcıya çıktı için “belge” şekli, döngü için altıgen de kullanılır. Bu atölyede giriş ve çıkış için paralelkenar, döngü için geri dönen ok kullanılır. “←” işareti “sağdaki değeri soldakine aktar” demektir. “mod” bölümden kalandır (7 mod 2 = 1).</p>
+ </div>
+</section>
+
+<section id="atolye">
+ <div class="wrap">
+  <h2>Görevler</h2>
+  <p class="lead">Kartları sürükleyip “?” kutularına bırak. Dokunmatik tahtada karta dokunup sonra kutuya da dokunabilirsin. Kutudaki karta dokunursan kart geri döner. Dikkat: Bazı kartların yazısı doğru ama şekli yanlış!</p>
+  <div class="tasks" id="tasks"></div>
+  <div class="bench">
+   <div>
+    <div class="goal" id="goal"></div>
+    <div class="boardwrap" id="bw"><div class="board" id="board"></div></div>
+   </div>
+   <div class="side">
+    <div class="pal" id="pal" aria-label="Kartlar"></div>
+    <div class="btns">
+     <button class="go" id="check">✔ Kontrol Et</button>
+     <button class="run" id="run" disabled>▶ Çalıştır</button>
+     <button id="hintb">💡 İpucu</button>
+     <button id="reset">↺ Temizle</button>
+    </div>
+    <div class="fb" id="fb">Kartları yerleştir, sonra <b style="font-size:inherit">Kontrol Et</b>.</div>
+    <div class="cons" id="cons"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <details>
+   <summary>Öğretmen notu: müfredat bağlantısı ve kullanım</summary>
+   <p><b>Matematik 9 (Türkiye Yüzyılı Maarif Modeli):</b> “Algoritma ve Bilişim” teması, MAT.9.3.1 “Algoritma temelli yaklaşımlarla problem çözebilme”: algoritma, akış şeması ve sözde kod kavramları; sayılar ve gerçek yaşam problemlerinin algoritmayla çözümü. (Tema numarası program sürümüne göre değişebilir.)</p>
+   <p><b>Bilgisayar Bilimi / Bilişim Teknolojileri ve Yazılım:</b> problem çözme süreçlerinde karar yapıları ve döngü yapıları kullanarak akış şeması oluşturma.</p>
+   <p><b>Önerilen akış (1–2 ders saati):</b> Video (5 dk) → Görev 1 şekil eşleştirme → Görev 2–3 doğrusal yapı → Görev 4–7 karar yapısı → Görev 8 döngü. Doğru çözümden sonra “Çalıştır” ile örnek değerlerle izleme (trace) yapılır; öğrencilerden farklı girdilerle tahtada izleme istenebilir. Görev 6'daki “Y1 + Y2 / 2” kartı işlem önceliğini tartışmak için konmuştur.</p>
+   <p>Kaynaklar: <a href="https://tymm.meb.gov.tr/upload/telafi/telafi-matematik-9.pdf">MEB TYMM Matematik 9 telafi materyali</a> · <a href="https://tymm.meb.gov.tr/ogretim-programlari/matematik-dersi/11">TYMM Matematik öğretim programı</a> · <a href="https://www.meb.gov.tr/yeni-mufredatta-matematik-derslerinde-algoritma-bilisim-odakta-olacak/haber/33510/tr">MEB haberi: Yeni müfredatta algoritma-bilişim</a></p>
+  </details>
+ </div>
+</section>
+<footer><div class="wrap">Akış Şeması Atölyesi · 9. sınıf matematik ve bilişim dersleri için etkileşimli etkinlik. İlerleme bu tarayıcıda saklanır.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- şekil çizimleri ---------- */
+function shapePath(t,w,h,i=2){
+ const r=(h-2*i)/2;
+ if(t==='term')return `M${i+r} ${i}H${w-i-r}A${r} ${r} 0 0 1 ${w-i-r} ${h-i}H${i+r}A${r} ${r} 0 0 1 ${i+r} ${i}Z`;
+ if(t==='io'){const o=h*.34;return `M${i+o} ${i}H${w-i}L${w-i-o} ${h-i}H${i}Z`}
+ if(t==='proc')return `M${i+4} ${i}H${w-i-4}Q${w-i} ${i} ${w-i} ${i+4}V${h-i-4}Q${w-i} ${h-i} ${w-i-4} ${h-i}H${i+4}Q${i} ${h-i} ${i} ${h-i-4}V${i+4}Q${i} ${i} ${i+4} ${i}Z`;
+ if(t==='dec')return `M${w/2} ${i}L${w-i} ${h/2}L${w/2} ${h-i}L${i} ${h/2}Z`;
+ if(t==='conn'){const rr=Math.min(w,h)/2-i;return `M${w/2-rr} ${h/2}A${rr} ${rr} 0 1 0 ${w/2+rr} ${h/2}A${rr} ${rr} 0 1 0 ${w/2-rr} ${h/2}Z`}
+ return `M${i+12} ${i}H${w-i-12}Q${w-i} ${i} ${w-i} ${i+12}V${h-i-12}Q${w-i} ${h-i} ${w-i-12} ${h-i}H${i+12}Q${i} ${h-i} ${i} ${h-i-12}V${i+12}Q${i} ${i} ${i+12} ${i}Z`;
+}
+const smallSvg=(t,w=110,h=60)=>t==='arrow'
+ ?`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="M10 ${h/2}H${w-14}" stroke="currentColor" stroke-width="4"/><path d="M${w-20} ${h/2-10}L${w-6} ${h/2}L${w-20} ${h/2+10}z" fill="currentColor"/></svg>`
+ :`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${shapePath(t,w,h,2)}" style="fill:var(--f-${t})" stroke="#17192e" stroke-width="2.5"/></svg>`;
+
+const SHAPES=[
+ ['term','Başla / Bitir','Elips (yuvarlatılmış dikdörtgen). Algoritmanın başını ve sonunu gösterir.'],
+ ['io','Giriş / Çıkış','Paralelkenar. Veri girilir (A gir) ya da sonuç ekrana yazılır (T yaz).'],
+ ['proc','İşlem','Dikdörtgen. Hesaplama ve atama yapılır: T ← A + B.'],
+ ['dec','Karar','Eşkenar dörtgen. Soru sorulur; Evet ve Hayır diye iki yola ayrılır.'],
+ ['conn','Bağlantı','Küçük daire. Şemanın sayfaya sığmayan parçalarını birleştirir.'],
+ ['arrow','Akış yönü','Ok. Adımların hangi sırayla yapılacağını gösterir.']];
+$('shapes').innerHTML=SHAPES.map(([t,n,d])=>`<div class="shape">${t==='conn'?smallSvg(t,110,60):smallSvg(t)}<div><h3>${n}</h3><p>${d}</p></div></div>`).join('');
+
+/* ---------- VİDEO ---------- */
+function vs(t,cx,cy,w,h,txt,d,fs=30){
+ return `<g transform="translate(${cx-w/2} ${cy-h/2})"><path class="draw" pathLength="1" d="${shapePath(t,w,h,3)}" style="fill:var(--f-${t});animation-delay:${d}s,${d+.8}s" stroke="#17192e" stroke-width="4"/>`+
+ (txt?`<text class="pop" x="${w/2}" y="${h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="800" style="animation-delay:${d+.6}s">${txt}</text>`:'')+`</g>`;
+}
+const va=(pts,d,lab,lx,ly)=>`<g class="pop" style="animation-delay:${d}s"><polyline points="${pts}" fill="none" stroke="#17192e" stroke-width="4" marker-end="url(#vh)"/>${lab?`<text x="${lx}" y="${ly}" font-size="24" font-weight="800">${lab}</text>`:''}</g>`;
+const vt=(x,y,s,txt,d,a='middle',w=800)=>`<text class="pop" x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" style="animation-delay:${d}s">${txt}</text>`;
+const head=(txt)=>vt(480,62,40,txt,0);
+
+const SCENES=[
+ {n:'Giriş',dur:8,cap:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır.',
+  say:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır. Haydi şekilleri tanıyalım!',
+  svg:()=>vt(70,200,72,'Akış şeması',0,'start')+vt(70,262,30,'Bir algoritmanın adımlarını',.6,'start',600)+vt(70,302,30,'şekiller ve oklarla gösterir.',.9,'start',600)+
+   vs('term',730,90,220,60,'Başla',1.2,26)+va('730,122 730,158',2,'')+vs('io',730,195,220,60,'Gir',2.2,26)+va('730,227 730,263',3,'')+
+   vs('proc',730,300,220,60,'Hesapla',3.2,26)+va('730,332 730,368',4,'')+vs('io',730,405,220,60,'Yaz',4.2,26)+va('730,437 730,463',5,'')+vs('term',730,495,220,52,'Bitir',5.2,26)},
+ {n:'Başla / Bitir',dur:8,cap:'Elips: Başla ve Bitir. Her akış şeması bir “Başla” ile açılır, bir “Bitir” ile kapanır.',
+  say:'Elips şekli Başla ve Bitir için kullanılır. Her akış şeması bir Başla ile açılır, bir Bitir ile kapanır.',
+  svg:()=>head('Başla / Bitir → Elips')+vs('term',480,215,380,120,'Başla',.5,48)+va('480,278 480,345',2.2,'')+vs('term',480,400,300,96,'Bitir',2.6,40)},
+ {n:'Giriş / Çıkış',dur:8,cap:'Paralelkenar: Giriş ve çıkış. Kullanıcıdan veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
+  say:'Paralelkenar, giriş ve çıkış şeklidir. Kullanıcıdan veri almak ya da sonucu ekrana yazmak için kullanılır.',
+  svg:()=>head('Giriş / Çıkış → Paralelkenar')+vs('io',300,250,380,120,'A, B gir',.5,42)+vs('io',680,250,320,120,'T yaz',1.8,42)+
+   vt(300,370,26,'⌨ veri girişi',1.4,'middle',700)+vt(680,370,26,'🖥 ekrana çıktı',2.6,'middle',700)},
+ {n:'İşlem',dur:9,cap:'Dikdörtgen: İşlem. Hesaplama ve atama yapılır. T ← A + B: “A ile B’yi topla, sonucu T’ye aktar.”',
+  say:'Dikdörtgen, işlem şeklidir. Hesaplama ve atama burada yapılır. T, A artı B demek: A ile B yi topla, sonucu T ye aktar.',
+  svg:()=>head('İşlem → Dikdörtgen')+vs('proc',480,240,440,130,'T ← A + B',.5,50)+vt(480,375,28,'← işareti: sağdaki değeri soldakine aktar',2,'middle',700)+
+   vt(480,430,26,'Örnek: A = 4, B = 7 ise T = 11',3.2,'middle',600)},
+ {n:'Karar',dur:9,cap:'Eşkenar dörtgen: Karar. İçine Evet/Hayır ile cevaplanan bir soru yazılır; akış iki yola ayrılır.',
+  say:'Eşkenar dörtgen, karar şeklidir. İçine evet ya da hayır diye cevaplanan bir soru yazılır. Cevaba göre akış iki yola ayrılır.',
+  svg:()=>head('Karar → Eşkenar dörtgen')+vs('dec',480,215,340,170,'A > B ?',.5,40)+
+   va('310,215 190,215 190,375',2.2,'Evet',225,200)+va('650,215 770,215 770,375',2.8,'Hayır',672,200)+
+   vs('io',190,420,230,80,'A yaz',3.3,30)+vs('io',770,420,230,80,'B yaz',3.8,30)},
+ {n:'Akış yönü',dur:8,cap:'Oklar akışın yönünü gösterir. Adımlar okları izleyerek, genellikle yukarıdan aşağıya sırayla yapılır.',
+  say:'Oklar akışın yönünü gösterir. Adımlar okları izleyerek, genellikle yukarıdan aşağıya doğru sırayla yapılır.',
+  svg:()=>head('Akış yönü → Ok')+vs('proc',480,160,260,70,'1. adım',.4,30)+va('480,197 480,248',1.2,'')+vs('proc',480,290,260,70,'2. adım',1.6,30)+
+   va('480,327 480,378',2.4,'')+vs('proc',480,420,260,70,'3. adım',2.8,30)+vt(150,300,28,'yukarıdan',3.5)+vt(150,340,28,'aşağıya ↓',3.7)},
+ {n:'Bağlantı ve döngü',dur:11,cap:'Daire: bağlantı noktası, büyük şemaların parçalarını birleştirir. Karardan geri dönen ok döngü oluşturur: adımlar koşul sağlandıkça tekrar eder.',
+  say:'Küçük daire bağlantı noktasıdır; büyük şemaların parçalarını birleştirir. Bir karardan geriye dönen ok ise döngü oluşturur: adımlar koşul sağlandıkça tekrar eder.',
+  svg:()=>head('Bağlantı ve döngü')+vs('conn',200,190,90,90,'1',.4,36)+va('200,238 200,300',1,'')+vt(200,330,24,'sayfa 2…',1.2,'middle',600)+vs('conn',200,400,90,90,'1',1.6,36)+
+   vs('dec',640,190,260,120,'i ≤ 3 ?',3,32)+va('640,252 640,333',4,'Evet',652,300)+vs('proc',640,370,250,70,'i ← i + 1',4.4,30)+
+   va('640,407 640,460 450,460 450,190 506,190',5.6,'')+vt(450,500,24,'↺ döngü',6.4,'middle',800)+va('772,190 880,190',5,'Hayır',790,176)},
+ {n:'Örnek',dur:11,cap:'Hepsini birleştirelim: Başla → A, B gir → T ← A + B → T yaz → Bitir. İşte ilk programımızın akış şeması!',
+  say:'Şimdi hepsini birleştirelim. Başla. A ve B yi gir. T, A artı B. T yi yaz. Bitir. İşte ilk programımızın akış şeması!',
+  svg:()=>vt(60,70,34,'Örnek:',0,'start')+vt(60,112,28,'İki sayının toplamı',.3,'start',600)+
+   vs('term',560,70,270,62,'Başla',.6,28)+va('560,103 560,138',1.6,'')+vs('io',560,170,270,62,'A, B gir',1.8,28)+va('560,203 560,238',3,'')+
+   vs('proc',560,270,270,62,'T ← A + B',3.2,28)+va('560,303 560,338',4.4,'')+vs('io',560,370,270,62,'T yaz',4.6,28)+va('560,403 560,438',5.8,'')+vs('term',560,470,270,62,'Bitir',6,28)+
+   vt(60,300,24,'A = 4, B = 7',7.2,'start',700)+vt(60,340,24,'T = 11',7.8,'start',700)+vt(60,380,24,'Ekran: 11',8.4,'start',700)},
+ {n:'Kurallar',dur:11,cap:'Kurallar: Tek bir Başla olur • Oklar yönü gösterir • Karar kutusunun iki çıkışı vardır • Her yol Bitir’e ulaşır. Şimdi sıra sende!',
+  say:'Unutma: Tek bir Başla olur. Oklar yönü gösterir. Karar kutusundan iki çıkış vardır. Her yol sonunda Bitir e ulaşır. Şimdi sıra sende!',
+  svg:()=>head('Altın kurallar')+['✔ Tek bir Başla olur','✔ Oklar akışın yönünü gösterir','✔ Karar kutusunun iki çıkışı vardır','✔ Her yol sonunda Bitir’e ulaşır']
+   .map((s,i)=>vt(180,150+i*62,32,s,.8+i*1.4,'start',700)).join('')+vs('term',480,460,380,90,'Sıra sende!',7,40)}
+];
+const TOTAL=SCENES.reduce((a,s)=>a+s.dur,0);
+const starts=[];SCENES.reduce((a,s,i)=>(starts[i]=a,a+s.dur),0);
+let si=0,st=0,playing=false,last=0,talking=false,sound=true,began=false;
+const stage=$('stage'),sc=$('scene');
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+$('chap').innerHTML=SCENES.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.n}</button>`).join('');
+function trVoice(){try{return speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang))}catch(e){return null}}
+function speak(txt){
+ try{speechSynthesis.cancel();if(!sound)return;const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=.95;const v=trVoice();if(v)u.voice=v;
+  talking=true;u.onend=u.onerror=()=>{talking=false};speechSynthesis.speak(u)}catch(e){talking=false}
+}
+function show(i){
+ si=Math.max(0,Math.min(SCENES.length-1,i));st=0;
+ sc.innerHTML=SCENES[si].svg();$('cap').textContent=SCENES[si].cap;
+ document.querySelectorAll('#chap button').forEach((b,k)=>b.classList.toggle('on',k===si));
+ if(playing)speak(SCENES[si].say);else{talking=false;try{speechSynthesis.cancel()}catch(e){}}
+ ui();
+}
+function ui(){
+ const t=starts[si]+Math.min(st/1000,SCENES[si].dur),p=t/TOTAL*100;
+ $('barf').style.width=p+'%';$('bar').setAttribute('aria-valuenow',Math.round(p));$('tm').textContent=`${fmt(t)} / ${fmt(TOTAL)}`;
+ $('play').textContent=playing?'⏸ Durdur':'▶ Oynat';
+}
+function play(){
+ if(!began){began=true;show(0)}
+ $('bigplay').hidden=true;
+ if(si===SCENES.length-1&&st>=SCENES[si].dur*1000){playing=true;show(0)}
+ else{playing=true;stage.classList.remove('paused');sc.innerHTML=SCENES[si].svg();st=0;speak(SCENES[si].say)}
+ last=performance.now();ui();
+}
+function pause(){playing=false;stage.classList.add('paused');try{speechSynthesis.cancel()}catch(e){}talking=false;$('bigplay').hidden=false;ui()}
+function tick(ts){
+ if(playing){st+=ts-last;
+  if(st>=SCENES[si].dur*1000&&!talking){
+   if(si<SCENES.length-1)show(si+1);else{st=SCENES[si].dur*1000;playing=false;$('bigplay').hidden=false;$('bigplay').textContent='↺'}
+  }
+  ui()}
+ last=ts;requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('bigplay').onclick=$('play').onclick=()=>{playing?pause():play();$('bigplay').textContent='▶'};
+$('prev').onclick=()=>{began=true;stage.classList.remove('paused');show(si-1)};
+$('next').onclick=()=>{began=true;stage.classList.remove('paused');show(si+1)};
+$('chap').onclick=e=>{const b=e.target.closest('button');if(!b)return;began=true;stage.classList.remove('paused');if(!playing){playing=true;$('bigplay').hidden=true;last=performance.now()}show(+b.dataset.i)};
+$('bar').onclick=e=>{const r=$('bar').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*TOTAL;let i=starts.findLastIndex(s=>s<=t);began=true;stage.classList.remove('paused');if(!playing){playing=true;$('bigplay').hidden=true;last=performance.now()}show(i<0?0:i)};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Sesli anlatım':'🔇 Ses kapalı';$('snd').setAttribute('aria-pressed',sound);if(!sound){try{speechSynthesis.cancel()}catch(e){}talking=false}else if(playing)speak(SCENES[si].say)};
+$('fs').onclick=()=>{const p=$('video');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){$('snd').hidden=true;sound=false}
+show(0);sc.querySelectorAll('.draw,.pop').forEach(el=>el.style.animationDelay='0s');stage.classList.add('paused');stage.classList.remove('paused');
+
+/* ---------- GÖREVLER ---------- */
+const Y=36,HX=95;
+const C=(id,t,x,why)=>({id,t,x,why});
+const chain=n=>{const a=[];for(let i=0;i<n.length-1;i++)a.push({p:[[n[i][1],n[i][2]+Y],[n[i+1][1],n[i+1][2]-Y]]});return a};
+const ifLayout=(yd,yo,yb)=>[
+ {p:[[320-HX,yd],[150,yd],[150,yo-Y]],l:['Evet',182,yd-10]},{p:[[320+HX,yd],[490,yd],[490,yo-Y]],l:['Hayır',418,yd-10]},
+ {p:[[150,yo+Y],[150,yb],[320-HX,yb]]},{p:[[490,yo+Y],[490,yb],[320+HX,yb]]}];
+
+const TASKS=[
+ {id:'sekil',name:'Şekilleri tanı',goal:'Her şeklin altına doğru adını sürükle.',H:395,
+  slots:[['m1',110,150],['m2',320,150],['m3',530,150],['m4',110,345],['m5',320,345],['m6',530,345]],arrows:[],
+  deco:[['dec',110,62],['term',320,62],['arrow',530,62],['proc',110,257],['conn',320,257],['io',530,257]],
+  cards:[C('a','chip','Başla / Bitir'),C('b','chip','Giriş / Çıkış'),C('c','chip','İşlem'),C('d','chip','Karar'),C('e','chip','Bağlantı'),C('f','chip','Akış yönü')],
+  sols:[{m:{m1:'d',m2:'a',m3:'f',m4:'c',m5:'e',m6:'b'}}]},
+ {id:'toplam',name:'İki sayının toplamı',goal:'Kullanıcıdan iki sayı alıp toplamlarını ekrana yazan programın akış şemasını tamamla.',H:500,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,350],['s5',320,450]],
+  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('top','proc','T ← A + B'),C('yaz','io','T yaz'),C('bit','term','Bitir'),
+   C('d1','proc','A, B gir','Veri girişi dikdörtgenle değil, paralelkenarla gösterilir.'),C('d2','io','T ← A + B','Hesaplama (atama) paralelkenarla değil, dikdörtgenle gösterilir.'),C('d3','proc','T ← A − B','Toplam isteniyor; çıkarma değil toplama yapılmalı.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'top',s4:'yaz',s5:'bit'},run:[['s1','Program başladı.'],['s2','A = 4, B = 7 girildi.'],['s3','T = 4 + 7 = 11'],['s4','Ekran ▸ 11'],['s5','Program bitti.']]}]},
+ {id:'dikdortgen',name:'Dikdörtgenin alanı ve çevresi',goal:'Kenar uzunlukları a ve b olan dikdörtgenin alanını (A) ve çevresini (Ç) hesaplayıp yazan akış şemasını tamamla.',H:600,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,350],['s5',320,450],['s6',320,550]],
+  cards:[C('bas','term','Başla'),C('gir','io','a, b gir'),C('al','proc','A ← a × b'),C('ce','proc','Ç ← 2 × (a + b)'),C('yaz','io','A, Ç yaz'),C('bit','term','Bitir'),
+   C('d1','proc','Ç ← a + b','Çevre bütün kenarların toplamıdır: 2 × (a + b).'),C('d2','proc','A ← 2 × (a + b)','Alan, kenarların çarpımıdır: a × b.'),C('d3','dec','a > b ?','Bu problemde karşılaştırma (karar) gerekmez.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'al',s4:'ce',s5:'yaz',s6:'bit'},run:[['s1','Program başladı.'],['s2','a = 5, b = 3 girildi.'],['s3','A = 5 × 3 = 15'],['s4','Ç = 2 × (5 + 3) = 16'],['s5','Ekran ▸ 15, 16'],['s6','Program bitti.']]},
+        {m:{s1:'bas',s2:'gir',s3:'ce',s4:'al',s5:'yaz',s6:'bit'},run:[['s1','Program başladı.'],['s2','a = 5, b = 3 girildi.'],['s3','Ç = 2 × (5 + 3) = 16'],['s4','A = 5 × 3 = 15'],['s5','Ekran ▸ 15, 16'],['s6','Program bitti.']]}]},
+ {id:'buyuk',name:'Büyük olan sayı',goal:'Girilen iki sayıdan büyük olanı ekrana yazan akış şemasını tamamla.',H:540,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',150,380],['s5',490,380],['s6',320,490]],
+  arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),...ifLayout(260,380,490)],
+  cards:[C('bas','term','Başla'),C('gir','io','A, B gir'),C('k1','dec','A > B ?'),C('k2','dec','B > A ?'),C('ya','io','A yaz'),C('yb','io','B yaz'),C('bit','term','Bitir'),
+   C('d1','proc','A > B ?','Soru soran (karar) adımı eşkenar dörtgenle gösterilir.'),C('d2','io','A + B yaz','Toplamı değil, büyük olan sayıyı yazmalıyız.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'ya',s5:'yb',s6:'bit'},run:[['s1','Program başladı.'],['s2','A = 8, B = 5 girildi.'],['s3','8 > 5 ? → Evet'],['s4','Ekran ▸ 8'],['s6','Program bitti.']]},
+        {m:{s1:'bas',s2:'gir',s3:'k2',s4:'yb',s5:'ya',s6:'bit'},run:[['s1','Program başladı.'],['s2','A = 8, B = 5 girildi.'],['s3','5 > 8 ? → Hayır'],['s5','Ekran ▸ 8'],['s6','Program bitti.']]}]},
+ {id:'tekcift',name:'Tek mi, çift mi?',goal:'Girilen N sayısının tek mi çift mi olduğunu yazan akış şemasını tamamla. (mod: bölümden kalan)',H:540,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',150,380],['s5',490,380],['s6',320,490]],
+  arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),...ifLayout(260,380,490)],
+  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('k1','dec','N mod 2 = 0 ?'),C('k2','dec','N mod 2 = 1 ?'),C('ci','io','“Çift” yaz'),C('te','io','“Tek” yaz'),C('bit','term','Bitir'),
+   C('d1','proc','N ← N / 2','Bölüm değil, 2 ile bölümden kalan (mod) önemlidir.'),C('d2','proc','“Tek” yaz','Ekrana yazdırma bir çıkıştır; paralelkenarla gösterilir.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'k1',s4:'ci',s5:'te',s6:'bit'},run:[['s1','Program başladı.'],['s2','N = 7 girildi.'],['s3','7 mod 2 = 1, “= 0 ?” → Hayır'],['s5','Ekran ▸ Tek'],['s6','Program bitti.']]},
+        {m:{s1:'bas',s2:'gir',s3:'k2',s4:'te',s5:'ci',s6:'bit'},run:[['s1','Program başladı.'],['s2','N = 7 girildi.'],['s3','7 mod 2 = 1, “= 1 ?” → Evet'],['s4','Ekran ▸ Tek'],['s6','Program bitti.']]}]},
+ {id:'gecti',name:'Geçti mi, kaldı mı?',goal:'İki yazılı notunun ortalaması 50 ve üzeri olan öğrenci “Geçti”, değilse “Kaldı” yazdıran akış şemasını tamamla.',H:640,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,360],['s5',150,480],['s6',490,480],['s7',320,590]],
+  arrows:[...chain([[0,320,50],[0,320,150],[0,320,250],[0,320,360]]),...ifLayout(360,480,590)],
+  cards:[C('bas','term','Başla'),C('gir','io','Y1, Y2 gir'),C('ort','proc','Ort ← (Y1 + Y2) / 2'),C('k1','dec','Ort ≥ 50 ?'),C('k2','dec','Ort < 50 ?'),C('g','io','“Geçti” yaz'),C('k','io','“Kaldı” yaz'),C('bit','term','Bitir'),
+   C('d1','proc','Ort ← Y1 + Y2 / 2','İşlem önceliği! Parantez yoksa önce Y2 / 2 yapılır; ortalama yanlış çıkar.'),C('d2','dec','Ort > 50 ?','Ortalaması tam 50 olan öğrenci de geçmeli: ≥ kullan.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'ort',s4:'k1',s5:'g',s6:'k',s7:'bit'},run:[['s1','Program başladı.'],['s2','Y1 = 40, Y2 = 70 girildi.'],['s3','Ort = (40 + 70) / 2 = 55'],['s4','55 ≥ 50 ? → Evet'],['s5','Ekran ▸ Geçti'],['s7','Program bitti.']]},
+        {m:{s1:'bas',s2:'gir',s3:'ort',s4:'k2',s5:'k',s6:'g',s7:'bit'},run:[['s1','Program başladı.'],['s2','Y1 = 40, Y2 = 70 girildi.'],['s3','Ort = (40 + 70) / 2 = 55'],['s4','55 < 50 ? → Hayır'],['s6','Ekran ▸ Geçti'],['s7','Program bitti.']]}]},
+ {id:'mutlak',name:'Mutlak değer |x|',goal:'Girilen x sayısının mutlak değerini ekrana yazan akış şemasını tamamla.',H:630,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,260],['s4',320,370],['s5',320,480],['s6',320,580]],
+  arrows:[...chain([[0,320,50],[0,320,150],[0,320,260]]),{p:[[320,302],[320,334]],l:['Evet',332,322]},{p:[[320,406],[320,444]]},
+   {p:[[415,260],[545,260],[545,425],[326,425]],l:['Hayır',430,250]},...chain([[0,320,480],[0,320,580]])],
+  cards:[C('bas','term','Başla'),C('gir','io','x gir'),C('k','dec','x < 0 ?'),C('n','proc','x ← −x'),C('y','io','x yaz'),C('bit','term','Bitir'),
+   C('d1','dec','x > 0 ?','Yalnız negatif sayının işareti değişmeli; x > 0 iken −x yaparsak sonuç negatif olur.'),C('d2','proc','x ← x × 2','Mutlak değer için sayının işareti değiştirilir: x ← −x.'),C('d3','io','x ← −x','Atama bir işlemdir; dikdörtgenle gösterilir.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'k',s4:'n',s5:'y',s6:'bit'},run:[['s1','Program başladı.'],['s2','x = −6 girildi.'],['s3','−6 < 0 ? → Evet'],['s4','x = −(−6) = 6'],['s5','Ekran ▸ 6'],['s6','Program bitti.']]}]},
+ {id:'dongu',name:'1’den N’e kadar toplam',goal:'1 + 2 + … + N toplamını döngü ile hesaplayıp yazan akış şemasını tamamla.',H:665,
+  slots:[['s1',320,50],['s2',320,150],['s3',320,250],['s4',320,360],['s5',320,470],['s6',320,570],['s7',520,470],['s8',520,570]],
+  arrows:[...chain([[0,320,50],[0,320,150],[0,320,250],[0,320,360]]),{p:[[320,402],[320,434]],l:['Evet',332,424]},{p:[[320,506],[320,534]]},
+   {p:[[320,606],[320,636],[105,636],[105,360],[223,360]],l:['↺ döngü',112,500]},{p:[[415,360],[520,360],[520,434]],l:['Hayır',430,350]},{p:[[520,506],[520,534]]}],
+  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k','dec','i ≤ N ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('y','io','T yaz'),C('bit','term','Bitir'),
+   C('d1','proc','i ← i − 1','Sayaç azalırsa koşul hep doğru kalır: sonsuz döngü!'),C('d2','proc','T ← T × i','Bu çarpım olur (faktöriyel), toplam değil.'),C('d3','dec','i < N ?','i < N olursa son sayı N toplama eklenmez.')],
+  sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k',s5:'ek',s6:'ar',s7:'y',s8:'bit'},run:[['s1','Program başladı.'],['s2','N = 3 girildi.'],['s3','T = 0, i = 1'],['s4','1 ≤ 3 ? → Evet'],['s5','T = 0 + 1 = 1'],['s6','i = 2'],['s4','2 ≤ 3 ? → Evet'],['s5','T = 1 + 2 = 3'],['s6','i = 3'],['s4','3 ≤ 3 ? → Evet'],['s5','T = 3 + 3 = 6'],['s6','i = 4'],['s4','4 ≤ 3 ? → Hayır'],['s7','Ekran ▸ 6'],['s8','Program bitti.']]}]}
+];
+TASKS.forEach(t=>{if(!t.arrows)t.arrows=chain(t.slots.map(s=>[0,s[1],s[2]]));t.order=shuffle(t.cards.map(c=>c.id),t.id)});
+function shuffle(a,seed){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;a=a.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let S={ti:0,place:{},done:[]};
+try{const s=JSON.parse(localStorage.getItem('akis-atolye')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('akis-atolye',JSON.stringify(S))}catch(e){}};
+let sel=null,running=false,checked=null;
+const T=()=>TASKS[S.ti];
+const P=()=>S.place[T().id]||(S.place[T().id]={});
+const card=id=>T().cards.find(c=>c.id===id);
+const cardHTML=c=>`<div class="card ${c.t}${sel===c.id?' sel':''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.x)}"><svg viewBox="0 0 180 64" width="180" height="64"><path d="${shapePath(c.t==='chip'?'chip':c.t,180,64,2)}" style="fill:var(--f-${c.t})" stroke="#17192e" stroke-width="2.5"/></svg><span>${esc(c.x)}</span></div>`;
+
+function renderTasks(){
+ $('tasks').innerHTML=TASKS.map((t,i)=>`<button data-i="${i}" class="${i===S.ti?'on':''} ${S.done.includes(t.id)?'done':''}">Görev ${i+1}<small>${t.name}</small></button>`).join('');
+}
+function renderBoard(){
+ const t=T(),p=P(),b=$('board');
+ const deco=(t.deco||[]).map(([k,x,y])=>k==='arrow'
+   ?`<path d="M${x-60} ${y}H${x+48}" stroke="currentColor" stroke-width="4"/><path d="M${x+44} ${y-12}L${x+64} ${y}L${x+44} ${y+12}z" fill="currentColor"/>`
+   :`<g transform="translate(${x-(k==='conn'?40:75)} ${y-40})"><path d="${shapePath(k,k==='conn'?80:150,80,2)}" style="fill:var(--f-${k})" stroke="#17192e" stroke-width="3"/></g>`).join('');
+ const ar=t.arrows.map(a=>`<polyline class="ar" points="${a.p.map(q=>q.join(',')).join(' ')}" marker-end="url(#ah)"/>`+(a.l?`<text class="lbl" x="${a.l[1]}" y="${a.l[2]}">${a.l[0]}</text>`:'')).join('');
+ b.style.height=t.H+'px';
+ b.innerHTML=`<svg width="640" height="${t.H}" viewBox="0 0 640 ${t.H}" style="color:var(--ink)"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>${deco}${ar}</svg>`+
+  t.slots.map(([id,x,y])=>{const c=p[id]&&card(p[id]);const cl=checked?(checked[id]===true?' ok':checked[id]===false?' bad':''):'';
+   return `<div class="slot${c?' full':''}${cl}" data-s="${id}" style="left:${x-95}px;top:${y-36}px">${c?cardHTML(c):''}</div>`}).join('');
+ fit();
+}
+function renderPal(){
+ const p=P(),used=new Set(Object.values(p));
+ $('pal').innerHTML=T().order.filter(id=>!used.has(id)).map(id=>cardHTML(card(id))).join('');
+}
+function fit(){const w=$('bw').clientWidth,s=Math.min(1,w/640),b=$('board');b.style.transform=`scale(${s})`;b.style.left=Math.max(0,(w-640*s)/2)+'px';$('bw').style.height=T().H*s+'px'}
+const fitObs=new ResizeObserver(fit);fitObs.observe($('bw'));
+function renderAll(){
+ const t=T();$('goal').innerHTML=`<b>Görev ${S.ti+1}: ${esc(t.name)}</b>${esc(t.goal)}`;
+ renderTasks();renderBoard();renderPal();save();
+}
+function resetFb(){checked=null;$('fb').className='fb';$('fb').innerHTML='Kartları yerleştir, sonra <b style="font-size:inherit">Kontrol Et</b>.';$('cons').innerHTML='';$('run').disabled=!S.done.includes(T().id)||!isRight()}
+function isRight(){const p=P();return T().sols.some(s=>Object.keys(s.m).every(k=>p[k]===s.m[k]))}
+function place(cid,slot){
+ const p=P(),from=Object.keys(p).find(k=>p[k]===cid),prev=p[slot];
+ if(from)delete p[from];
+ p[slot]=cid;
+ if(prev&&prev!==cid&&from)p[from]=prev;
+ sel=null;resetFb();renderBoard();renderPal();save();
+}
+function unplace(cid){const p=P();for(const k in p)if(p[k]===cid)delete p[k];sel=null;resetFb();renderBoard();renderPal();save()}
+
+/* sürükle-bırak (fare + dokunmatik) */
+let drag=null,ghost=null,overEl=null;
+document.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('#atolye .card');if(!c||running||e.button>0)return;
+ e.preventDefault();drag={id:c.dataset.id,el:c,x0:e.clientX,y0:e.clientY,moved:false,inSlot:!!c.closest('.slot')};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6){
+  drag.moved=true;ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('sel');document.body.append(ghost);drag.el.classList.add('lift');
+ }
+ if(drag.moved){ghost.style.left=e.clientX-90+'px';ghost.style.top=e.clientY-32+'px';
+  const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot');
+  if(overEl!==s){overEl?.classList.remove('over');s?.classList.add('over');overEl=s}}
+});
+const endDrag=e=>{
+ if(!drag)return;const d=drag;drag=null;
+ overEl?.classList.remove('over');overEl=null;
+ if(d.moved){ghost.remove();ghost=null;d.el.classList.remove('lift');
+  const s=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot');
+  if(s)place(d.id,s.dataset.s);else if(d.inSlot)unplace(d.id);
+ }else clickCard(d);
+};
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',()=>{if(!drag)return;if(ghost){ghost.remove();ghost=null}drag.el.classList.remove('lift');drag=null});
+function clickCard(d){
+ if(d.inSlot){const s=d.el.closest('.slot').dataset.s;if(sel&&sel!==d.id)place(sel,s);else unplace(d.id);return}
+ sel=sel===d.id?null:d.id;renderPal();
+ if(sel)$('fb').innerHTML='Kart seçildi. Şimdi şemada bir “?” kutusuna dokun.';
+}
+$('board').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||e.target.closest('.card')||running)return;if(sel)place(sel,s.dataset.s)});
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('#atolye .card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();clickCard({id:c.dataset.id,el:c,inSlot:!!c.closest('.slot')})}});
+$('board').addEventListener('keydown',e=>{});
+
+/* kontrol */
+$('check').onclick=()=>{
+ if(running)return;const t=T(),p=P();
+ let best=null,bs=-1;
+ for(const s of t.sols){const n=Object.keys(s.m).filter(k=>p[k]===s.m[k]).length;if(n>bs){bs=n;best=s}}
+ checked={};const notes=[];let empty=0;
+ for(const [id] of t.slots){
+  if(!p[id]){checked[id]=false;empty++;continue}
+  const ok=p[id]===best.m[id];checked[id]=ok;
+  if(!ok){const c=card(p[id]);
+   if(c.why)notes.push(`<b style="font-size:inherit">${esc(c.x)}</b>: ${esc(c.why)}`);
+   else notes.push(`<b style="font-size:inherit">${esc(c.x)}</b> doğru bir kart ama yeri yanlış. Okların sırasını takip et.`);}
+ }
+ const n=t.slots.length,good=bs;
+ renderBoard();
+ if(good===n){
+  if(!S.done.includes(t.id))S.done.push(t.id);save();renderTasks();
+  $('fb').className='fb win';
+  $('fb').innerHTML=`<b>Harika! Tamamı doğru 🎉</b><div>${n}/${n} kutu doğru.${best.run?' Şimdi <b style="font-size:inherit">Çalıştır</b> ile programı örnek değerlerle izle.':''}</div>`+(S.ti<TASKS.length-1?`<div class="btns" style="margin:10px 0 0"><button class="go" id="nextTask">Sonraki görev →</button></div>`:`<div>Bütün görevleri bitirdin!</div>`);
+  $('run').disabled=!best.run;$('nextTask')&&($('nextTask').onclick=()=>go(S.ti+1));
+ }else{
+  $('fb').className='fb lose';
+  $('fb').innerHTML=`<b>${good}/${n} doğru</b>`+(empty?`<div>${empty} kutu boş.</div>`:'')+(notes.length?`<ul>${notes.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+`<div class="hint">Kırmızı kutuları düzelt ve tekrar dene.</div>`;
+  $('run').disabled=true;
+ }
+};
+$('run').onclick=async()=>{
+ if(running)return;const t=T(),p=P(),s=t.sols.find(s=>Object.keys(s.m).every(k=>p[k]===s.m[k]));if(!s||!s.run)return;
+ running=true;$('run').disabled=true;$('check').disabled=true;checked=null;renderBoard();$('cons').innerHTML='';
+ const slow=matchMedia('(prefers-reduced-motion: reduce)').matches?300:950;
+ for(const [id,msg] of s.run){
+  document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('live',el.dataset.s===id));
+  const d=document.createElement('div');d.textContent='› '+msg;$('cons').append(d);
+  await new Promise(r=>setTimeout(r,slow));
+ }
+ document.querySelectorAll('.slot.live').forEach(el=>el.classList.remove('live'));
+ running=false;$('run').disabled=false;$('check').disabled=false;
+};
+$('hintb').onclick=()=>{
+ if(running)return;const t=T(),p=P();
+ let best=t.sols[0],bs=-1;for(const s of t.sols){const n=Object.keys(s.m).filter(k=>p[k]===s.m[k]).length;if(n>bs){bs=n;best=s}}
+ const id=t.slots.map(s=>s[0]).find(k=>p[k]!==best.m[k]);
+ if(!id){$('fb').innerHTML='Bütün kutular doğru görünüyor. <b style="font-size:inherit">Kontrol Et</b>’e bas!';return}
+ const c=card(best.m[id]),nm={term:'Başla/Bitir (elips)',io:'Giriş/Çıkış (paralelkenar)',proc:'İşlem (dikdörtgen)',dec:'Karar (eşkenar dörtgen)',chip:'ad etiketi'}[c.t];
+ checked=null;renderBoard();const el=document.querySelector(`.slot[data-s="${id}"]`);el.classList.add('live');setTimeout(()=>el.classList.remove('live'),1800);
+ $('fb').className='fb';$('fb').innerHTML=t.id==='sekil'?`İpucu: Parlayan kutuya “${esc(c.x)}” gelir.`:`İpucu: Parlayan kutuya bir <b style="font-size:inherit">${nm}</b> şekli gelmeli.`;
+};
+$('reset').onclick=()=>{if(running)return;S.place[T().id]={};sel=null;resetFb();renderAll()};
+$('tasks').onclick=e=>{const b=e.target.closest('button');if(b&&!running)go(+b.dataset.i)};
+function go(i){S.ti=i;sel=null;resetFb();renderAll();$('goal').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+const hot=window.claude?.hot;
+const start=d=>{if(d&&d.place)S=Object.assign(S,d);renderAll();resetFb()};
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
