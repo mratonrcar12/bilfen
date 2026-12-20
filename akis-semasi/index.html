@@ -143,6 +143,7 @@ footer a,details a{color:inherit}
     <div class="bar" id="bar" role="slider" aria-label="Video ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barf"></i></div>
     <span class="tm" id="tm">0:00 / 0:00</span>
     <button id="snd" aria-pressed="true">🔊 Sesli anlatım</button>
+    <select id="vsel" aria-label="Ses seçimi" style="min-height:44px;max-width:210px;border-radius:10px;border:0;background:#273070;color:#fff;padding:0 10px;font:inherit;font-weight:700"></select>
     <button id="fs">⛶ Tam ekran</button>
    </div>
    <div class="chap" id="chap"></div>
@@ -282,10 +283,24 @@ let si=0,st=0,playing=false,last=0,talking=false,sound=true,began=false;
 const stage=$('stage'),sc=$('scene');
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 $('chap').innerHTML=SCENES.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.n}</button>`).join('');
-function trVoice(){try{return speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang))}catch(e){return null}}
+let voices=[],vpick=null;
+const score=v=>(/natural|online/i.test(v.name)?4:0)+(/premium|enhanced|neural/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/microsoft/i.test(v.name)?1:0)+(v.localService?0:1)-(/compact|espeak/i.test(v.name+v.voiceURI)?5:0);
+function loadVoices(){
+ try{voices=speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
+ const sel=$('vsel');if(!sel)return;
+ sel.innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${esc(v.name.replace(/^Microsoft /,'').replace(/ - Turkish.*/,''))}${i===0?' (önerilen)':''}</option>`).join(''):'<option>Türkçe ses bulunamadı</option>';
+ if(vpick!==null&&voices[vpick])sel.value=vpick;
+}
+function trVoice(){const sel=$('vsel');return voices[sel&&sel.value!==''&&voices[sel.value]?+sel.value:0]||null}
+let spkId=0;
 function speak(txt){
- try{speechSynthesis.cancel();if(!sound)return;const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';u.rate=.95;const v=trVoice();if(v)u.voice=v;
-  talking=true;u.onend=u.onerror=()=>{talking=false};speechSynthesis.speak(u)}catch(e){talking=false}
+ try{speechSynthesis.cancel();spkId++;if(!sound)return;
+  const id=spkId,parts=txt.match(/[^.!?:]+[.!?:]?/g).map(x=>x.trim()).filter(Boolean),v=trVoice();let n=0;talking=true;
+  const next=()=>{if(id!==spkId)return;if(n>=parts.length){talking=false;return}
+   const u=new SpeechSynthesisUtterance(parts[n++]);u.lang='tr-TR';u.rate=.9;u.pitch=1;if(v)u.voice=v;
+   u.onend=()=>setTimeout(next,260);u.onerror=()=>{if(id===spkId)talking=false};speechSynthesis.speak(u)};
+  next()
+ }catch(e){talking=false}
 }
 function show(i){
  si=Math.max(0,Math.min(SCENES.length-1,i));st=0;
@@ -323,7 +338,7 @@ $('chap').onclick=e=>{const b=e.target.closest('button');if(!b)return;began=true
 $('bar').onclick=e=>{const r=$('bar').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*TOTAL;let i=starts.findLastIndex(s=>s<=t);began=true;stage.classList.remove('paused');if(!playing){playing=true;$('bigplay').hidden=true;last=performance.now()}show(i<0?0:i)};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Sesli anlatım':'🔇 Ses kapalı';$('snd').setAttribute('aria-pressed',sound);if(!sound){try{speechSynthesis.cancel()}catch(e){}talking=false}else if(playing)speak(SCENES[si].say)};
 $('fs').onclick=()=>{const p=$('video');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){$('snd').hidden=true;sound=false}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;$('vsel').onchange=()=>{vpick=+$('vsel').value;if(playing)speak(SCENES[si].say)}}catch(e){$('snd').hidden=true;$('vsel').hidden=true;sound=false}
 show(0);sc.querySelectorAll('.draw,.pop').forEach(el=>el.style.animationDelay='0s');stage.classList.add('paused');stage.classList.remove('paused');
 
 /* ---------- GÖREVLER ---------- */
