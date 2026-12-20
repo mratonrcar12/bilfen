@@ -143,7 +143,7 @@ footer a,details a{color:inherit}
     <div class="bar" id="bar" role="slider" aria-label="Video ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barf"></i></div>
     <span class="tm" id="tm">0:00 / 0:00</span>
     <button id="snd" aria-pressed="true">🔊 Sesli anlatım</button>
-    <select id="vsel" aria-label="Ses seçimi" style="min-height:44px;max-width:210px;border-radius:10px;border:0;background:#273070;color:#fff;padding:0 10px;font:inherit;font-weight:700"></select>
+    <select id="vsel" hidden aria-label="Ses seçimi" style="min-height:44px;max-width:210px;border-radius:10px;border:0;background:#273070;color:#fff;padding:0 10px;font:inherit;font-weight:700"></select>
     <button id="fs">⛶ Tam ekran</button>
    </div>
    <div class="chap" id="chap"></div>
@@ -236,43 +236,43 @@ const vt=(x,y,s,txt,d,a='middle',w=800)=>`<text class="pop" x="${x}" y="${y}" te
 const head=(txt)=>vt(480,62,40,txt,0);
 
 const SCENES=[
- {n:'Giriş',dur:8,cap:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır.',
+ {n:'Giriş',dur:11.2,cap:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır.',
   say:'Akış şeması, bir algoritmanın adımlarını şekiller ve oklarla gösteren bir çizimdir. Her şeklin ayrı bir görevi vardır. Haydi şekilleri tanıyalım!',
   svg:()=>vt(70,200,72,'Akış şeması',0,'start')+vt(70,262,30,'Bir algoritmanın adımlarını',.6,'start',600)+vt(70,302,30,'şekiller ve oklarla gösterir.',.9,'start',600)+
    vs('term',730,90,220,60,'Başla',1.2,26)+va('730,122 730,158',2,'')+vs('io',730,195,220,60,'Gir',2.2,26)+va('730,227 730,263',3,'')+
    vs('proc',730,300,220,60,'Hesapla',3.2,26)+va('730,332 730,368',4,'')+vs('io',730,405,220,60,'Yaz',4.2,26)+va('730,437 730,463',5,'')+vs('term',730,495,220,52,'Bitir',5.2,26)},
- {n:'Başla / Bitir',dur:8,cap:'Elips: Başla ve Bitir. Her akış şeması bir “Başla” ile açılır, bir “Bitir” ile kapanır.',
+ {n:'Başla / Bitir',dur:9,cap:'Elips: Başla ve Bitir. Her akış şeması bir “Başla” ile açılır, bir “Bitir” ile kapanır.',
   say:'Elips şekli Başla ve Bitir için kullanılır. Her akış şeması bir Başla ile açılır, bir Bitir ile kapanır.',
   svg:()=>head('Başla / Bitir → Elips')+vs('term',480,215,380,120,'Başla',.5,48)+va('480,278 480,345',2.2,'')+vs('term',480,400,300,96,'Bitir',2.6,40)},
- {n:'Giriş / Çıkış',dur:8,cap:'Paralelkenar: Giriş ve çıkış. Kullanıcıdan veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
+ {n:'Giriş / Çıkış',dur:8.3,cap:'Paralelkenar: Giriş ve çıkış. Kullanıcıdan veri alırız (A, B gir) ya da sonucu ekrana yazarız (T yaz).',
   say:'Paralelkenar, giriş ve çıkış şeklidir. Kullanıcıdan veri almak ya da sonucu ekrana yazmak için kullanılır.',
   svg:()=>head('Giriş / Çıkış → Paralelkenar')+vs('io',300,250,380,120,'A, B gir',.5,42)+vs('io',680,250,320,120,'T yaz',1.8,42)+
    vt(300,370,26,'⌨ veri girişi',1.4,'middle',700)+vt(680,370,26,'🖥 ekrana çıktı',2.6,'middle',700)},
- {n:'İşlem',dur:9,cap:'Dikdörtgen: İşlem. Hesaplama ve atama yapılır. T ← A + B: “A ile B’yi topla, sonucu T’ye aktar.”',
+ {n:'İşlem',dur:11.6,cap:'Dikdörtgen: İşlem. Hesaplama ve atama yapılır. T ← A + B: “A ile B’yi topla, sonucu T’ye aktar.”',
   say:'Dikdörtgen, işlem şeklidir. Hesaplama ve atama burada yapılır. T, A artı B demek: A ile B yi topla, sonucu T ye aktar.',
   svg:()=>head('İşlem → Dikdörtgen')+vs('proc',480,240,440,130,'T ← A + B',.5,50)+vt(480,375,28,'← işareti: sağdaki değeri soldakine aktar',2,'middle',700)+
    vt(480,430,26,'Örnek: A = 4, B = 7 ise T = 11',3.2,'middle',600)},
- {n:'Karar',dur:9,cap:'Eşkenar dörtgen: Karar. İçine Evet/Hayır ile cevaplanan bir soru yazılır; akış iki yola ayrılır.',
+ {n:'Karar',dur:10.3,cap:'Eşkenar dörtgen: Karar. İçine Evet/Hayır ile cevaplanan bir soru yazılır; akış iki yola ayrılır.',
   say:'Eşkenar dörtgen, karar şeklidir. İçine evet ya da hayır diye cevaplanan bir soru yazılır. Cevaba göre akış iki yola ayrılır.',
   svg:()=>head('Karar → Eşkenar dörtgen')+vs('dec',480,215,340,170,'A > B ?',.5,40)+
    va('310,215 190,215 190,375',2.2,'Evet',225,200)+va('650,215 770,215 770,375',2.8,'Hayır',672,200)+
    vs('io',190,420,230,80,'A yaz',3.3,30)+vs('io',770,420,230,80,'B yaz',3.8,30)},
- {n:'Akış yönü',dur:8,cap:'Oklar akışın yönünü gösterir. Adımlar okları izleyerek, genellikle yukarıdan aşağıya sırayla yapılır.',
+ {n:'Akış yönü',dur:8.9,cap:'Oklar akışın yönünü gösterir. Adımlar okları izleyerek, genellikle yukarıdan aşağıya sırayla yapılır.',
   say:'Oklar akışın yönünü gösterir. Adımlar okları izleyerek, genellikle yukarıdan aşağıya doğru sırayla yapılır.',
   svg:()=>head('Akış yönü → Ok')+vs('proc',480,160,260,70,'1. adım',.4,30)+va('480,197 480,248',1.2,'')+vs('proc',480,290,260,70,'2. adım',1.6,30)+
    va('480,327 480,378',2.4,'')+vs('proc',480,420,260,70,'3. adım',2.8,30)+vt(150,300,28,'yukarıdan',3.5)+vt(150,340,28,'aşağıya ↓',3.7)},
- {n:'Bağlantı ve döngü',dur:11,cap:'Daire: bağlantı noktası, büyük şemaların parçalarını birleştirir. Karardan geri dönen ok döngü oluşturur: adımlar koşul sağlandıkça tekrar eder.',
+ {n:'Bağlantı ve döngü',dur:13.2,cap:'Daire: bağlantı noktası, büyük şemaların parçalarını birleştirir. Karardan geri dönen ok döngü oluşturur: adımlar koşul sağlandıkça tekrar eder.',
   say:'Küçük daire bağlantı noktasıdır; büyük şemaların parçalarını birleştirir. Bir karardan geriye dönen ok ise döngü oluşturur: adımlar koşul sağlandıkça tekrar eder.',
   svg:()=>head('Bağlantı ve döngü')+vs('conn',200,190,90,90,'1',.4,36)+va('200,238 200,300',1,'')+vt(200,330,24,'sayfa 2…',1.2,'middle',600)+vs('conn',200,400,90,90,'1',1.6,36)+
    vs('dec',640,190,260,120,'i ≤ 3 ?',3,32)+va('640,252 640,333',4,'Evet',652,300)+vs('proc',640,370,250,70,'i ← i + 1',4.4,30)+
    va('640,407 640,460 450,460 450,190 506,190',5.6,'')+vt(450,500,24,'↺ döngü',6.4,'middle',800)+va('772,190 880,190',5,'Hayır',790,176)},
- {n:'Örnek',dur:11,cap:'Hepsini birleştirelim: Başla → A, B gir → T ← A + B → T yaz → Bitir. İşte ilk programımızın akış şeması!',
+ {n:'Örnek',dur:12.1,cap:'Hepsini birleştirelim: Başla → A, B gir → T ← A + B → T yaz → Bitir. İşte ilk programımızın akış şeması!',
   say:'Şimdi hepsini birleştirelim. Başla. A ve B yi gir. T, A artı B. T yi yaz. Bitir. İşte ilk programımızın akış şeması!',
   svg:()=>vt(60,70,34,'Örnek:',0,'start')+vt(60,112,28,'İki sayının toplamı',.3,'start',600)+
    vs('term',560,70,270,62,'Başla',.6,28)+va('560,103 560,138',1.6,'')+vs('io',560,170,270,62,'A, B gir',1.8,28)+va('560,203 560,238',3,'')+
    vs('proc',560,270,270,62,'T ← A + B',3.2,28)+va('560,303 560,338',4.4,'')+vs('io',560,370,270,62,'T yaz',4.6,28)+va('560,403 560,438',5.8,'')+vs('term',560,470,270,62,'Bitir',6,28)+
    vt(60,300,24,'A = 4, B = 7',7.2,'start',700)+vt(60,340,24,'T = 11',7.8,'start',700)+vt(60,380,24,'Ekran: 11',8.4,'start',700)},
- {n:'Kurallar',dur:11,cap:'Kurallar: Tek bir Başla olur • Oklar yönü gösterir • Karar kutusunun iki çıkışı vardır • Her yol Bitir’e ulaşır. Şimdi sıra sende!',
+ {n:'Kurallar',dur:11.9,cap:'Kurallar: Tek bir Başla olur • Oklar yönü gösterir • Karar kutusunun iki çıkışı vardır • Her yol Bitir’e ulaşır. Şimdi sıra sende!',
   say:'Unutma: Tek bir Başla olur. Oklar yönü gösterir. Karar kutusundan iki çıkış vardır. Her yol sonunda Bitir e ulaşır. Şimdi sıra sende!',
   svg:()=>head('Altın kurallar')+['✔ Tek bir Başla olur','✔ Oklar akışın yönünü gösterir','✔ Karar kutusunun iki çıkışı vardır','✔ Her yol sonunda Bitir’e ulaşır']
    .map((s,i)=>vt(180,150+i*62,32,s,.8+i*1.4,'start',700)).join('')+vs('term',480,460,380,90,'Sıra sende!',7,40)}
@@ -292,8 +292,19 @@ function loadVoices(){
  if(vpick!==null&&voices[vpick])sel.value=vpick;
 }
 function trVoice(){const sel=$('vsel');return voices[sel&&sel.value!==''&&voices[sel.value]?+sel.value:0]||null}
-let spkId=0;
+let spkId=0,mp3ok=null;const AUD=[];
+function stopAudio(){AUD.forEach(a=>{if(a){a.onended=a.onerror=null;a.pause()}})}
 function speak(txt){
+ try{speechSynthesis.cancel()}catch(e){}
+ spkId++;stopAudio();talking=false;if(!sound)return;
+ if(mp3ok===false)return ttsSpeak(txt);
+ const k=si,a=AUD[k]||(AUD[k]=new Audio(`ses/s${k+1}.mp3`));
+ try{a.currentTime=0}catch(e){}
+ talking=true;a.onended=()=>{talking=false};
+ a.onerror=()=>{mp3ok=false;talking=false;$('vsel').hidden=false;if(playing&&k===si)ttsSpeak(txt)};
+ a.play().then(()=>{mp3ok=true}).catch(()=>{if(!a.error)talking=false});
+}
+function ttsSpeak(txt){
  try{speechSynthesis.cancel();spkId++;if(!sound)return;
   const id=spkId,parts=txt.match(/[^.!?:]+[.!?:]?/g).map(x=>x.trim()).filter(Boolean),v=trVoice();let n=0;talking=true;
   const next=()=>{if(id!==spkId)return;if(n>=parts.length){talking=false;return}
@@ -306,7 +317,7 @@ function show(i){
  si=Math.max(0,Math.min(SCENES.length-1,i));st=0;
  sc.innerHTML=SCENES[si].svg();$('cap').textContent=SCENES[si].cap;
  document.querySelectorAll('#chap button').forEach((b,k)=>b.classList.toggle('on',k===si));
- if(playing)speak(SCENES[si].say);else{talking=false;try{speechSynthesis.cancel()}catch(e){}}
+ if(playing)speak(SCENES[si].say);else{talking=false;stopAudio();try{speechSynthesis.cancel()}catch(e){}}
  ui();
 }
 function ui(){
@@ -321,7 +332,7 @@ function play(){
  else{playing=true;stage.classList.remove('paused');sc.innerHTML=SCENES[si].svg();st=0;speak(SCENES[si].say)}
  last=performance.now();ui();
 }
-function pause(){playing=false;stage.classList.add('paused');try{speechSynthesis.cancel()}catch(e){}talking=false;$('bigplay').hidden=false;ui()}
+function pause(){playing=false;stage.classList.add('paused');stopAudio();try{speechSynthesis.cancel()}catch(e){}talking=false;$('bigplay').hidden=false;ui()}
 function tick(ts){
  if(playing){st+=ts-last;
   if(st>=SCENES[si].dur*1000&&!talking){
@@ -336,7 +347,7 @@ $('prev').onclick=()=>{began=true;stage.classList.remove('paused');show(si-1)};
 $('next').onclick=()=>{began=true;stage.classList.remove('paused');show(si+1)};
 $('chap').onclick=e=>{const b=e.target.closest('button');if(!b)return;began=true;stage.classList.remove('paused');if(!playing){playing=true;$('bigplay').hidden=true;last=performance.now()}show(+b.dataset.i)};
 $('bar').onclick=e=>{const r=$('bar').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*TOTAL;let i=starts.findLastIndex(s=>s<=t);began=true;stage.classList.remove('paused');if(!playing){playing=true;$('bigplay').hidden=true;last=performance.now()}show(i<0?0:i)};
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Sesli anlatım':'🔇 Ses kapalı';$('snd').setAttribute('aria-pressed',sound);if(!sound){try{speechSynthesis.cancel()}catch(e){}talking=false}else if(playing)speak(SCENES[si].say)};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Sesli anlatım':'🔇 Ses kapalı';$('snd').setAttribute('aria-pressed',sound);if(!sound){stopAudio();try{speechSynthesis.cancel()}catch(e){}talking=false}else if(playing)speak(SCENES[si].say)};
 $('fs').onclick=()=>{const p=$('video');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;$('vsel').onchange=()=>{vpick=+$('vsel').value;if(playing)speak(SCENES[si].say)}}catch(e){$('snd').hidden=true;$('vsel').hidden=true;sound=false}
 show(0);sc.querySelectorAll('.draw,.pop').forEach(el=>el.style.animationDelay='0s');stage.classList.add('paused');stage.classList.remove('paused');
