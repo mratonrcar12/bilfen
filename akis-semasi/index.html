@@ -58,11 +58,14 @@ section h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .note{font-size:14px;color:var(--mute);margin-top:14px}
 /* workshop */
 #atolye{background:var(--paper);border-top:1px solid var(--line)}
-.tasks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.tasks button{flex:0 1 auto;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800;text-align:left}
-.tasks button small{display:block;font-weight:600;color:var(--mute);font-size:13px}
-.tasks button.on{border-color:var(--band);background:var(--band);color:#fff}.tasks button.on small{color:#dfe5ff}
-.tasks button.done::after{content:" ✓";color:var(--ok)}.tasks button.on.done::after{color:var(--acc)}
+.tasks{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:10px;scroll-snap-type:x proximity}
+.tasks button{flex:1 0 44px;min-width:44px;max-width:64px;height:48px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:800 18px "Baloo 2",Nunito,sans-serif;padding:0;position:relative}
+.tasks button:hover{border-color:var(--band)}
+.tasks button.on{border-color:var(--band);background:var(--band);color:#fff}
+.tasks button.done:not(.on){border-color:var(--ok);background:light-dark(#e3f7ea,#123322)}
+.tasks button.done::after{content:"✓";position:absolute;right:4px;top:0;font-size:12px;color:var(--ok)}.tasks button.on.done::after{color:var(--acc)}
+.lv{display:inline-block;font:800 13px Nunito,sans-serif;border-radius:99px;padding:2px 10px;margin-bottom:6px;color:#fff}
+.lv.k{background:#1f9d55}.lv.o{background:#d98a00}.lv.z{background:#d6336c}
 .bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:880px){.bench{grid-template-columns:minmax(0,1fr)}}
 .goal{background:var(--bg);border-left:6px solid var(--acc);border-radius:10px;padding:12px 16px;margin-bottom:14px}
@@ -510,7 +513,8 @@ const card=id=>T().cards.find(c=>c.id===id);
 const cardHTML=c=>`<div class="card ${c.t}${sel===c.id?' sel':''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.x)}"><svg viewBox="0 0 180 64" width="180" height="64"><path d="${shapePath(c.t==='chip'?'chip':c.t,180,64,2)}" style="fill:var(--f-${c.t})" stroke="#17192e" stroke-width="2.5"/></svg><span>${esc(c.x)}</span></div>`;
 
 function renderTasks(){
- $('tasks').innerHTML=TASKS.map((t,i)=>`<button data-i="${i}" class="${i===S.ti?'on':''} ${S.done.includes(t.id)?'done':''}">Görev ${i+1}<small>${lvl(i)} · ${t.name}</small></button>`).join('');
+ $('tasks').innerHTML=TASKS.map((t,i)=>`<button data-i="${i}" class="${i===S.ti?'on':''} ${S.done.includes(t.id)?'done':''}" aria-label="Görev ${i+1}: ${esc(t.name)}${S.done.includes(t.id)?' (tamamlandı)':''}" title="${lvl(i)} · ${esc(t.name)}">${i+1}</button>`).join('');
+ const on=$('tasks').querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
 }
 function renderBoard(){
  const t=T(),p=P(),b=$('board');
@@ -531,7 +535,7 @@ function renderPal(){
 function fit(){const w=$('bw').clientWidth,s=Math.min(1,w/640),b=$('board');b.style.transform=`scale(${s})`;b.style.left=Math.max(0,(w-640*s)/2)+'px';$('bw').style.height=T().H*s+'px'}
 const fitObs=new ResizeObserver(fit);fitObs.observe($('bw'));
 function renderAll(){
- const t=T();$('goal').innerHTML=`<b>Görev ${S.ti+1}: ${esc(t.name)}</b>${esc(t.goal)}`;
+ const t=T();$('goal').innerHTML=`<span class="lv ${['k','o','z'][['Kolay','Orta','Zor'].indexOf(lvl(S.ti))]}">${lvl(S.ti)} · Görev ${S.ti+1} / ${TASKS.length}</span><b>${esc(t.name)}</b>${esc(t.goal)}`;
  renderTasks();renderBoard();renderPal();save();
 }
 function resetFb(){checked=null;$('fb').className='fb';$('fb').innerHTML='Kartları yerleştir, sonra <b style="font-size:inherit">Kontrol Et</b>.';$('cons').innerHTML='';$('run').disabled=!S.done.includes(T().id)||!isRight()}
