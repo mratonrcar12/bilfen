@@ -112,6 +112,49 @@ section h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 0}
 details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
 details summary{font-weight:800;cursor:pointer}
+
+/* serbest alan */
+#serbest{border-top:1px solid var(--line)}
+.wpal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.wpal button{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px 4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:800}
+.wpal button:hover{border-color:var(--band)}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+#wcv{height:640px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+#wi{position:relative;width:1100px;height:1100px}
+#wl{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+#wl path.h{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+#wl path.v{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none}
+#wl path.v.sel{stroke:var(--band);stroke-width:4}
+#wl text{font:800 14px Nunito,sans-serif;fill:var(--ink);pointer-events:none}
+.wb{position:absolute;z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.wb svg{position:absolute;inset:0}
+.wb span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 14px/1.15 Nunito,sans-serif;color:#17192e;padding:0 24px;overflow:hidden}
+.wb.out span{padding-bottom:8px}.wb.dec span{padding:0 40px}
+.wb.sel{filter:drop-shadow(0 0 5px var(--band)) drop-shadow(0 0 1px var(--band))}
+.wb.live{filter:drop-shadow(0 0 10px var(--acc)) drop-shadow(0 0 4px var(--acc))}
+.wb.err{filter:drop-shadow(0 0 10px var(--bad))}
+.wp{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.wp h3{font-size:19px;margin-bottom:8px}
+.wp input[type=text],.wp input[type=number],.wp input:not([type]),.wp select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.wp input:focus-visible{outline:3px solid var(--acc)}
+.wrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wrow button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-weight:800}
+.wrow button.p{background:var(--band);border-color:var(--band);color:#fff}
+.wrow button.y{background:var(--acc);border-color:var(--acc);color:#17192e}
+.wrow button.d{color:var(--bad)}
+.wrow button:disabled{opacity:.45;cursor:not-allowed}
+.wrow select{flex:1 1 120px;width:auto}
+#whelp{font-size:14px;color:var(--mute);margin:8px 0 0}
+#wvars{width:100%;border-collapse:collapse;font-size:15px}
+#wvars td,#wvars th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+#wvars td:last-child{font-weight:800;font-variant-numeric:tabular-nums}
+#wvars:empty::after{content:"Henüz değişken yok";color:var(--mute)}
+#wcons{background:#0b0f2a;color:#e8ffef;border-radius:10px;padding:10px 12px;font:15px/1.5 ui-monospace,Consolas,monospace;min-height:56px;max-height:230px;overflow:auto}
+#wcons div{margin:0}#wcons .e{color:#ff9aa2}#wcons .o{color:#ffe08a;font-weight:700}
+#wask{display:none;gap:8px;margin-top:10px;align-items:center}
+#wask.on{display:flex}#wask label{font-weight:800;white-space:nowrap}
+.wmsg{font-size:14px;margin-top:8px;color:var(--bad);min-height:1.2em}
 footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 footer a,details a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
@@ -125,7 +168,7 @@ footer a,details a{color:inherit}
     <h1>Akış Şeması Atölyesi</h1>
     <p>Önce videoyu izle, şekilleri öğren; sonra kartları sürükleyip doğru yerlere bırak ve <b>Kontrol Et</b>'e bas.</p>
    </div>
-   <nav><a href="#video">1. Video</a><a href="#sekiller">2. Şekiller</a><a href="#atolye">3. Görevler</a></nav>
+   <nav><a href="#video">1. Video</a><a href="#sekiller">2. Şekiller</a><a href="#atolye">3. Görevler</a><a href="#serbest">4. Serbest alan</a></nav>
   </div>
   <div class="player" id="video">
    <div class="stage" id="stage">
@@ -189,6 +232,36 @@ footer a,details a{color:inherit}
  </div>
 </section>
 
+<section id="serbest">
+ <div class="wrap">
+  <h2>Serbest çalışma alanı</h2>
+  <p class="lead">Şekilleri ekle, sürükle, içine yaz, oklarla bağla ve programını çalıştır. <b>Değişkenler yalnızca paralelkenarla (Giriş) oluşturulur</b>: “A, B gir” ya da “T = 0 oluştur”. İşlem, karar ve çıkışta yalnızca oluşturulmuş değişkenler kullanılabilir.</p>
+  <div class="wpal" id="wpal"></div>
+  <div class="wgrid">
+   <div id="wcv"><div id="wi"><svg id="wl"><defs><marker id="wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs><g id="wlg"></g></svg></div></div>
+   <div class="wside">
+    <div class="wp" id="wsel">
+     <h3 id="wst">Seçili şekil</h3>
+     <input id="wtext" type="text" aria-label="Şeklin içindeki yazı" autocomplete="off" spellcheck="false" placeholder="Bir şekil seç">
+     <p id="whelp">Şekle tıkla, yazısını burada değiştir. Şekilleri sürükleyerek yerleştir.</p>
+     <div class="wrow" id="wlr"></div>
+     <div class="wmsg" id="wmsg" role="status"></div>
+    </div>
+    <div class="wp">
+     <h3>Programı çalıştır</h3>
+     <div class="wrow" style="margin-top:0">
+      <button class="p" id="wrun">▶ Çalıştır</button><button class="y" id="wstep">⏭ Adım</button><button id="wstop">■ Durdur</button>
+     </div>
+     <div class="wrow"><select id="wspd" aria-label="Hız"><option value="1200">Yavaş</option><option value="650" selected>Normal</option><option value="120">Hızlı</option></select><select id="wex" aria-label="Örnek program"><option value="">Örnek yükle…</option><option value="0">Toplama</option><option value="1">Tek mi çift mi</option><option value="2">1’den N’e toplam (döngü)</option><option value="3">Hata örneği: değişken yok</option></select><button class="d" id="wclr">Temizle</button></div>
+     <div id="wask"><label id="wasklb" for="waskin">A =</label><input id="waskin" type="text" inputmode="decimal" autocomplete="off"><button class="p" id="waskok" style="min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:800;color:#fff;background:var(--band)">Tamam</button></div>
+    </div>
+    <div class="wp"><h3>Değişkenler</h3><table id="wvars"></table></div>
+    <div class="wp"><h3>Ekran</h3><div id="wcons" aria-live="polite"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section>
  <div class="wrap">
   <details>
@@ -196,6 +269,7 @@ footer a,details a{color:inherit}
    <p><b>Matematik 9 (Türkiye Yüzyılı Maarif Modeli):</b> “Algoritma ve Bilişim” teması, MAT.9.3.1 “Algoritma temelli yaklaşımlarla problem çözebilme”: algoritma, akış şeması ve sözde kod kavramları; sayılar ve gerçek yaşam problemlerinin algoritmayla çözümü. (Tema numarası program sürümüne göre değişebilir.)</p>
    <p><b>Bilgisayar Bilimi / Bilişim Teknolojileri ve Yazılım:</b> problem çözme süreçlerinde karar yapıları ve döngü yapıları kullanarak akış şeması oluşturma.</p>
    <p><b>Önerilen akış (1–2 ders saati):</b> Video (5 dk) → Görev 1–2 şekilleri tanıma → Görev 3–8 doğrusal (sıralı) yapı → Görev 9–15 karar yapısı → Görev 16–20 döngü yapısı. Görevler kolaydan zora doğru sıralıdır. Doğru çözümden sonra “Çalıştır” ile örnek değerlerle izleme (trace) yapılır; öğrencilerden farklı girdilerle tahtada izleme istenebilir. Görev 12’deki “Y1 + Y2 / 2” ve Görev 6’daki “a + b + c / 3” kartı işlem önceliğini tartışmak için konmuştur.</p>
+   <p><b>Serbest çalışma alanı:</b> öğrenciler şekilleri kendileri yerleştirip oklarla bağlar ve çalıştırır. Kural: değişkenler yalnızca paralelkenarla oluşturulur (“A, B gir”, “T = 0 oluştur”); tanımsız değişken kullanılırsa program nedenini açıklayan bir hata verir. “Hata örneği” bu durumu gösterir. Adım düğmesiyle program tahtada adım adım izlenebilir.</p>
    <p>Kaynaklar: <a href="https://tymm.meb.gov.tr/upload/telafi/telafi-matematik-9.pdf">MEB TYMM Matematik 9 telafi materyali</a> · <a href="https://tymm.meb.gov.tr/ogretim-programlari/matematik-dersi/11">TYMM Matematik öğretim programı</a> · <a href="https://www.meb.gov.tr/yeni-mufredatta-matematik-derslerinde-algoritma-bilisim-odakta-olacak/haber/33510/tr">MEB haberi: Yeni müfredatta algoritma-bilişim</a></p>
   </details>
  </div>
@@ -224,7 +298,7 @@ const smallSvg=(t,w=110,h=60)=>t==='arrow'
 
 const SHAPES=[
  ['term','Başla / Bitir','Elips (yuvarlatılmış dikdörtgen). Algoritmanın başını ve sonunu gösterir.'],
- ['io','Giriş','Paralelkenar. Kullanıcıdan veri alınır: A, B gir.'],
+ ['io','Giriş','Paralelkenar. Değişkenler burada oluşturulur ve kullanıcıdan veri alınır: A, B gir.'],
  ['out','Çıkış','Dalgalı dörtgen. Sonuç ekrana yazılır: T yaz.'],
  ['proc','İşlem','Dikdörtgen. Hesaplama ve atama yapılır: T ← A + B.'],
  ['dec','Karar','Eşkenar dörtgen. Soru sorulur; Evet ve Hayır diye iki yola ayrılır.'],
@@ -633,6 +707,218 @@ $('hintb').onclick=()=>{
 $('reset').onclick=()=>{if(running)return;S.place[T().id]={};sel=null;resetFb();renderAll()};
 $('tasks').onclick=e=>{const b=e.target.closest('button');if(b&&!running)go(+b.dataset.i)};
 function go(i){S.ti=i;sel=null;resetFb();renderAll();$('goal').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+
+/* ---------- SERBEST ÇALIŞMA ALANI ---------- */
+const WS={out:{term:[150,56],io:[180,64],out:[180,64],proc:[170,60],dec:[190,96]}};
+const wsz=t=>WS.out[t];
+const KIND={start:['term','Başla'],io:['io','A, B gir'],proc:['proc','T ← A + B'],dec:['dec','A > B ?'],out:['out','T yaz'],end:['term','Bitir']};
+const KNAME={start:'Başla',end:'Bitir',io:'Giriş',proc:'İşlem',dec:'Karar',out:'Çıkış'};
+const HELP={start:'Programın başı. Tek bir Başla olmalı.',end:'Programın sonu.',io:'Değişkenler burada oluşturulur. Örnekler: “A, B gir” (değeri sen girersin) • “T = 0 oluştur” (başlangıç değeriyle) • “T = 0, i = 1 oluştur”.',proc:'Hesaplama. Örnekler: “T ← A + B” • “i ← i + 1” • “T ← 0, i ← 1”. Değişkenler önce paralelkenarla oluşturulmalı.',dec:'Evet/Hayır sorusu. Örnekler: “A > B ?” • “N mod 2 = 0 ?” • “i ≤ N ?”. Mod: bölümden kalan.',out:'Ekrana yazdırır. Örnekler: “T yaz” • ““Çift” yaz” • ““Toplam:”, T yaz”.'};
+let W={blocks:[],links:[],seq:1};
+try{const x=JSON.parse(localStorage.getItem('akis-serbest')||'null');if(x&&x.blocks)W=x}catch(e){}
+let wsel=null,wlnk=null,wrunTok=0,wrunning=false,wstep=false,wgate=null,wvars={},wlive=null;
+const wsave=()=>{try{localStorage.setItem('akis-serbest',JSON.stringify(W))}catch(e){}};
+const wb=id=>W.blocks.find(b=>b.id===id);
+function wmsg(t){$('wmsg').textContent=t||''}
+
+$('wpal').innerHTML=['start','io','proc','dec','out','end'].map(k=>`<button data-k="${k}">${smallSvg(KIND[k][0],60,34)}${KNAME[k]}</button>`).join('');
+function wadd(k,x,y,text){
+ const [t,tx]=KIND[k],[w,h]=wsz(t),cv=$('wcv'),n=W.blocks.length;
+ const b={id:W.seq++,k,t,x:x??Math.round((cv.scrollLeft+cv.clientWidth/2+(n%5)*22-44)/10)*10,y:y??Math.round((cv.scrollTop+90+(n%6)*14)/10)*10,text:text??tx};
+ W.blocks.push(b);return b;
+}
+function wdraw(){
+ const wi=$('wi');wi.querySelectorAll('.wb').forEach(e=>e.remove());
+ wi.insertAdjacentHTML('beforeend',W.blocks.map(b=>{const [w,h]=wsz(b.t);
+  return `<div class="wb ${b.t}${wsel&&wsel.b===b.id?' sel':''}${wlive===b.id?' live':''}" data-id="${b.id}" style="left:${b.x-w/2}px;top:${b.y-h/2}px;width:${w}px;height:${h}px"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${shapePath(b.t,w,h,2)}" style="fill:var(--f-${b.t})" stroke="#17192e" stroke-width="2.5"/></svg><span>${esc(b.text)}</span></div>`}).join(''));
+ wlinks();wpanel();
+}
+function wlinks(){
+ $('wlg').innerHTML=W.links.map((l,i)=>{const a=wb(l.from),c=wb(l.to);if(!a||!c)return '';
+  const [aw,ah]=wsz(a.t),[cw,ch]=wsz(c.t);let ax=a.x,ay=a.y+ah/2,tx=c.x,ty=c.y-ch/2,d,lx=ax+8,ly=ay+16;
+  if(l.lab==='Hayır'){ax=a.x+aw/2;ay=a.y;lx=ax+6;ly=ay-8}
+  if(ty<ay+20){d=`M${ax} ${ay}C${ax+210} ${ay+(l.lab==='Hayır'?0:70)},${tx+210} ${ty-70},${tx} ${ty}`}
+  else if(l.lab==='Hayır')d=`M${ax} ${ay}C${ax+90} ${ay},${tx} ${ty-70},${tx} ${ty}`;
+  else d=`M${ax} ${ay}C${ax} ${ay+70},${tx} ${ty-70},${tx} ${ty}`;
+  const sl=wsel&&wsel.l===i;
+  return `<path class="v${sl?' sel':''}" d="${d}" marker-end="url(#wh)"/>${l.lab?`<text x="${lx}" y="${ly}">${l.lab}</text>`:''}<path class="h" data-l="${i}" d="${d}"/>`}).join('');
+}
+function wpanel(){
+ const b=wsel&&wsel.b?wb(wsel.b):null,inp=$('wtext');
+ $('wlr').innerHTML='';
+ if(b){
+  $('wst').textContent='Seçili şekil: '+KNAME[b.k];inp.disabled=false;if(document.activeElement!==inp)inp.value=b.text;
+  $('whelp').textContent=HELP[b.k];
+  const L=(id,txt)=>`<button class="p" data-lk="${id}">${txt}</button>`;
+  $('wlr').innerHTML=(b.k==='end'?'':b.k==='dec'?L('Evet','Evet → bağla')+L('Hayır','Hayır → bağla'):L('','Okla bağla →'))+'<button class="d" id="wdel">Sil</button>';
+ }else if(wsel&&wsel.l!=null){
+  const l=W.links[wsel.l];inp.disabled=true;inp.value='';$('wst').textContent='Seçili ok'+(l&&l.lab?': '+l.lab:'');$('whelp').textContent='Bu oku silebilirsin.';
+  $('wlr').innerHTML='<button class="d" id="wdel">Oku sil</button>';
+ }else{inp.disabled=true;inp.value='';$('wst').textContent='Seçili şekil';$('whelp').textContent='Şekle tıkla, yazısını burada değiştir. Şekilleri sürükleyerek yerleştir.'}
+ if(wlnk)wmsg(`Şimdi ok gidecek şekle tıkla${wlnk.lab?' ('+wlnk.lab+')':''}. İptal için boş yere tıkla.`);
+}
+function wselect(s){wsel=s;wlnk=null;wmsg('');wdraw()}
+$('wpal').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;const b=wadd(k);wsel={b:b.id};wsave();wdraw();$('wtext').focus();$('wtext').select()};
+$('wtext').addEventListener('input',e=>{const b=wsel&&wsel.b&&wb(wsel.b);if(!b)return;b.text=e.target.value;wsave();const el=document.querySelector(`.wb[data-id="${b.id}"] span`);if(el)el.textContent=b.text});
+$('wlr').onclick=e=>{
+ const lk=e.target.closest('[data-lk]');
+ if(lk&&wsel&&wsel.b){wlnk={from:wsel.b,lab:lk.dataset.lk};wmsg('');wpanel();return}
+ if(e.target.id==='wdel'){
+  if(wsel.b){W.links=W.links.filter(l=>l.from!==wsel.b&&l.to!==wsel.b);W.blocks=W.blocks.filter(b=>b.id!==wsel.b)}
+  else if(wsel.l!=null)W.links.splice(wsel.l,1);
+  wsel=null;wsave();wdraw()}
+};
+function wconnect(to){
+ const a=wb(wlnk.from),c=wb(to),lab=wlnk.lab;wlnk=null;
+ if(!a||!c||a.id===c.id){wmsg('Bir şekli kendisine bağlayamazsın.');wdraw();return}
+ if(c.k==='start'){wmsg('Başla şekline ok gelmez.');wdraw();return}
+ W.links=W.links.filter(l=>!(l.from===a.id&&l.lab===lab));
+ W.links.push({from:a.id,to:c.id,lab});wsel={b:a.id};wmsg('');wsave();wdraw();
+}
+/* sürükleme */
+let wd=null;
+$('wi').addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.wb'),hl=e.target.closest('path.h');
+ if(hl){wselect({l:+hl.dataset.l});return}
+ if(!el){if(wlnk||wsel){wlnk=null;wsel=null;wmsg('');wdraw()}return}
+ const id=+el.dataset.id;
+ if(wlnk){wconnect(id);return}
+ e.preventDefault();const b=wb(id);
+ if(!wsel||wsel.b!==id){wsel={b:id};wdraw()}
+ const el2=document.querySelector(`.wb[data-id="${id}"]`);try{el2.setPointerCapture(e.pointerId)}catch(_){}
+ wd={id,ox:e.clientX-b.x,oy:e.clientY-b.y,el:el2,moved:false};
+});
+$('wi').addEventListener('pointermove',e=>{
+ if(!wd)return;const b=wb(wd.id),[w,h]=wsz(b.t);
+ b.x=Math.max(w/2,Math.min(1100-w/2,Math.round((e.clientX-wd.ox)/10)*10));b.y=Math.max(h/2,Math.min(1100-h/2,Math.round((e.clientY-wd.oy)/10)*10));wd.moved=true;
+ wd.el.style.left=b.x-w/2+'px';wd.el.style.top=b.y-h/2+'px';wlinks();
+});
+const wup=()=>{if(wd){if(wd.moved)wsave();wd=null}};
+$('wi').addEventListener('pointerup',wup);$('wi').addEventListener('pointercancel',wup);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Delete'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&wsel&&$('wdel')){$('wdel').click()}
+ if(e.key==='Escape'&&wlnk){wlnk=null;wmsg('');wdraw()}
+});
+
+/* ---------- ifade çözümleyici ---------- */
+class WErr extends Error{}
+const ID=/^[A-Za-zÇĞİÖŞÜçğıöşüİı_][A-Za-zÇĞİÖŞÜçğıöşüİı_0-9]*$/;
+function norm(s){return s.replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≠/g,'!=').replace(/\?/g,' ').replace(/(\d),(\d)/g,'$1.$2')}
+function undef(n){return new WErr(`“${n}” değişkeni henüz oluşturulmadı. Değişkenler paralelkenar (Giriş) şekliyle oluşturulur. Örneğin: “${n} gir” ya da “${n} = 0 oluştur”.`)}
+function evalExpr(src,env){
+ const toks=[];const re=/\s*(\d+(?:\.\d+)?|[A-Za-zÇĞİÖŞÜçğıöşüİı_][A-Za-zÇĞİÖŞÜçğıöşüİı_0-9]*|>=|<=|!=|==|[=<>+\-*\/()])/y;let m,i=0;const t=norm(src).trim();
+ while(i<t.length){re.lastIndex=i;m=re.exec(t);if(!m){if(/^\s*$/.test(t.slice(i)))break;throw new WErr(`“${t.slice(i).trim().slice(0,12)}” anlaşılamadı. İfadeyi kontrol et: “${src.trim()}”`)}toks.push(m[1]);i=re.lastIndex}
+ if(!toks.length)throw new WErr('Boş ifade var.');
+ let p=0;const pk=()=>toks[p],nx=()=>toks[p++];
+ const lc=x=>x.toLocaleLowerCase('tr');
+ function or(){let v=and();while(pk()&&lc(pk())==='veya'){nx();const r=and();v=v||r}return v}
+ function and(){let v=cmp();while(pk()&&lc(pk())==='ve'){nx();const r=cmp();v=v&&r}return v}
+ function cmp(){const v=add(),o=pk();if(['>=','<=','!=','==','=','>','<'].includes(o)){nx();const r=add();switch(o){case '>=':return v>=r;case '<=':return v<=r;case '!=':return v!==r;case '>':return v>r;case '<':return v<r;default:return Math.abs(v-r)<1e-9}}return v}
+ function add(){let v=mul();while(pk()==='+'||pk()==='-'){const o=nx(),r=mul();v=o==='+'?v+r:v-r}return v}
+ function mul(){let v=un();while(pk()==='*'||pk()==='/'||(pk()&&lc(pk())==='mod')){const o=lc(nx()),r=un();if(o==='*')v*=r;else{if(r===0)throw new WErr('Sıfıra bölme olmaz!');v=o==='/'?v/r:((v%r)+r)%r}}return v}
+ function un(){if(pk()==='-'){nx();return -un()}return pr()}
+ function pr(){const x=nx();if(x===undefined)throw new WErr(`“${src.trim()}” ifadesi yarım kaldı.`);
+  if(x==='('){const v=or();if(nx()!==')')throw new WErr('Parantez kapatılmamış.');return v}
+  if(/^\d/.test(x))return parseFloat(x);
+  if(ID.test(x)){if(!(x in env))throw undef(x);return env[x]}
+  throw new WErr(`“${x}” burada beklenmiyordu: “${src.trim()}”`)}
+ const v=or();if(p<toks.length)throw new WErr(`“${toks[p]}” fazla: “${src.trim()}”`);return v;
+}
+function splitTop(s){const out=[];let cur='',q=0,d=0;for(let i=0;i<s.length;i++){const c=s[i];
+ if(c==='“'||c==='”'||c==='"')q=q?0:1;
+ if(!q){if(c==='(')d++;if(c===')')d--;
+  if(c===';'||(c===','&&d===0&&!(/\d/.test(s[i-1]||'')&&/\d/.test(s[i+1]||'')))){out.push(cur);cur='';continue}}
+ cur+=c}out.push(cur);return out.map(x=>x.trim()).filter(Boolean)}
+const fv=v=>typeof v==='boolean'?(v?'Doğru':'Yanlış'):Number.isInteger(v)?String(v):String(+v.toFixed(10)).replace('.',',');
+
+/* ---------- çalıştırma ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function wcons(t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('wcons').append(d);$('wcons').scrollTop=1e6}
+function wvarsShow(){$('wvars').innerHTML=Object.keys(wvars).length?'<tr><th>Ad</th><th>Değer</th></tr>'+Object.entries(wvars).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(fv(v))}</td></tr>`).join(''):''}
+function wnext(b,lab){return W.links.find(l=>l.from===b.id&&(lab===undefined||l.lab===lab))}
+function wvalidate(){
+ const errs=[],st=W.blocks.filter(b=>b.k==='start');
+ if(st.length!==1)errs.push(st.length?'Birden fazla Başla şekli var; yalnızca bir tane olmalı.':'Programda Başla şekli yok.');
+ if(!W.blocks.some(b=>b.k==='end'))errs.push('Programda Bitir şekli yok.');
+ for(const b of W.blocks){if(b.k==='end')continue;
+  if(b.k==='dec'){for(const lab of ['Evet','Hayır'])if(!wnext(b,lab))errs.push(`“${b.text}” kararının “${lab}” oku yok.`)}
+  else if(!wnext(b))errs.push(`“${b.text}” şeklinden çıkan ok yok.`)}
+ return errs;
+}
+async function wask(name){
+ $('wasklb').textContent=`${name} =`;$('wask').classList.add('on');const inp=$('waskin');inp.value='';inp.focus();
+ return new Promise((res,rej)=>{const tok=wrunTok;
+  const ok=()=>{const v=inp.value.trim().replace(',','.');if(v===''||isNaN(+v)){wmsg('Bir sayı gir (örnek: 7 ya da 2,5).');inp.focus();return}wmsg('');cleanup();res(+v)};
+  const key=e=>{if(e.key==='Enter')ok()};
+  const cleanup=()=>{$('waskok').removeEventListener('click',ok);inp.removeEventListener('keydown',key);$('wask').classList.remove('on');wask.cancel=null};
+  wask.cancel=()=>{cleanup();rej(new WErr('stop'))};
+  $('waskok').addEventListener('click',ok);inp.addEventListener('keydown',key)});
+}
+async function wexec(b){
+ const tx=b.text.trim();
+ if(b.k==='io'){
+  const t=tx.replace(/\s+(gir|oku|al|tanımla|oluştur)\s*$/i,'');
+  for(const part of splitTop(t)){
+   const m=part.match(/^(\S+?)\s*(?:=|←|<-|:=)\s*(.+)$/);
+   if(m){if(!ID.test(m[1]))throw new WErr(`“${m[1]}” geçerli bir değişken adı değil (harfle başlamalı, boşluk olmamalı).`);wvars[m[1]]=evalExpr(m[2],wvars)}
+   else{if(!ID.test(part))throw new WErr(`“${part}” geçerli bir değişken adı değil. Giriş şeklini “A, B gir” ya da “T = 0 oluştur” gibi yaz.`);wvars[part]=await wask(part)}
+   wvarsShow()}
+ }else if(b.k==='proc'){
+  for(const part of splitTop(tx)){
+   const m=part.match(/^(\S+?)\s*(?:←|<-|:=|=)\s*(.+)$/);
+   if(!m)throw new WErr(`İşlem şu biçimde olmalı: “T ← A + B”. Şunu anlamadım: “${part}”`);
+   if(!ID.test(m[1]))throw new WErr(`“${m[1]}” geçerli bir değişken adı değil.`);
+   if(!(m[1] in wvars))throw undef(m[1]);
+   wvars[m[1]]=evalExpr(m[2],wvars);wvarsShow()}
+ }else if(b.k==='out'){
+  const t=tx.replace(/\s+yaz(dır)?\s*$/i,'');const outp=[];
+  for(const part of splitTop(t)){const q=part.match(/^[“"](.*)[”"]$/);outp.push(q?q[1]:fv(evalExpr(part,wvars)))}
+  wcons('▸ '+outp.join(' '),'o');
+ }
+}
+async function wrun(){
+ if(wrunning)return;
+ $('wcons').innerHTML='';wmsg('');wvars={};wvarsShow();
+ const errs=wvalidate();if(errs.length){errs.forEach(x=>wcons('⚠ '+x,'e'));return}
+ wrunning=true;const tok=++wrunTok;let cur=W.blocks.find(b=>b.k==='start'),steps=0;
+ $('wrun').disabled=true;
+ try{
+  while(cur){
+   if(tok!==wrunTok)throw new WErr('stop');
+   if(++steps>3000)throw new WErr('Program çok uzun sürdü. Sonsuz döngü olabilir: döngüde bir değişken değişiyor mu?');
+   wlive=cur.id;wdraw();
+   await (wstep?new Promise(r=>{wgate=r}):sleep(+$('wspd').value));wgate=null;
+   if(tok!==wrunTok)throw new WErr('stop');
+   try{await wexec(cur)}catch(e){if(e instanceof WErr&&e.message!=='stop')document.querySelector(`.wb[data-id="${cur.id}"]`)?.classList.add('err');throw e}
+   if(cur.k==='end'){wcons('✔ Program bitti.');break}
+   let l;
+   if(cur.k==='dec'){const r=evalExpr(cur.text,wvars);wcons(`${cur.text.replace(/\s*\?\s*$/,'')} ? → ${r?'Evet':'Hayır'}`);l=wnext(cur,r?'Evet':'Hayır')}
+   else l=wnext(cur);
+   cur=l&&wb(l.to);
+  }
+ }catch(e){if(e instanceof WErr){if(e.message!=='stop')wcons('⚠ '+e.message,'e')}else{wcons('⚠ Beklenmeyen hata: '+e.message,'e')}}
+ wlive=null;wrunning=false;$('wrun').disabled=false;const k=document.querySelector('.wb.err');wlive=null;
+ const errId=k&&+k.dataset.id;wdraw();if(errId)document.querySelector(`.wb[data-id="${errId}"]`)?.classList.add('err');
+}
+$('wrun').onclick=()=>{wstep=false;if(wgate){const g=wgate;wgate=null;g()}else wrun()};
+$('wstep').onclick=()=>{wstep=true;if(wgate){const g=wgate;wgate=null;g()}else if(!wrunning)wrun()};
+$('wstop').onclick=()=>{wrunTok++;if(wask.cancel)wask.cancel();if(wgate){const g=wgate;wgate=null;g()}};
+
+/* ---------- örnekler ---------- */
+const EX=[
+ {b:[['start',300,50],['io',300,150,'A, B gir'],['io',300,250,'T = 0 oluştur'],['proc',300,350,'T ← A + B'],['out',300,450,'T yaz'],['end',300,550]],l:[[0,1],[1,2],[2,3],[3,4],[4,5]]},
+ {b:[['start',300,50],['io',300,150,'N gir'],['dec',300,270,'N mod 2 = 0 ?'],['out',300,410,'“Çift” yaz'],['out',560,300,'“Tek” yaz'],['end',300,520]],l:[[0,1],[1,2],[2,3,'Evet'],[2,4,'Hayır'],[3,5],[4,5]]},
+ {b:[['start',300,50],['io',300,150,'N gir'],['io',300,250,'T = 0, i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['proc',300,500,'T ← T + i'],['proc',300,600,'i ← i + 1'],['out',620,490,'T yaz'],['end',620,600]],l:[[0,1],[1,2],[2,3],[3,4,'Evet'],[3,6,'Hayır'],[4,5],[5,3],[6,7]]},
+ {b:[['start',300,50],['io',300,150,'A, B gir'],['proc',300,250,'T ← A + B'],['out',300,350,'T yaz'],['end',300,450]],l:[[0,1],[1,2],[2,3],[3,4]]}
+];
+$('wex').onchange=()=>{const v=$('wex').value;if(v==='')return;const ex=EX[+v];wrunTok++;if(wask.cancel)wask.cancel();
+ W={blocks:[],links:[],seq:1};const ids=ex.b.map(([k,x,y,t])=>wadd(k,x,y,t).id);
+ ex.l.forEach(([a,b,lab])=>W.links.push({from:ids[a],to:ids[b],lab:lab||''}));
+ wsel=null;wlnk=null;$('wcons').innerHTML='';wvars={};wvarsShow();wmsg('');wsave();wdraw();$('wex').value='';$('wcv').scrollTo(Math.max(0,300-$('wcv').clientWidth/2),0)};
+$('wclr').onclick=()=>{wrunTok++;if(wask.cancel)wask.cancel();W={blocks:[],links:[],seq:1};wsel=null;wlnk=null;$('wcons').innerHTML='';wvars={};wvarsShow();wmsg('');wsave();wdraw()};
+wdraw();
+window.__W=()=>W;window.__wdraw=wdraw;
 
 window.__tasks=TASKS;
 const hot=window.claude?.hot;
