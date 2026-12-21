@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AP CSP proje puanlayıcı</title>
-<meta name="claude:search" content="AP Computer Science Principles Create görevi için Python proje değerlendirici. Öğrenci kodunu yapıştırır veya .py dosyası yükler; sayfa kodu tarayıp 6 puan üzerinden tahmini puan, her ölçüt için durum ve eksiklerin listesini gösterir. Beyaz zemin, siyah yazı ve kırmızı vurgulu sade bir rubrik kontrol aracı.">
+<title>AP CSP PROJE PUANLAYICI</title>
+<meta name="claude:search" content="AP Computer Science Principles Create görevi için Python, Java ve C# proje değerlendirici. Öğrenci kodunu yapıştırır veya dosya yükler; sayfa dili algılar, 6 puan üzerinden tahmini puan, ölçüt durumları, eksikler, PPR için önerilen parçalar ve sınavda gelebilecek yazılı yanıt soruları ile örnek cevaplar gösterir. Beyaz zemin, siyah yazı ve kırmızı vurgulu sade bir rubrik kontrol aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#e4002b,#ff4d6a);--ok:light-dark(#111,#f2f2f2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#e4002b,#ff4d6a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -24,11 +24,18 @@ p{margin:0 0 10px}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-top:8px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
-button,.file{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button,.file{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
 button.pri{background:var(--ink);color:var(--bg)}
-button:focus-visible,.file:focus-within,textarea:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,.file:focus-within,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
-textarea{width:100%;min-height:460px;font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;padding:14px;border:2px solid var(--ink);background:var(--soft);color:var(--ink);resize:vertical;tab-size:4}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:-3px}
+#det{font-weight:700}
+textarea{width:100%;min-height:460px;font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;padding:14px;border:2px solid var(--ink);background:var(--soft);color:var(--ink);resize:vertical;tab-size:4;white-space:pre}
 textarea.drag{border-color:var(--red)}
 .note{font-size:14px;color:var(--grey)}
 fieldset{border:0;border-top:4px solid var(--ink);margin:24px 0 0;padding:14px 0 0}
@@ -46,7 +53,7 @@ ol.rows{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--ink
 ol.rows li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .num{font-size:28px;font-weight:800;font-stretch:112%;line-height:1}
 .st{font-weight:800;font-size:14px;padding:3px 10px;border:2px solid currentColor;white-space:nowrap}
-.st.y{color:var(--ok)}.st.n{color:var(--red)}.st.w{color:var(--grey)}
+.st.n{color:var(--red)}
 .why{font-size:15px;color:var(--grey);margin:2px 0 0}
 .why b{color:var(--ink);font-weight:600}
 .box{margin-top:26px}
@@ -59,27 +66,47 @@ ul.miss li.warn::before{background:var(--grey)}
 .facts b{display:block;font-size:30px;font-weight:800;font-stretch:112%;line-height:1.1}
 .facts span{font-size:13px;color:var(--grey)}
 code{font:14px ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 5px;overflow-wrap:anywhere}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:2px solid var(--ink)}
+summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:outside;margin-left:18px}
+summary .tag{display:block;font-size:13px;color:var(--red);font-weight:700}
+.ans{background:var(--soft);padding:12px 14px;margin:0 0 14px;font-size:15px}
+.ans p:last-child{margin:0}
+.ans .tip{color:var(--grey);font-size:14px}
+.qs{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 footer.band{border-top:1px solid var(--line);margin-top:30px;font-size:14px;color:var(--grey)}
 #msg{font-size:14px;color:var(--red);min-height:1.4em}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.score{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>AP CSP proje puanlayıcı</h1>
-<p class="lead">Create görevi için yazdığın Python kodunu yapıştır ya da .py dosyasını yükle. Kod anında taranır; 6 puan üzerinden tahmini puanını ve neyin eksik olduğunu sağda görürsün. Video ve yazılı yanıt ile ilgili maddeleri aşağıdan kendin işaretle.</p>
+<h1>AP CSP PROJE PUANLAYICI</h1>
+<p class="lead">Create görevi için yazdığın Python, Java veya C# kodunu yapıştır ya da dosyasını yükle. Dil otomatik algılanır, kod anında taranır. Sağda 6 puan üzerinden tahmini puanın, eksiklerin, PPR'ye koyacağın parçalar ve sınavda gelebilecek sorular görünür.</p>
 </div></header>
 
 <div class="band" style="padding-top:8px"><div class="wrap">
 <main>
 <section>
 <div class="bar">
-<label class="file">.py dosyası yükle<input type="file" id="file" accept=".py,.txt,text/x-python,text/plain"></label>
-<button type="button" id="sample">Örnek kodu yükle</button>
+<div class="seg" role="radiogroup" aria-label="Programlama dili">
+<label><input type="radio" name="lang" id="l-auto" value="auto" checked><span>Otomatik</span></label>
+<label><input type="radio" name="lang" id="l-py" value="py"><span>Python</span></label>
+<label><input type="radio" name="lang" id="l-java" value="java"><span>Java</span></label>
+<label><input type="radio" name="lang" id="l-cs" value="cs"><span>C#</span></label>
+</div>
+<span class="note">Dil: <span id="det">—</span></span>
+</div>
+<div class="bar">
+<label class="file">Dosya yükle<input type="file" id="file" accept=".py,.java,.cs,.txt,text/plain"></label>
+<button type="button" id="s-py">Python örneği</button>
+<button type="button" id="s-java">Java örneği</button>
+<button type="button" id="s-cs">C# örneği</button>
 <button type="button" id="clear">Temizle</button>
 </div>
-<textarea id="code" wrap="off" spellcheck="false" aria-label="Python kodu" placeholder="Python kodunu buraya yapıştır veya dosyayı sürükle bırak..."></textarea>
-<p class="note">Açılışta duran kod bir örnek quiz programıdır. Kod tarayıcıdan dışarı gönderilmez.</p>
+<textarea id="code" wrap="off" spellcheck="false" aria-label="Program kodu" placeholder="Python, Java veya C# kodunu buraya yapıştır veya dosyayı sürükle bırak..."></textarea>
+<p class="note">Örnek projelerin hiçbiri tam puan almaz; her birinde farklı bir eksik vardır. Kod tarayıcıdan dışarı gönderilmez.</p>
 
 <fieldset>
 <legend>Video (1 dakikadan kısa)</legend>
@@ -130,15 +157,22 @@ footer.band{border-top:1px solid var(--line);margin-top:30px;font-size:14px;colo
 </div>
 </section>
 </main>
+
+<section class="box" style="margin-top:44px;border-top:10px solid var(--ink);padding-top:14px">
+<h2>Sınavda PPR'den gelebilecek sorular</h2>
+<p class="lead">Yazılı yanıt soruları sınav günü PPR'deki kod parçalarına göre sorulur. Aşağıdaki sorular bu soru türlerine göre tahmin edildi; örnek cevaplar senin kodundaki isimlerle yazıldı. Ezberleme: kendi cümlelerinle, kendi programına göre yeniden yaz.</p>
+<div class="qs" id="qs"></div>
+</section>
 </div></div>
 
 <footer class="band"><div class="wrap">
-Ölçütler College Board AP CSP Create performans görevinin gereksinimlerine (liste, parametreli fonksiyon, sıralama/seçim/yineleme, test, video) dayanır. Araç kodu metin olarak tarar, programı çalıştırmaz; okuyucuların yazılı yanıtlarını nasıl puanlayacağını kesin olarak bilemez. Güncel puanlama kılavuzunu AP Central'dan kontrol et.
+Ölçütler College Board AP CSP Create performans görevinin gereksinimlerine (liste, parametreli fonksiyon, sıralama/seçim/yineleme, test, video) dayanır. Araç Python, Java ve C# kodunu metin olarak tarar, programı çalıştırmaz; okuyucuların yazılı yanıtları nasıl puanlayacağını ve sınavda hangi soruların çıkacağını kesin olarak bilemez. Güncel puanlama kılavuzunu AP Central'dan kontrol et.
 </div></footer>
 
 <script>
 {
-const SAMPLE = `import random
+const SAMPLES = {
+py: `import random
 
 # Soru listesi: her öğe [soru, doğru cevap]
 sorular = [
@@ -163,14 +197,98 @@ def quiz_yap(soru_sayisi):
 adet = int(input("Kaç soru istersiniz (1-4)? "))
 sonuc = quiz_yap(adet)
 print("Toplam puanınız:", sonuc, "/", adet)
-`;
+`,
+java: `import java.util.ArrayList;
+import java.util.Scanner;
+
+public class NotOrtalamasi {
+    static ArrayList<Integer> notlar = new ArrayList<>();
+
+    // Ilk "adet" notun ortalamasini hesaplar
+    static double ortalamaHesapla(int adet) {
+        double toplam = 0;
+        int i = 0;
+        while (i < adet && i < notlar.size()) {
+            toplam = toplam + notlar.get(i);
+            i++;
+        }
+        return toplam / i;
+    }
+
+    public static void main(String[] args) {
+        Scanner giris = new Scanner(System.in);
+        System.out.print("Kaç not gireceksiniz? ");
+        int n = Integer.parseInt(giris.nextLine());
+        for (int k = 0; k < n; k++) {
+            System.out.print((k + 1) + ". not: ");
+            notlar.add(Integer.parseInt(giris.nextLine()));
+        }
+        System.out.print("İlk kaç notun ortalaması hesaplansın? ");
+        int adet = Integer.parseInt(giris.nextLine());
+        System.out.println("Ortalama: " + ortalamaHesapla(adet));
+        System.out.println("Tüm notların ortalaması: " + ortalamaHesapla(notlar.size()));
+    }
+}
+`,
+cs: `using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static List<string> sorular = new List<string>();
+
+    static int SoruSor(string soru, string dogruCevap, int puanDegeri)
+    {
+        int kazanilan = 0;
+        int deneme = 0;
+        while (deneme < 2)
+        {
+            Console.Write(soru + " ");
+            string cevap = Console.ReadLine().Trim().ToLower();
+            if (cevap == dogruCevap)
+            {
+                kazanilan = puanDegeri - deneme;
+                break;
+            }
+            deneme++;
+        }
+        return kazanilan;
+    }
+
+    static void Main(string[] args)
+    {
+        // Sorular ayrı ayrı yazılmış, listeye konmamış
+        int toplam = 0;
+        toplam += SoruSor("Türkiye'nin başkenti neresidir?", "ankara", 3);
+        toplam += SoruSor("5 * 6 kaçtır?", "30", 3);
+        toplam += SoruSor("Bir bayt kaç bittir?", "8", 5);
+        Console.WriteLine("Toplam puanınız: " + toplam);
+    }
+}
+`};
+
+const T = {
+  py: { name: 'Python', fn: 'fonksiyon', fnGen: 'fonksiyonunun', fnAcc: 'fonksiyonu', inp: '<code>input()</code>, tıklama, tuş, dosya vb.', out: '<code>print()</code>, ekrana çizim, etiket vb.', col: 'bir <b>listede</b>', add: '<code>append</code>', none: 'Kodda <code>def</code> ile yazılmış kendi fonksiyonun yok.', loop: '<code>for</code>/<code>while</code>', partial: 'liste üreteci veya özyineleme', cmt: '#' },
+  java: { name: 'Java', fn: 'metot', fnGen: 'metodunun', fnAcc: 'metodu', inp: '<code>Scanner</code>, <code>JOptionPane</code>, buton olayı vb.', out: '<code>System.out.println()</code>, <code>JOptionPane</code>, <code>setText</code> vb.', col: 'bir <b>listede</b> veya <b>dizide</b> (<code>ArrayList</code>, <code>int[]</code>)', add: '<code>add</code>', none: 'Kodda <code>main</code> dışında kendi yazdığın bir metot yok.', loop: '<code>for</code>/<code>while</code>', partial: 'stream veya özyineleme', cmt: '//' },
+  cs: { name: 'C#', fn: 'metot', fnGen: 'metodunun', fnAcc: 'metodu', inp: '<code>Console.ReadLine()</code>, buton olayı, dosya vb.', out: '<code>Console.WriteLine()</code>, <code>MessageBox</code>, etiket vb.', col: 'bir <b>listede</b> veya <b>dizide</b> (<code>List&lt;T&gt;</code>, <code>int[]</code>)', add: '<code>Add</code>', none: 'Kodda <code>Main</code> dışında kendi yazdığın bir metot yok.', loop: '<code>for</code>/<code>foreach</code>/<code>while</code>', partial: 'LINQ veya özyineleme', cmt: '//' }
+};
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const KW = new Set('if elif else for while def return print input len range and or not in is lambda class with try except finally import from as pass break continue global nonlocal yield assert del raise True False None int str float list dict set tuple sorted reversed enumerate sum min max abs round open map filter zip any all type isinstance super self'.split(' '));
+const CKW = new Set('if else for foreach while do switch case return new throw catch try finally using lock await yield goto sizeof typeof nameof when where in is as var class interface enum struct namespace import package default break continue'.split(' '));
+
+function detect(s){
+  if (/\busing\s+System\b|\bConsole\.(Write|Read)|\bnamespace\s+[\w.]+|static\s+(async\s+)?\w+\s+Main\s*\(|\bforeach\s*\(|\bList\s*<\s*string\b/.test(s)) return 'cs';
+  if (/\bSystem\.out\.|\bimport\s+java\.|public\s+static\s+void\s+main\s*\(\s*String|\bScanner\b|\bArrayList\s*<|\bString\s*\[\s*\]/.test(s)) return 'java';
+  if (/^\s*def\s+\w+\s*\(|\bprint\s*\(|\binput\s*\(|^\s*(el)?if\b[^\n{]*:\s*$/m.test(s)) return 'py';
+  if (/;\s*$/m.test(s) && /\{/.test(s)) return 'java';
+  return 'py';
+}
 
 // Yorumları ve string içlerini sil; uzunluk ve satırlar korunur
-function clean(src){
+function cleanPy(src){
   let out = '', i = 0; const n = src.length;
   while (i < n){
     const c = src[i];
@@ -179,7 +297,7 @@ function clean(src){
       const tri = src.substr(i, 3) === c.repeat(3), q = tri ? c.repeat(3) : c;
       out += q; i += q.length;
       while (i < n){
-        if (src[i] === '\\'){ out += '__'.slice(0, Math.min(2, n - i)); i += 2; continue; }
+        if (src[i] === '\\'){ out += i + 1 < n ? '__' : '_'; i += 2; continue; }
         if (src.substr(i, q.length) === q){ out += q; i += q.length; break; }
         if (!tri && src[i] === '\n') break;
         out += src[i] === '\n' ? '\n' : '_'; i++;
@@ -190,60 +308,77 @@ function clean(src){
   }
   return out;
 }
-function close(t, i){ // t[i] === '('
+function cleanC(src, lang){
+  let out = '', i = 0; const n = src.length;
+  while (i < n){
+    const c = src[i], d = src[i + 1];
+    if (c === '/' && d === '/'){ while (i < n && src[i] !== '\n'){ out += ' '; i++; } continue; }
+    if (c === '/' && d === '*'){ out += '  '; i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')){ out += src[i] === '\n' ? '\n' : ' '; i++; } if (i < n){ out += '  '; i += 2; } continue; }
+    if (c === '"' && src.substr(i, 3) === '"""'){ out += '"""'; i += 3; while (i < n && src.substr(i, 3) !== '"""'){ out += src[i] === '\n' ? '\n' : '_'; i++; } if (i < n){ out += '"""'; i += 3; } continue; }
+    if (c === '"' && lang === 'cs' && /@\$?$|\$@$/.test(out.slice(-2))){
+      out += '"'; i++;
+      while (i < n){ if (src[i] === '"' && src[i + 1] === '"'){ out += '__'; i += 2; continue; } if (src[i] === '"'){ out += '"'; i++; break; } out += src[i] === '\n' ? '\n' : '_'; i++; }
+      continue;
+    }
+    if (c === '"' || c === "'"){
+      out += c; i++;
+      while (i < n){ if (src[i] === '\\'){ out += i + 1 < n ? '__' : '_'; i += 2; continue; } if (src[i] === c){ out += c; i++; break; } if (src[i] === '\n') break; out += '_'; i++; }
+      continue;
+    }
+    out += c; i++;
+  }
+  return out;
+}
+function close(t, i, o = '(', c = ')'){
   let d = 0;
-  for (let j = i; j < t.length; j++){ if (t[j] === '(') d++; else if (t[j] === ')' && --d === 0) return j; }
+  for (let j = i; j < t.length; j++){ if (t[j] === o) d++; else if (t[j] === c && --d === 0) return j; }
   return t.length;
 }
 function splitTop(s){
   const parts = []; let d = 0, cur = '';
-  for (const ch of s){ if ('([{'.includes(ch)) d++; if (')]}'.includes(ch)) d--; if (ch === ',' && d === 0){ parts.push(cur); cur = ''; } else cur += ch; }
+  for (const ch of s){ if ('([{<'.includes(ch)) d++; if (')]}>'.includes(ch)) d--; if (ch === ',' && d === 0){ parts.push(cur); cur = ''; } else cur += ch; }
   if (cur.trim()) parts.push(cur);
   return parts.map(x => x.trim()).filter(Boolean);
 }
 const indentOf = l => l.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
+function lineIndex(L){ const st = []; let p = 0; for (const l of L){ st.push(p); p += l.length + 1; } return off => { let lo = 0, hi = st.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (st[m] <= off) lo = m; else hi = m - 1; } return lo; }; }
+const hasWord = (txt, w) => new RegExp('(?<![\\w])' + reEsc(w) + '(?![\\w])').test(txt);
 
-function analyze(src){
-  const cl = clean(src), L = cl.split('\n'), O = src.split('\n');
+// ---------- Python ----------
+function analyzePy(src){
+  const cl = cleanPy(src), L = cl.split('\n'), O = src.split('\n'), lineAt = lineIndex(L);
   const starts = []; { let p = 0; for (const l of L){ starts.push(p); p += l.length + 1; } }
-  const lineAt = off => { let lo = 0, hi = starts.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (starts[m] <= off) lo = m; else hi = m - 1; } return lo; };
-  const codeLines = L.filter(l => l.trim()).length;
-
-  // Fonksiyonlar
   const funcs = [];
   L.forEach((line, i) => {
     const m = line.match(/^([ \t]*)def\s+([A-Za-z_]\w*)\s*\(/);
     if (!m) return;
-    const ind = indentOf(line), open = starts[i] + line.indexOf('(', m[0].length - 1), cp = close(cl, open);
+    const ind = indentOf(line), open = starts[i] + m[0].length - 1, cp = close(cl, open);
     const params = splitTop(cl.slice(open + 1, cp)).map(p => (p.replace(/^\*+/, '').match(/^\w+/) || [''])[0]).filter(p => p && p !== 'self' && p !== 'cls');
     const hdrEnd = lineAt(cp);
     let end = hdrEnd + 1;
     while (end < L.length && (!L[end].trim() || indentOf(L[end]) > ind)) end++;
     while (end > hdrEnd + 1 && !L[end - 1].trim()) end--;
-    const bodyL = L.slice(hdrEnd + 1, end), body = bodyL.join('\n');
-    const stmts = bodyL.filter(l => l.trim()).length;
-    const used = params.filter(p => new RegExp('\\b' + reEsc(p) + '\\b').test(body));
-    const condLines = bodyL.filter(l => /^\s*(if|elif|while)\b/.test(l) || /\bif\b.*\belse\b/.test(l));
-    const paramInCond = params.filter(p => condLines.some(l => new RegExp('\\b' + reEsc(p) + '\\b').test(l)));
-    const loopFull = /^\s*(for|while)\b/m.test(body);
+    const b0 = hdrEnd + 1, bodyL = L.slice(b0, end), body = bodyL.join('\n');
+    const condIdx = bodyL.map((l, k) => /^\s*(if|elif|while)\b/.test(l) || /\bif\b.*\belse\b/.test(l) ? k : -1).filter(k => k >= 0);
+    const paramInCond = params.filter(p => condIdx.some(k => hasWord(bodyL[k], p)));
+    const ifK = bodyL.findIndex(l => /^\s*(if|elif)\b/.test(l)), loopK = bodyL.findIndex(l => /^\s*(for|while)\b/.test(l));
+    const pcK = condIdx.find(k => params.some(p => hasWord(bodyL[k], p)));
+    const loopFull = loopK >= 0;
     const comp = /[\[\(\{][^\]\)\}\n]*\bfor\b[^\]\)\}\n]*\bin\b/.test(body);
     const recur = new RegExp('(?<![\\w])' + reEsc(m[2]) + '\\s*\\(').test(body);
-    funcs.push({ name: m[2], line: i + 1, endLine: end, params, used, stmts,
-      sel: /\b(if|elif)\b/.test(body) || /^\s*match\b/m.test(body),
-      iter: loopFull ? 'tam' : (comp || recur) ? 'kısmi' : '', paramInCond, ret: /\breturn\b/.test(body), calls: [] });
+    funcs.push({ name: m[2], line: i + 1, endLine: end, params, used: params.filter(p => hasWord(body, p)), stmts: bodyL.filter(l => l.trim()).length,
+      sel: /\b(if|elif)\b/.test(body) || /^\s*match\b/m.test(body), iter: loopFull ? 'tam' : (comp || recur) ? 'kısmi' : '', paramInCond, ret: /\breturn\b/.test(body), calls: [],
+      ifText: ifK >= 0 ? O[b0 + ifK].trim() : '', ifLine: b0 + ifK + 1, loopText: loopK >= 0 ? O[b0 + loopK].trim() : '', loopLine: b0 + loopK + 1, pcText: pcK != null ? O[b0 + pcK].trim() : '' });
   });
-  // Çağrılar
   for (const f of funcs){
     const re = new RegExp('(?<![\\w])' + reEsc(f.name) + '\\s*\\(', 'g'); let m;
     while ((m = re.exec(cl))){
-      const before = cl.slice(Math.max(0, m.index - 4), m.index);
-      if (/def\s$/.test(before)) continue;
+      if (/def\s$/.test(cl.slice(Math.max(0, m.index - 4), m.index))) continue;
       const op = cl.indexOf('(', m.index), cp = close(cl, op), ln = lineAt(m.index);
       const inLoop = (() => { const ind = indentOf(L[ln]); for (let k = ln - 1; k >= 0; k--){ const t = L[k]; if (!t.trim()) continue; const d = indentOf(t); if (d < ind){ if (/^\s*(for|while)\b/.test(t)) return true; if (/^\s*def\b/.test(t)) return false; } if (d === 0) return false; } return false; })();
       f.calls.push({ line: ln + 1, args: src.slice(op + 1, cp).replace(/\s+/g, ' ').trim(), inLoop });
     }
   }
-  // Listeler
   const lists = {};
   const addL = (name, idx, filled) => { if (KW.has(name)) return; const o = lists[name] || (lists[name] = { name, line: lineAt(idx) + 1, filled: false, uses: [], iter: false, inFunc: [] }); if (filled) o.filled = true; };
   let m;
@@ -259,129 +394,260 @@ function analyze(src){
   while ((m = reApp.exec(cl))) if (lists[m[1]]) lists[m[1]].filled = true; else addL(m[1], m.index, true);
   for (const o of Object.values(lists)){
     const n = reEsc(o.name);
-    const pats = [
-      ['iter', new RegExp('\\bfor\\b[^\\n]*\\bin\\s+(?:\\w+\\s*\\(\\s*)*' + n + '\\b', 'g')],
-      ['iter', new RegExp('range\\s*\\(\\s*len\\s*\\(\\s*' + n + '\\s*\\)', 'g')],
-      ['index', new RegExp('(?<![\\w.])' + n + '\\s*\\[', 'g')],
-      ['use', new RegExp('\\b(len|sum|min|max|sorted|choice|sample|shuffle|join|count|index)\\s*\\([^\\n]*\\b' + n + '\\b', 'g')],
-      ['use', new RegExp('[(,]\\s*' + n + '\\s*[,)]', 'g')],
-      ['use', new RegExp('\\b(not\\s+)?in\\s+' + n + '\\b', 'g')],
-      ['use', new RegExp('(?<![\\w.])' + n + '\\.(index|count|pop|remove|sort|reverse)\\s*\\(', 'g')],
-      ['use', new RegExp('\\breturn\\s+' + n + '\\b', 'g')],
-    ];
-    const seen = new Set();
-    for (const [k, re] of pats){ let x; while ((x = re.exec(cl))){ const ln = lineAt(x.index) + 1; if (ln === o.line && k !== 'iter') continue; const key = k + ln; if (seen.has(key)) continue; seen.add(key); o.uses.push({ k, line: ln }); if (k === 'iter') o.iter = true; } }
-    for (const f of funcs) if (o.uses.some(u => u.line > f.line && u.line <= f.endLine)) o.inFunc.push(f.name);
+    scanUses(cl, lineAt, o, [
+      ['iter', '\\bfor\\b[^\\n]*\\bin\\s+(?:\\w+\\s*\\(\\s*)*' + n + '\\b'],
+      ['iter', 'range\\s*\\(\\s*len\\s*\\(\\s*' + n + '\\s*\\)'],
+      ['index', '(?<![\\w.])' + n + '\\s*\\['],
+      ['use', '\\b(len|sum|min|max|sorted|choice|sample|shuffle|join|count|index)\\s*\\([^\\n]*\\b' + n + '\\b'],
+      ['use', '[(,]\\s*' + n + '\\s*[,)]'],
+      ['use', '\\b(not\\s+)?in\\s+' + n + '\\b'],
+      ['use', '(?<![\\w.])' + n + '\\.(index|count|pop|remove|sort|reverse)\\s*\\('],
+      ['use', '\\breturn\\s+' + n + '\\b'],
+    ], funcs);
   }
-  const listArr = Object.values(lists);
-  const inp = /\binput\s*\(|\.get\s*\(\s*\)|\bonclick\b|\bonkey(press|release)?\b|\.bind\s*\(|\bsys\.argv\b|\bopen\s*\(|\bEntry\s*\(|\bevent\.get\b|\bpygame\.event\b|\btextinput\b|\bnuminput\b/.test(cl);
-  const out = /\bprint\s*\(|\.write\s*\(|\bLabel\s*\(|\.config\s*\(|\.configure\s*\(|\bmessagebox\.|\bblit\s*\(|\bturtle\b|\bdisplay\.(flip|update)\b|\bplt\.show\b/.test(cl);
-  return { src, codeLines, funcs, lists: listArr, inp, out, globals: (cl.match(/^\s*global\b/gm) || []).length };
+  return { lang: 'py', src, codeLines: L.filter(l => l.trim()).length, funcs, lists: Object.values(lists),
+    inp: /\binput\s*\(|\.get\s*\(\s*\)|\bonclick\b|\bonkey(press|release)?\b|\.bind\s*\(|\bsys\.argv\b|\bopen\s*\(|\bEntry\s*\(|\bpygame\.event\b|\btextinput\b|\bnuminput\b/.test(cl),
+    out: /\bprint\s*\(|\.write\s*\(|\bLabel\s*\(|\.config\s*\(|\.configure\s*\(|\bmessagebox\.|\bblit\s*\(|\bturtle\b|\bdisplay\.(flip|update)\b|\bplt\.show\b/.test(cl),
+    globals: (cl.match(/^\s*global\b/gm) || []).length };
+}
+function scanUses(cl, lineAt, o, pats, funcs){
+  const seen = new Set();
+  for (const [k, p] of pats){
+    const re = new RegExp(p, 'g'); let x;
+    while ((x = re.exec(cl))){ const ln = lineAt(x.index) + 1; if (ln === o.line && k !== 'iter') continue; const key = k + ln; if (seen.has(key)) continue; seen.add(key); o.uses.push({ k, line: ln }); if (k === 'iter') o.iter = true; }
+  }
+  o.uses.sort((a, b) => a.line - b.line);
+  for (const f of funcs) if (o.uses.some(u => u.line > f.line && u.line <= f.endLine)) o.inFunc.push(f.name);
+}
+
+// ---------- Java ve C# ----------
+function analyzeC(src, lang){
+  const cl = cleanC(src, lang), L = cl.split('\n'), O = src.split('\n'), lineAt = lineIndex(L);
+  const srcLine = off => O[lineAt(off)].trim().replace(/\s*\{\s*$/, '');
+  // Döngü aralıkları
+  const loops = []; let m;
+  const reLoop = /\b(for|foreach|while)\s*\(/g;
+  while ((m = reLoop.exec(cl))){
+    const op = cl.indexOf('(', m.index), cp = close(cl, op); let k = cp + 1;
+    while (k < cl.length && /\s/.test(cl[k])) k++;
+    if (cl[k] === ';') continue; // do-while sonu
+    loops.push([op, cl[k] === '{' ? close(cl, k, '{', '}') : cl.indexOf(';', k)]);
+  }
+  const reDo = /\bdo\s*\{/g;
+  while ((m = reDo.exec(cl))){ const k = cl.indexOf('{', m.index); loops.push([k, close(cl, k, '{', '}')]); }
+  const inLoopAt = off => loops.some(([a, b]) => off > a && off < b);
+
+  const funcs = [];
+  const reM = /(?:^|[;{}\n])\s*((?:(?:public|private|protected|internal|static|final|abstract|override|virtual|async|sealed|synchronized|unsafe|extern|new)\s+)*)([A-Za-z_][\w.]*(?:\s*<[^;(){}=]*?>)?(?:\s*\[\s*\])*\??)\s+([A-Za-z_]\w*)\s*\(/g;
+  while ((m = reM.exec(cl))){
+    const type = m[2].replace(/\s/g, ''), name = m[3];
+    if (CKW.has(name) || CKW.has(type)) continue;
+    const op = m.index + m[0].length - 1, nameIdx = cl.lastIndexOf(name, op), cp = close(cl, op);
+    let k = cp + 1;
+    const th = cl.slice(k).match(/^\s*throws\s+[\w.,\s]+?(?=\{)/); if (th) k += th[0].length;
+    while (k < cl.length && /\s/.test(cl[k])) k++;
+    if (cl[k] !== '{') continue;
+    const be = close(cl, k, '{', '}'), body = cl.slice(k + 1, be), off0 = k + 1;
+    const params = splitTop(cl.slice(op + 1, cp)).map(p => { let s = p.split('=')[0]; while (/<[^<>]*>/.test(s)) s = s.replace(/<[^<>]*>/g, ''); s = s.replace(/\[\s*\]/g, ''); return (s.match(/([A-Za-z_]\w*)\s*$/) || [])[1]; }).filter(Boolean);
+    const conds = []; const reC = /\b(if|while|switch)\s*\(/g; let c;
+    while ((c = reC.exec(body))){ const po = body.indexOf('(', c.index); conds.push({ t: body.slice(po + 1, close(body, po)), off: off0 + c.index }); }
+    const paramInCond = params.filter(p => conds.some(x => hasWord(x.t, p)));
+    const ifM = body.search(/\b(if|switch)\s*\(/), loopM = body.search(/\b(for|foreach|while|do)\b/);
+    const pc = conds.find(x => params.some(p => hasWord(x.t, p)));
+    const recur = new RegExp('(?<![\\w])' + reEsc(name) + '\\s*\\(').test(body);
+    funcs.push({ name, line: lineAt(nameIdx) + 1, endLine: lineAt(be) + 1, params, used: params.filter(p => hasWord(body, p)),
+      stmts: (body.match(/;/g) || []).length + (body.match(/\{/g) || []).length,
+      sel: /\b(if|switch)\b/.test(body), iter: loopM >= 0 ? 'tam' : (/\.(forEach|ForEach|stream|Select|Where|Any|All|Sum|Count)\s*\(/.test(body) || recur) ? 'kısmi' : '',
+      paramInCond, ret: /\breturn\b\s*[^;\s]/.test(body), calls: [], nameIdx,
+      ifText: ifM >= 0 ? srcLine(off0 + ifM) : '', ifLine: ifM >= 0 ? lineAt(off0 + ifM) + 1 : 0, loopText: loopM >= 0 ? srcLine(off0 + loopM) : '', loopLine: loopM >= 0 ? lineAt(off0 + loopM) + 1 : 0, pcText: pc ? srcLine(pc.off) : '' });
+    reM.lastIndex = op;
+  }
+  for (const f of funcs){
+    const re = new RegExp('(?<![\\w])' + reEsc(f.name) + '\\s*\\(', 'g'); let x;
+    while ((x = re.exec(cl))){
+      if (x.index === f.nameIdx) continue;
+      if (funcs.some(g => g.nameIdx === x.index)) continue;
+      const op = cl.indexOf('(', x.index), cp = close(cl, op);
+      f.calls.push({ line: lineAt(x.index) + 1, args: src.slice(op + 1, cp).replace(/\s+/g, ' ').trim(), inLoop: inLoopAt(x.index) });
+    }
+  }
+  // Liste ve diziler
+  const lists = {};
+  const reA = /(?<![\w.])([A-Za-z_]\w*)\s*=(?![=>])\s*/g;
+  while ((m = reA.exec(cl))){
+    const name = m[1]; if (CKW.has(name)) continue;
+    let j = m.index + m[0].length, d = 0; const s0 = j;
+    for (; j < cl.length; j++){ const ch = cl[j]; if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)){ if (d === 0) break; d--; } else if ((ch === ';' || ch === ',') && d === 0) break; }
+    const rhs = cl.slice(s0, j).trim();
+    const before = cl.slice(Math.max(0, m.index - 120), m.index).split(/[;{}()\n]/).pop().trim();
+    const colType = /(\[\s*\]|\b(List|ArrayList|LinkedList|IList|ICollection|IEnumerable|Collection|Vector)\s*<.*>)$/.test(before);
+    const colRhs = /^new\s+[\w.]+\s*(<[^;]*?>)?\s*(\[[^\]]*\]\s*)+(\{)?/.test(rhs) || /^new\s+([\w.]+\.)?(List|ArrayList|LinkedList|Vector)\s*</.test(rhs) || /^new\s*\[\s*\]/.test(rhs) || /^(List\.of|Arrays\.asList|Stream\.of)\s*\(/.test(rhs) || /\.(split|Split|ToList|ToArray|toArray|toList)\s*\(/.test(rhs) || (colType && /^[\[{]/.test(rhs));
+    if (!colType && !colRhs) continue;
+    let filled;
+    if (/^new\b/.test(rhs) || /^[\[{]/.test(rhs)) filled = /[{\[]\s*[^\s}\]]/.test(rhs.replace(/^new\s+[\w.]+\s*(<[^;]*?>)?\s*(\[\s*\w*\s*\]\s*)*/, '').replace(/^new\s*\[\s*\]\s*/, '').replace(/^\(\s*\)\s*/, '')) && !/^new\s+[\w.]+\s*(<[^;]*?>)?\s*\(\s*\)\s*$/.test(rhs);
+    else if (/^(List\.of|Arrays\.asList|Stream\.of)\s*\(/.test(rhs)) filled = /\(\s*[^\s)]/.test(rhs);
+    else filled = true;
+    const o = lists[name] || (lists[name] = { name, line: lineAt(m.index) + 1, filled: false, uses: [], iter: false, inFunc: [] });
+    if (filled) o.filled = true;
+  }
+  const reAdd = /(?<![\w.])([A-Za-z_]\w*)\s*\.\s*(add|Add|addAll|AddRange|Insert|insert|push|Push|Enqueue|offer)\s*\(/g;
+  while ((m = reAdd.exec(cl))) if (lists[m[1]]) lists[m[1]].filled = true;
+  const reIdx = /(?<![\w.])([A-Za-z_]\w*)\s*\[[^\]]+\]\s*=(?!=)/g;
+  while ((m = reIdx.exec(cl))) if (lists[m[1]]) lists[m[1]].filled = true;
+  for (const o of Object.values(lists)){
+    const n = reEsc(o.name);
+    scanUses(cl, lineAt, o, [
+      ['iter', '\\bfor\\s*\\([^;)]*:\\s*' + n + '\\b'],
+      ['iter', '\\bforeach\\s*\\([^)]*\\bin\\s+' + n + '\\b'],
+      ['iter', '\\b(for|while)\\s*\\([^)]*\\b' + n + '\\s*\\.\\s*(length|Length|Count|size)\\b'],
+      ['iter', '(?<![\\w.])' + n + '\\s*\\.\\s*(forEach|ForEach)\\s*\\('],
+      ['index', '(?<![\\w.])' + n + '\\s*\\[[^\\]]*\\](?!\\s*=(?!=))'],
+      ['use', '(?<![\\w.])' + n + '\\s*\\.\\s*(get|contains|indexOf|size|length|Length|Count|Contains|IndexOf|sort|Sort|remove|Remove|stream|Where|Select|Sum|Max|Min|isEmpty|First|Average)\\b'],
+      ['use', '[(,]\\s*' + n + '\\s*[,)]'],
+      ['use', '\\breturn\\s+' + n + '\\b'],
+    ], funcs);
+  }
+  const inpRe = lang === 'cs' ? /\bConsole\.(ReadLine|ReadKey|Read)\s*\(|\.Click\s*\+=|\bTextBox\b|\bFile\.(Read|Open)|\bInput\.Get|\bargs\s*\[/ : /\bScanner\b|\.next(Line|Int|Double)?\s*\(|\bSystem\.in\b|\bBufferedReader\b|\bshowInputDialog\b|\baddActionListener\b|\bgetText\s*\(|\bargs\s*\[/;
+  const outRe = lang === 'cs' ? /\bConsole\.Write(Line)?\s*\(|\bMessageBox\.Show\b|\.Text\s*=(?!=)|\bDebug\.Log\b|\bFile\.Write/ : /\bSystem\.out\.print|\bprintf\s*\(|\bshowMessageDialog\b|\bsetText\s*\(|\bdrawString\b|\bFileWriter\b/;
+  return { lang, src, codeLines: L.filter(l => l.trim() && !/^\s*[{}]\s*$/.test(l)).length, funcs, lists: Object.values(lists), inp: inpRe.test(cl), out: outRe.test(cl), globals: 0 };
 }
 
 function evaluate(a, ck){
-  const miss = [], warn = [];
-  const fs = a.funcs.map(f => {
+  const t = T[a.lang], miss = [], warn = [];
+  const cand = a.lang === 'py' ? a.funcs : a.funcs.filter(f => !/^main$/i.test(f.name));
+  const fs = cand.map(f => {
     const nArgs = new Set(f.calls.map(c => c.args)).size;
     const s = (f.params.length ? 3 : 0) + (f.used.length ? 2 : 0) + (f.sel ? 2 : 0) + (f.iter === 'tam' ? 2 : f.iter ? 1 : 0) + (f.calls.length ? 2 : 0) + (f.paramInCond.length ? 2 : 0) + Math.min(nArgs, 2) + Math.min(f.stmts, 6) / 6;
     return { f, s, nArgs };
   }).sort((x, y) => y.s - x.s);
   const best = fs[0] && fs[0].f, bestArgs = fs[0] ? fs[0].nArgs : 0;
-  const ls = a.lists.slice().sort((x, y) => (y.filled + y.iter * 2 + y.uses.length / 10 + y.inFunc.length) - (x.filled + x.iter * 2 + x.uses.length / 10 + x.inFunc.length));
+  const lsc = l => l.filled + l.iter * 2 + l.uses.length / 10 + l.inFunc.length;
+  const ls = a.lists.slice().sort((x, y) => lsc(y) - lsc(x));
   const list = ls.find(l => l.filled && l.uses.length) || ls[0];
   const rows = [];
+  const F = t.fn;
 
-  // 1 Program amacı ve işlevi
-  {
-    const why = [];
-    if (!a.inp) miss.push('Kodda kullanıcı girdisi bulunamadı (<code>input()</code>, tıklama, tuş, dosya vb.). Program bir girdi almalı.');
-    if (!a.out) miss.push('Kodda çıktı bulunamadı (<code>print()</code>, ekrana çizim, etiket vb.).');
+  { // 1
+    if (!a.inp) miss.push(`Kodda kullanıcı girdisi bulunamadı (${t.inp}). Program bir girdi almalı.`);
+    if (!a.out) miss.push(`Kodda çıktı bulunamadı (${t.out}).`);
     const v = ['v1', 'v2', 'v3'].filter(k => !ck[k]);
     if (v.length) miss.push('Video maddeleri eksik: videoda ' + v.map(k => ({ v1: 'girdi', v2: 'işlev', v3: 'çıktı' }[k])).join(', ') + ' açıkça görünmeli.');
     if (!ck.v4) miss.push('Video kurallarını kontrol et: en fazla 1 dakika, 30 MB, sesli anlatım yok, kimlik bilgisi yok. Kurala uymayan video bu satırdan puan kaybettirir.');
-    if (!ck.w1) warn.push('Yazılı yanıtta programın amacını (ne işe yaradığını) ve videodaki girdi/çıktıyı anlatmaya hazırlan.');
-    const ok = a.inp && a.out && !v.length && ck.v4;
-    why.push(a.inp ? 'Girdi var' : 'Girdi yok', a.out ? 'çıktı var' : 'çıktı yok', v.length ? 'video maddeleri eksik' : 'video tamam');
-    rows.push({ t: 'Program amacı ve işlevi', ok, why: why.join(', ') });
+    if (!ck.w1) warn.push('Yazılı yanıtta programın amacını ve videodaki girdi/çıktıyı anlatmaya hazırlan.');
+    rows.push({ t: 'Program amacı ve işlevi', ok: a.inp && a.out && !v.length && ck.v4, why: [a.inp ? 'Girdi var' : 'Girdi yok', a.out ? 'çıktı var' : 'çıktı yok', v.length ? 'video maddeleri eksik' : 'video tamam'].join(', ') });
   }
-  // 2 Veri soyutlaması
-  {
+  { // 2
     let ok = false, why;
-    if (!a.lists.length){ miss.push('Kodda liste yok. Programın verisini (sorular, skorlar, ürünler...) bir <b>listede</b> sakla.'); why = 'Liste bulunamadı'; }
-    else if (!list.filled){ miss.push(`<code>${esc(list.name)}</code> listesi boş tanımlanmış ve hiç doldurulmuyor. Listeye veri ekle (<code>append</code> veya başlangıç değerleri).`); why = 'Liste boş kalıyor'; }
+    if (!a.lists.length){ miss.push(`Kodda liste yok. Programın verisini (sorular, skorlar, ürünler...) ${t.col} sakla.`); why = 'Liste bulunamadı'; }
+    else if (!list.filled){ miss.push(`<code>${esc(list.name)}</code> listesi boş tanımlanmış ve hiç doldurulmuyor. Listeye veri ekle (${t.add} veya başlangıç değerleri) ve veriyi ayrı değişkenlerde değil listede tut.`); why = 'Liste boş kalıyor'; }
     else if (!list.uses.length){ miss.push(`<code>${esc(list.name)}</code> listesine veri konuyor ama sonra hiç kullanılmıyor. Listedeki veriyi programın amacı için kullanan bir kod parçası olmalı.`); why = 'Liste kullanılmıyor'; }
     else { ok = true; why = `<b>${esc(list.name)}</b>: veri satır ${list.line}, kullanım satır ${list.uses[0].line}`; }
     rows.push({ t: 'Veri soyutlaması (liste)', ok, why });
   }
-  // 3 Karmaşıklık yönetimi
-  {
+  { // 3
     let ok = false, why;
     const strong = list && list.filled && (list.iter || list.uses.some(u => u.k === 'index') || list.inFunc.length || list.uses.length >= 2);
-    if (!list || !list.filled || !list.uses.length){ why = 'Önce geçerli bir liste gerekli'; }
-    else if (!strong){ miss.push(`<code>${esc(list.name)}</code> çok sınırlı kullanılıyor. Listeyi bir döngüyle gez veya fonksiyonun içinde işle; böylece “liste olmasaydı her öğe için ayrı değişken ve kod gerekirdi” diyebilirsin.`); why = 'Liste sınırlı kullanılıyor'; }
+    if (!list || !list.filled || !list.uses.length) why = 'Önce geçerli bir liste gerekli';
+    else if (!strong){ miss.push(`<code>${esc(list.name)}</code> çok sınırlı kullanılıyor. Listeyi bir döngüyle gez veya ${F} içinde işle; böylece “liste olmasaydı her öğe için ayrı değişken ve kod gerekirdi” diyebilirsin.`); why = 'Liste sınırlı kullanılıyor'; }
     else if (!ck.w2){ miss.push('Listenin karmaşıklığı nasıl azalttığını açıklayamıyorsan bu puan zor: liste olmadan kodun nasıl yazılacağını (ayrı değişkenler, tekrarlanan kod) düşün.'); why = 'Kod uygun; açıklama işaretlenmedi'; }
     else { ok = true; why = list.iter ? 'Liste döngüyle işleniyor' : 'Liste programda etkin kullanılıyor'; }
     rows.push({ t: 'Karmaşıklığı yönetme', ok, why });
   }
-  // 4 Prosedürel soyutlama
-  {
+  { // 4
     let ok = false, why;
-    if (!a.funcs.length){ miss.push('Kodda <code>def</code> ile yazılmış kendi fonksiyonun yok. En az bir parametre alan bir fonksiyon yaz ve onu çağır.'); why = 'Fonksiyon yok'; }
-    else if (!best.params.length){ miss.push(`<code>${esc(best.name)}()</code> hiç parametre almıyor. Fonksiyonun davranışını değiştiren en az bir parametre ekle.`); why = 'Parametre yok'; }
-    else if (!best.used.length){ miss.push(`<code>${esc(best.name)}</code> fonksiyonunun parametresi (<code>${esc(best.params.join(', '))}</code>) gövdede kullanılmıyor. Parametre fonksiyonun işleyişini etkilemeli.`); why = 'Parametre kullanılmıyor'; }
-    else if (!best.calls.length){ miss.push(`<code>${esc(best.name)}</code> tanımlanmış ama hiç çağrılmıyor. PPR'de fonksiyonun çağrıldığı yer de olmalı.`); why = 'Fonksiyon çağrılmıyor'; }
+    if (!best){ miss.push(`${t.none} En az bir parametre alan bir ${F} yaz ve onu çağır.`); why = `${F[0].toUpperCase() + F.slice(1)} yok`; }
+    else if (!best.params.length){ miss.push(`<code>${esc(best.name)}()</code> hiç parametre almıyor. Davranışını değiştiren en az bir parametre ekle.`); why = 'Parametre yok'; }
+    else if (!best.used.length){ miss.push(`<code>${esc(best.name)}</code> ${t.fnGen} parametresi (<code>${esc(best.params.join(', '))}</code>) gövdede kullanılmıyor. Parametre işleyişi etkilemeli.`); why = 'Parametre kullanılmıyor'; }
+    else if (!best.calls.length){ miss.push(`<code>${esc(best.name)}</code> tanımlanmış ama hiç çağrılmıyor. PPR'de çağrıldığı yer de olmalı.`); why = 'Çağrı yok'; }
     else { ok = true; why = `<b>${esc(best.name)}(${esc(best.params.join(', '))})</b> satır ${best.line}, çağrı satır ${best.calls[0].line}`; }
     if (best && best.params.length > best.used.length && best.used.length) warn.push(`<code>${esc(best.name)}</code> içinde kullanılmayan parametre var: <code>${esc(best.params.filter(p => !best.used.includes(p)).join(', '))}</code>.`);
-    rows.push({ t: 'Prosedürel soyutlama (fonksiyon)', ok, why });
+    rows.push({ t: `Prosedürel soyutlama (${F})`, ok, why });
   }
-  // 5 Algoritma
-  {
+  { // 5
     let ok = false, why;
-    if (!best){ why = 'Fonksiyon yok'; }
+    if (!best) why = `${F[0].toUpperCase() + F.slice(1)} yok`;
     else {
       const lack = [];
       if (best.stmts < 2) lack.push('sıralama (birden fazla adım)');
       if (!best.sel) lack.push('seçim (<code>if</code>)');
-      if (!best.iter) lack.push('yineleme (<code>for</code>/<code>while</code>)');
-      if (lack.length){ miss.push(`<code>${esc(best.name)}</code> fonksiyonunda eksik: ${lack.join(', ')}. Üçü de <b>aynı fonksiyonun içinde</b> olmalı.`); why = 'Eksik: ' + lack.map(x => x.replace(/ \(.*/, '')).join(', '); }
-      else { ok = true; why = 'Sıralama, seçim ve yineleme aynı fonksiyonda'; if (best.iter === 'kısmi') warn.push(`<code>${esc(best.name)}</code> içindeki yineleme liste üreteci veya özyineleme ile yapılmış. Okuyucunun açıkça görmesi için klasik bir <code>for</code> veya <code>while</code> döngüsü daha güvenli.`); }
+      if (!best.iter) lack.push(`yineleme (${t.loop})`);
+      if (lack.length){ miss.push(`<code>${esc(best.name)}</code> ${t.fnAcc === 'metodu' ? 'metodunda' : 'fonksiyonunda'} eksik: ${lack.join(', ')}. Üçü de <b>aynı ${F} içinde</b> olmalı.`); why = 'Eksik: ' + lack.map(x => x.replace(/ \(.*/, '')).join(', '); }
+      else { ok = true; why = `Sıralama, seçim ve yineleme aynı ${F} içinde`; if (best.iter === 'kısmi') warn.push(`<code>${esc(best.name)}</code> içindeki yineleme ${t.partial} ile yapılmış. Okuyucunun açıkça görmesi için klasik bir döngü daha güvenli.`); }
       if (!ck.w4) warn.push('Algoritmanın adımlarını (döngü ne yapıyor, koşul neyi kontrol ediyor) ayrıntılı anlatmaya hazırlan.');
     }
     rows.push({ t: 'Algoritma (sıralama, seçim, yineleme)', ok, why });
   }
-  // 6 Test
-  {
+  { // 6
     let ok = false, why;
-    if (!best || !best.params.length){ why = 'Parametreli fonksiyon gerekli'; }
+    if (!best || !best.params.length) why = `Parametreli ${F} gerekli`;
     else {
       const affects = best.paramInCond.length > 0;
       if (!affects) miss.push(`<code>${esc(best.name)}</code> içindeki <code>if</code>/<code>while</code> koşullarında parametre (<code>${esc(best.params.join(', '))}</code>) geçmiyor. Farklı argümanların <b>farklı kod bölümlerini</b> çalıştırdığını gösterebilmek için parametre bir koşulu etkilemeli.`);
-      if (bestArgs < 2 && !best.calls.some(c => c.inLoop)) warn.push(`<code>${esc(best.name)}</code> kodda yalnızca ${best.calls.length} kez${bestArgs === 1 && best.calls.length > 1 ? ' (hep aynı argümanla)' : ''} çağrılıyor. Zorunlu değil ama yazılı yanıtta anlatacağın iki farklı çağrıyı (ör. <code>${esc(best.name)}(…)</code> iki farklı değerle) önceden deneyip sonuçlarını not al.`);
+      if (bestArgs < 2 && !best.calls.some(c => c.inLoop)) warn.push(`<code>${esc(best.name)}</code> kodda yalnızca ${best.calls.length} kez${bestArgs === 1 && best.calls.length > 1 ? ' (hep aynı argümanla)' : ''} çağrılıyor. Zorunlu değil ama yazılı yanıtta anlatacağın iki farklı çağrıyı önceden deneyip sonuçlarını not al.`);
       if (!ck.w3) miss.push('İki farklı argümanla iki çağrıyı, test edilen koşulu ve sonuçlarını anlatmaya hazır olduğunu işaretlemedin.');
       ok = affects && ck.w3;
       why = affects ? (ck.w3 ? `Parametre <b>${esc(best.paramInCond[0])}</b> bir koşulu etkiliyor` : 'Kod uygun; test açıklaması işaretlenmedi') : 'Parametre hiçbir koşulu etkilemiyor';
     }
     rows.push({ t: 'Test ve hata ayıklama', ok, why });
   }
-  if (!ck.w5) warn.push('PPR\'ye koyacağın ekran görüntülerinde yorum satırı olmamalı; yorumlu PPR geçersiz sayılabilir.');
+  if (!ck.w5) warn.push(`PPR'ye koyacağın ekran görüntülerinde yorum satırı (<code>${t.cmt}</code>) olmamalı; yorumlu PPR geçersiz sayılabilir.`);
   if (!ck.w6) warn.push('Başkasından, eğitim videosundan veya yapay zekâdan aldığın kod varsa kaynağını yorumla belirt.');
   if (a.codeLines < 15 && a.codeLines > 0) warn.push(`Program çok kısa (${a.codeLines} satır). Puan satır sayısına bağlı değil ama algoritmayı anlatacak kadar içerik olmalı.`);
   if (a.globals > 2) warn.push(`${a.globals} yerde <code>global</code> kullanılıyor. Veriyi parametre ve <code>return</code> ile aktarmak fonksiyonu anlatmayı kolaylaştırır.`);
-  if (best && list && list.filled && !list.inFunc.includes(best.name)) warn.push(`İpucu: <code>${esc(list.name)}</code> listesini <code>${esc(best.name)}</code> içinde de kullanırsan PPR'deki parçalar birbirine bağlanır ve yanıtların daha tutarlı olur.`);
-  return { rows, miss, warn, best, list };
+  if (best && list && list.filled && list.uses.length && !list.inFunc.includes(best.name)) warn.push(`İpucu: <code>${esc(list.name)}</code> listesini <code>${esc(best.name)}</code> içinde de kullanırsan PPR'deki parçalar birbirine bağlanır ve yanıtların daha tutarlı olur.`);
+  return { rows, miss, warn, best, list, t };
+}
+
+// Sınavda gelebilecek sorular
+function questions(a, r){
+  const f = r.best, l = r.list && r.list.filled ? r.list : null, t = r.t, F = t.fn, c = s => `<code>${esc(s)}</code>`;
+  const qs = [];
+  const inpTxt = a.inp ? 'girdi verir' : 'girdi verir (kodunda girdi bulunamadı, önce bunu ekle)';
+  qs.push({ tag: 'Yazılı yanıt 1 · Program tasarımı, işlevi ve amacı',
+    q: 'Programının amaçlanan kullanıcılarını belirt. Programın bu kullanıcılar düşünülerek nasıl tasarlandığını ve geliştirme sırasında verdiğin bir kararı açıkla.',
+    a: `<p>“Programım ${l ? c(l.name) + ' listesinde tuttuğu veriyle' : ''} … isteyen öğrenciler/kullanıcılar için yazıldı. Kullanıcı programa ${inpTxt}; program bu girdiyi ${f ? c(f.name) + ' ' + t.fnAcc + ' ile' : ''} işler ve sonucu ekranda gösterir. Geliştirirken … kararını verdim, çünkü kullanıcının … yapmasını kolaylaştırıyordu.”</p><p class="tip">Noktalı yerlere kendi programının amacını, kullanıcısını ve gerçek bir tasarım kararını (ör. hatalı girdiyi kontrol etmek, mesajları sadeleştirmek) yaz.</p>` });
+  if (f){
+    const p = f.params[0] || 'parametre';
+    qs.push({ tag: 'Yazılı yanıt 2(a) · Algoritma geliştirme',
+      q: `PPR'deki ${c(f.name)} ${t.fnGen} algoritmasını, başka bir programcının kodu görmeden yeniden yazabileceği ayrıntıda adım adım açıkla.`,
+      a: `<p>“${c(f.name)}, ${f.params.map(c).join(', ') || 'parametre'} değerini alır. ${f.loopText ? `Satır ${f.loopLine}'deki ${c(f.loopText)} döngüsüyle ${l && l.inFunc.includes(f.name) ? c(l.name) + ' listesindeki öğeleri tek tek gezer' : 'adımları tekrarlar'}. ` : '(Bu ' + F + ' içinde döngü yok; önce bir döngü ekle.) '}${f.ifText ? `Her turda ${c(f.ifText)} koşulunu kontrol eder; koşul doğruysa …, yanlışsa … yapılır. ` : '(Seçim yapısı yok; önce bir <code>if</code> ekle.) '}${f.ret ? 'Döngü bitince sonucu döndürür.' : 'Sonunda sonucu ekrana yazar.'}”</p><p class="tip">Sıralamayı (adımların sırası), seçimi (koşul) ve yinelemeyi (döngü) mutlaka ayrı ayrı adlandır.</p>` });
+    if (f.ifText) qs.push({ tag: 'Yazılı yanıt 2(a) · Algoritma değişikliği',
+      q: `${c(f.ifText)} satırındaki koşul tersine çevrilseydi (veya bu satır kaldırılsaydı) programın sonucu nasıl değişirdi?`,
+      a: `<p>“Koşul tersine dönerse şu an doğru durumda çalışan kod bölümü yanlış durumda çalışır. Örneğin … girdisinde program artık … yerine … çıktısını verirdi. Koşul kaldırılırsa her durumda aynı bölüm çalışır ve program … ayırt edemez.”</p><p class="tip">Kendi kodundan somut bir girdi seç ve iki çıktıyı karşılaştır.</p>` });
+    const calls = f.calls.slice(0, 3).map(x => c(`${f.name}(${x.args})`)).join(', ');
+    qs.push({ tag: 'Yazılı yanıt 2(b) · Hatalar ve test',
+      q: `${c(f.name)} için farklı argümanlarla iki çağrı yaz. Her çağrıda hangi koşulun test edildiğini ve sonucun ne olduğunu açıkla.`,
+      a: f.paramInCond.length
+        ? `<p>“Birinci çağrıda ${c(f.paramInCond[0])} için … değerini verdim; ${c(f.pcText)} koşulu sağlanır ve … bölümü çalışır, sonuç … olur. İkinci çağrıda … değerini verdim; koşul sağlanmaz, … bölümü çalışır ve sonuç … olur.”</p><p class="tip">Koşulu sağlayan ve sağlamayan iki değer seç. ${calls ? 'Koddaki çağrılar: ' + calls + '.' : ''}</p>`
+        : `<p>Şu anki kodunda ${c(p)} parametresi hiçbir <code>if</code>/<code>while</code> koşulunda geçmiyor. Bu soruya iyi cevap verebilmek için önce parametrenin bir koşulu etkilemesini sağla; ardından koşulu sağlayan ve sağlamayan iki argümanla çağrıları anlat.</p>${calls ? `<p class="tip">Koddaki çağrılar: ${calls}.</p>` : ''}` });
+    qs.push({ tag: 'Yazılı yanıt 2(b) · Beklenmeyen girdi',
+      q: `Kullanıcı beklenmeyen bir değer girerse (boş, çok büyük, yanlış türde) veya ${l ? c(l.name) + ' boş olursa' : 'veri eksik olursa'} programın ne olur? Bu hatayı nasıl bulur ve düzeltirsin?`,
+      a: `<p>“${l ? c(l.name) + ' boşsa döngü hiç çalışmaz' + (f.ret ? ' ve ' + c(f.name) + ' beklenmeyen bir sonuç döndürür' : '') : 'Girdi geçersizse program …'}. Bunu … girdisiyle test ederek fark ettim/edebilirim. Çözüm olarak girdiyi kullanmadan önce … kontrolü ekledim/eklerdim.”</p><p class="tip">Gerçekten karşılaştığın bir hatayı ve onu nasıl bulduğunu yazmak en güçlü cevaptır.</p>` });
+  }
+  if (l) qs.push({ tag: 'Yazılı yanıt 2(c) · Veri soyutlaması',
+    q: `${c(l.name)} listesinin programında hangi veriyi temsil ettiğini ve programın karmaşıklığını nasıl azalttığını açıkla. Liste olmasaydı kod nasıl yazılırdı?`,
+    a: `<p>“${c(l.name)} listesi (satır ${l.line}) programdaki … verisini tutar. Liste sayesinde ${l.iter ? 'tek bir döngüyle tüm öğeleri işleyebiliyorum' : 'tüm öğelere tek bir isim üzerinden erişebiliyorum'}. Liste olmasaydı her öğe için ayrı bir değişken (${c(l.name + '1')}, ${c(l.name + '2')}, …) ve her biri için tekrarlanan kod yazmam gerekirdi; yeni bir öğe eklemek de kodu değiştirmeyi gerektirirdi.”</p>` });
+  if (f && f.params.length) qs.push({ tag: 'Yazılı yanıt 2(c) · Prosedürel soyutlama',
+    q: `${c(f.name)} ${t.fnGen} parametresi programın işleyişini nasıl etkiler? Bu ${F} programın karmaşıklığını nasıl yönetir?`,
+    a: `<p>“${c(f.params[0])} parametresi ${f.paramInCond.includes(f.params[0]) ? 'koşulun sonucunu belirler, bu yüzden farklı değerler farklı kod bölümlerini çalıştırır' : f.loopText && hasWord(f.loopText, f.params[0]) ? 'döngünün kaç kez çalışacağını belirler' : '… işlemini belirler'}. Aynı kodu farklı değerlerle yeniden kullanabiliyorum${f.calls.length ? ' (' + f.calls.slice(0, 2).map(x => c(`${f.name}(${x.args})`)).join(', ') + ')' : ''}. Bu ${F} olmasaydı aynı adımları her kullanımda tekrar yazmam gerekirdi; bir hatayı düzeltmek için de her kopyayı ayrı ayrı değiştirmem gerekirdi.”</p>` });
+  return qs;
 }
 
 const ids = ['v1', 'v2', 'v3', 'v4', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
 let lastReport = '';
+const strip = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 function render(){
   const src = $('code').value;
   const ck = Object.fromEntries(ids.map(k => [k, $(k).checked]));
+  const sel = document.querySelector('input[name=lang]:checked').value;
   if (!src.trim()){
-    $('big').innerHTML = '0<small>/6</small>'; $('verdict').textContent = 'Kod bekleniyor';
-    $('meter').innerHTML = '<i></i>'.repeat(6); $('rows').innerHTML = ''; $('miss').innerHTML = '<li class="warn">Kodu yapıştır veya bir .py dosyası yükle.</li>';
-    $('ppr').textContent = ''; $('facts').innerHTML = ''; lastReport = ''; return;
+    $('big').innerHTML = '0<small>/6</small>'; $('verdict').textContent = 'Kod bekleniyor'; $('det').textContent = '—';
+    $('meter').innerHTML = '<i></i>'.repeat(6); $('rows').innerHTML = ''; $('miss').innerHTML = '<li class="warn">Kodu yapıştır veya bir dosya yükle.</li>';
+    $('ppr').textContent = ''; $('facts').innerHTML = ''; $('qs').innerHTML = '<p class="note">Kod girildiğinde sorular burada görünür.</p>'; lastReport = ''; return;
   }
-  const a = analyze(src), r = evaluate(a, ck);
+  const lang = sel === 'auto' ? detect(src) : sel;
+  $('det').textContent = T[lang].name + (sel === 'auto' ? ' (otomatik algılandı)' : '');
+  const a = lang === 'py' ? analyzePy(src) : analyzeC(src, lang), r = evaluate(a, ck);
   const sc = r.rows.filter(x => x.ok).length;
   $('big').innerHTML = sc + '<small>/6</small>';
   $('verdict').textContent = sc === 6 ? 'Tüm ölçütler karşılanıyor' : sc >= 4 ? 'İyi durumda, birkaç eksik var' : sc >= 2 ? 'Önemli eksikler var' : 'Temel gereksinimler eksik';
@@ -391,40 +657,46 @@ function render(){
   $('miss').innerHTML = all.length ? all.join('') : '<li class="warn">Eksik bulunamadı. Yine de video ve yazılı yanıtları öğretmeninle gözden geçir.</li>';
   const p = [];
   if (r.list && r.list.filled){ const u = r.list.uses.find(u => u.k === 'iter') || r.list.uses[0]; p.push(`<p><b>Liste, parça 1:</b> verinin listeye konduğu yer, satır ${r.list.line} (<code>${esc(r.list.name)}</code>).</p>`); if (u) p.push(`<p><b>Liste, parça 2:</b> aynı listenin kullanıldığı yer, satır ${u.line}.</p>`); }
-  if (r.best){ p.push(`<p><b>Fonksiyon, parça 1:</b> <code>${esc(r.best.name)}</code> tanımı, satır ${r.best.line}–${r.best.endLine}.</p>`); if (r.best.calls[0]) p.push(`<p><b>Fonksiyon, parça 2:</b> çağrı, satır ${r.best.calls[0].line}: <code>${esc(r.best.name)}(${esc(r.best.calls[0].args)})</code></p>`); }
-  $('ppr').innerHTML = p.length ? p.join('') + '<p>Ekran görüntüsü alırken yorumları sil ve yazının okunur boyutta olduğundan emin ol.</p>' : 'Önerilecek liste veya fonksiyon bulunamadı.';
-  const filled = a.lists.filter(l => l.filled).length;
-  $('facts').innerHTML = [[a.codeLines, 'kod satırı'], [a.funcs.length, 'fonksiyon'], [filled, 'dolu liste'], [r.best ? r.best.calls.length : 0, 'ana fonksiyon çağrısı']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
-  const strip = h => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  lastReport = `AP CSP Create tahmini puan: ${sc}/6\n\n` + r.rows.map((x, i) => `${i + 1}. ${x.t}: ${x.ok ? '1' : '0'} — ${strip(x.why)}`).join('\n') +
-    '\n\nEksikler:\n' + r.miss.map(t => '- ' + strip(t)).join('\n') + (r.warn.length ? '\n\nÖneriler:\n' + r.warn.map(t => '- ' + strip(t)).join('\n') : '');
+  if (r.best){ p.push(`<p><b>${r.t.fn[0].toUpperCase() + r.t.fn.slice(1)}, parça 1:</b> <code>${esc(r.best.name)}</code> tanımı, satır ${r.best.line}–${r.best.endLine}.</p>`); if (r.best.calls[0]) p.push(`<p><b>${r.t.fn[0].toUpperCase() + r.t.fn.slice(1)}, parça 2:</b> çağrı, satır ${r.best.calls[0].line}: <code>${esc(r.best.name)}(${esc(r.best.calls[0].args)})</code></p>`); }
+  $('ppr').innerHTML = p.length ? p.join('') + `<p>Ekran görüntüsü alırken yorumları (<code>${r.t.cmt}</code>) sil ve yazının okunur boyutta olduğundan emin ol.</p>` : 'Önerilecek liste veya fonksiyon bulunamadı.';
+  $('facts').innerHTML = [[a.codeLines, 'kod satırı'], [a.funcs.length, a.lang === 'py' ? 'fonksiyon' : 'metot'], [a.lists.filter(l => l.filled).length, 'dolu liste'], [r.best ? r.best.calls.length : 0, 'ana çağrı sayısı']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  const qs = questions(a, r);
+  $('qs').innerHTML = qs.map((q, i) => `<details${i === 0 ? ' open' : ''}><summary><span class="tag">${q.tag}</span>${q.q}</summary><div class="ans"><p class="note">Örnek cevap</p>${q.a}</div></details>`).join('');
+  lastReport = `AP CSP Create tahmini puan: ${sc}/6 (${T[lang].name})\n\n` + r.rows.map((x, i) => `${i + 1}. ${x.t}: ${x.ok ? '1' : '0'} — ${strip(x.why)}`).join('\n') +
+    '\n\nEksikler:\n' + r.miss.map(t => '- ' + strip(t)).join('\n') + (r.warn.length ? '\n\nÖneriler:\n' + r.warn.map(t => '- ' + strip(t)).join('\n') : '') +
+    '\n\nSınavda gelebilecek sorular:\n' + qs.map((q, i) => `${i + 1}. ${strip(q.tag)}: ${strip(q.q)}`).join('\n');
 }
 
 let tm;
-$('code').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(render, 250); });
-ids.forEach(k => $(k).addEventListener('change', render));
-$('code').addEventListener('keydown', e => {
-  if (e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); render(); }
-});
-const loadFile = f => { if (!f) return; const rd = new FileReader(); rd.onload = () => { $('code').value = rd.result; render(); $('code').dispatchEvent(new Event('input', { bubbles: true })); }; rd.readAsText(f); };
-$('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
 const ta = $('code');
+ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(render, 250); });
+ids.forEach(k => $(k).addEventListener('change', render));
+document.querySelectorAll('input[name=lang]').forEach(e => e.addEventListener('change', render));
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+});
+const setCode = v => { ta.value = v; ta.dispatchEvent(new Event('input', { bubbles: true })); render(); };
+const loadFile = f => { if (!f) return; const rd = new FileReader(); rd.onload = () => { const ext = (f.name.match(/\.(\w+)$/) || [])[1]; const map = { py: 'l-py', java: 'l-java', cs: 'l-cs' }; if (map[ext]) $(map[ext]).checked = true; setCode(rd.result); }; rd.readAsText(f); };
+$('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
 ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drag'); });
 ta.addEventListener('dragleave', () => ta.classList.remove('drag'));
 ta.addEventListener('drop', e => { e.preventDefault(); ta.classList.remove('drag'); loadFile(e.dataTransfer.files[0]); });
-$('sample').addEventListener('click', () => { ta.value = SAMPLE; ta.dispatchEvent(new Event('input', { bubbles: true })); render(); });
-$('clear').addEventListener('click', () => { ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); render(); });
+const loadSample = k => { $('l-auto').checked = true; ids.forEach(i => { if (!$(i).checked) $(i).click(); }); setCode(SAMPLES[k]); };
+$('s-py').addEventListener('click', () => loadSample('py'));
+$('s-java').addEventListener('click', () => loadSample('java'));
+$('s-cs').addEventListener('click', () => loadSample('cs'));
+$('clear').addEventListener('click', () => setCode(''));
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(lastReport); $('msg').textContent = 'Rapor kopyalandı.'; }
   catch { $('msg').textContent = 'Kopyalama engellendi; metni elle seçebilirsin.'; }
   setTimeout(() => $('msg').textContent = '', 2500);
 });
+addEventListener('claude:export', e => e.detail.setRows && e.detail.setRows('#qs', [...document.querySelectorAll('#qs details')].map(d => ({ Soru: d.querySelector('summary').textContent, 'Örnek cevap': d.querySelector('.ans').textContent }))));
 
-// Açılış: örnek kod, bazı maddeler işaretli
-ta.value = SAMPLE;
-['v1', 'v2', 'v3', 'v4', 'w1', 'w2', 'w4', 'w5'].forEach(k => $(k).checked = true);
+// Açılış: Python örneği, tüm maddeler işaretli
+ta.value = SAMPLES.py;
+ids.forEach(k => $(k).checked = true);
 render();
-window.addEventListener('load', () => setTimeout(render, 50));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
