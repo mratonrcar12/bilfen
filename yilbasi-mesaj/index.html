@@ -13,7 +13,7 @@ h1{font-family:Georgia,serif;color:#e8c46c;font-size:56px;margin:8px 0 0}
 h2{font-family:Georgia,serif;font-style:italic;font-weight:400;margin:0 0 20px}
 form,#tamam{background:#fdf7ea;color:#1b3026;border:3px solid #e8c46c;border-radius:20px;padding:20px;text-align:left}
 label{display:block;font-weight:700;margin-bottom:6px}
-select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #b9a77e;border-radius:10px;margin-bottom:14px;background:#fff}
+select,textarea,input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #b9a77e;border-radius:10px;margin-bottom:14px;background:#fff}
 button{width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:30px;background:#b2222c;color:#fff;cursor:pointer}
 button:disabled{opacity:.6}
 #sayac{text-align:right;font-size:13px;margin:-10px 0 12px}
@@ -25,7 +25,7 @@ button:disabled{opacity:.6}
 <main>
 <div class="isik">🎄✨❄️✨🎄</div>
 <h1>2027</h1>
-<h2>Yeni yıl mesajınızı yazın</h2>
+<h2>Yeni yıl mesajınızı ve hedeflerinizi yazın</h2>
 <form id="form">
 <label for="ad">Adınız</label>
 <select id="ad" required>
@@ -35,6 +35,12 @@ button:disabled{opacity:.6}
 <label for="mesaj">Mesajınız</label>
 <textarea id="mesaj" rows="5" maxlength="200" required placeholder="Yeni yılda herkese…"></textarea>
 <div id="sayac">0 / 200</div>
+<label>2027 için 5 hedefiniz</label>
+<input class="hedef" maxlength="60" placeholder="1. hedef" aria-label="1. hedef">
+<input class="hedef" maxlength="60" placeholder="2. hedef" aria-label="2. hedef">
+<input class="hedef" maxlength="60" placeholder="3. hedef" aria-label="3. hedef">
+<input class="hedef" maxlength="60" placeholder="4. hedef" aria-label="4. hedef">
+<input class="hedef" maxlength="60" placeholder="5. hedef" aria-label="5. hedef">
 <button id="btn">Gönder 🎁</button>
 <p id="hata"></p>
 </form>
@@ -51,7 +57,7 @@ $('form').onsubmit = function(e){
   if (!ADRES) return;
   $('btn').disabled = true;
   $('hata').textContent = '';
-  fetch(ADRES, {method: 'POST', body: JSON.stringify({ad: $('ad').value, mesaj: $('mesaj').value})})
+  fetch(ADRES, {method: 'POST', body: JSON.stringify({ad: $('ad').value, mesaj: $('mesaj').value, hedefler: Array.prototype.map.call(document.querySelectorAll('.hedef'), function(i){ return i.value; })})})
     .then(function(r){ return r.json(); })
     .then(function(s){ if (!s.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; })
     .catch(function(){ $('btn').disabled = false; $('hata').textContent = 'Gönderilemedi, tekrar deneyin.'; });
