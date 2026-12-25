@@ -42,7 +42,7 @@ body.sahne{padding:0}
 body.sahne main{max-width:none}
 body.sahne main>:not(#duvar):not(#ekip){display:none}
 body.sahne #duvar{margin:0;padding-top:30px}
-body.sahne #kartlar{height:calc(100vh - 140px)}
+body.sahne #kartlar{height:calc(100vh - 160px);min-height:0}
 @media(min-width:800px){#ekip{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(3,1fr)}}
 </style>
 </head>
@@ -132,7 +132,7 @@ function kur(){
   yuvalar.forEach(function(y){ if (y.anim) y.anim.onfinish = null; clearTimeout(y.bekle); });
   yuvalar = [];
   $('kartlar').textContent = '';
-  var genis = $('kartlar').clientWidth, sutunlar = Math.max(1, Math.min(4, Math.floor(genis / 340))), satirlar = 3;
+  var genis = $('kartlar').clientWidth, sutunlar = Math.max(1, Math.min(4, Math.floor(genis / 340))), satirlar = Math.max(1, Math.min(3, Math.floor($('kartlar').clientHeight / 190)));
   for (var r = 0; r < satirlar; r++) for (var c = 0; c < sutunlar; c++) yuvalar.push({sutun: c, satir: r, sutunlar: sutunlar, satirlar: satirlar});
   yuvalar.slice(0, veriler.length).forEach(function(y){ y.bekle = setTimeout(function(){ ucur(y); }, rast(0, 2500)); });
 }
