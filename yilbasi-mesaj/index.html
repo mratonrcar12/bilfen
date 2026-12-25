@@ -33,11 +33,8 @@ button:disabled{opacity:.6}
 <h1>2027</h1>
 <h2>Yeni yıl mesajınızı ve dileklerinizi yazın</h2>
 <form id="form">
-<label for="ad">Adınız</label>
-<select id="ad" required>
-<option value="">Seçin…</option>
-<option>Aslı</option><option>Berivan</option><option>Damla</option><option>Emir</option><option>Esra</option><option>Feray</option><option>Gülden</option><option>Hakan</option><option>Mehmet</option><option>Mehtap</option><option>Melike</option><option>Murat Onur</option><option>Okan</option><option>Rengin</option><option>Selin (Beden Eğitimi)</option><option>Selin (Rehberlik)</option><option>Sevcan</option><option>Şadan</option><option>Şahin</option><option>Şeyhmus</option><option>Taylan</option><option>Tuba</option><option>Ulya</option><option>Yeşim</option><option>Yusuf</option>
-</select>
+<label for="ad">Adınız ve soyadınız</label>
+<input id="ad" required maxlength="60" autocomplete="name">
 <label for="mesaj">Mesajınız</label>
 <textarea id="mesaj" rows="5" maxlength="200" required placeholder="Yeni yılda herkese…"></textarea>
 <div id="sayac">0 / 200</div>
