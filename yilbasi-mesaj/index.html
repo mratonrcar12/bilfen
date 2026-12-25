@@ -19,13 +19,20 @@ button:disabled{opacity:.6}
 #sayac{text-align:right;font-size:13px;margin:-10px 0 12px}
 #hata{color:#b2222c}
 #tamam{display:none;text-align:center}
+#duvar{margin-top:32px}
+.kart{background:#fdf7ea;color:#1b3026;border-left:8px solid #e8c46c;border-radius:14px;padding:14px 16px;margin-bottom:14px;text-align:left}
+.kart:nth-child(3n+2){border-left-color:#b2222c}
+.kart:nth-child(3n){border-left-color:#1f6b4a}
+.kart b{display:block;margin-bottom:6px}
+.kart p{margin:4px 0;overflow-wrap:anywhere}
+.kart small{font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <div class="isik">🎄✨❄️✨🎄</div>
 <h1>2027</h1>
-<h2>Yeni yıl mesajınızı ve hedeflerinizi yazın</h2>
+<h2>Yeni yıl mesajınızı ve dileklerinizi yazın</h2>
 <form id="form">
 <label for="ad">Adınız</label>
 <select id="ad" required>
@@ -35,16 +42,21 @@ button:disabled{opacity:.6}
 <label for="mesaj">Mesajınız</label>
 <textarea id="mesaj" rows="5" maxlength="200" required placeholder="Yeni yılda herkese…"></textarea>
 <div id="sayac">0 / 200</div>
-<label>2027 için 5 hedefiniz</label>
-<input class="hedef" maxlength="60" placeholder="1. hedef" aria-label="1. hedef">
-<input class="hedef" maxlength="60" placeholder="2. hedef" aria-label="2. hedef">
-<input class="hedef" maxlength="60" placeholder="3. hedef" aria-label="3. hedef">
-<input class="hedef" maxlength="60" placeholder="4. hedef" aria-label="4. hedef">
-<input class="hedef" maxlength="60" placeholder="5. hedef" aria-label="5. hedef">
+<label for="a0">Hedefim</label>
+<input id="a0" class="hedef" maxlength="60">
+<label for="a1">İsteğim</label>
+<input id="a1" class="hedef" maxlength="60">
+<label for="a2">Gezmek istediğim yer</label>
+<input id="a2" class="hedef" maxlength="60">
+<label for="a3">Öğrenmek istediğim yeni şey</label>
+<input id="a3" class="hedef" maxlength="60">
+<label for="a4">2027 için tek kelimem</label>
+<input id="a4" class="hedef" maxlength="60">
 <button id="btn">Gönder 🎁</button>
 <p id="hata"></p>
 </form>
 <div id="tamam"><h3>Teşekkürler! 🎉</h3><p>Mesajınız kaydedildi. Mutlu yıllar!</p></div>
+<section id="duvar" hidden><h2>✨ Yeni yıl duvarı ✨</h2><div id="kartlar"></div></section>
 </main>
 <script>
 // Google Apps Script web uygulaması adresi (/exec ile biter)
@@ -59,9 +71,36 @@ $('form').onsubmit = function(e){
   $('hata').textContent = '';
   fetch(ADRES, {method: 'POST', body: JSON.stringify({ad: $('ad').value, mesaj: $('mesaj').value, hedefler: Array.prototype.map.call(document.querySelectorAll('.hedef'), function(i){ return i.value; })})})
     .then(function(r){ return r.json(); })
-    .then(function(s){ if (!s.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; })
+    .then(function(s){ if (!s.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; yenile(); })
     .catch(function(){ $('btn').disabled = false; $('hata').textContent = 'Gönderilemedi, tekrar deneyin.'; });
 };
+
+var ETIKET = ['Hedefim', 'İsteğim', 'Gezmek istediğim yer', 'Öğrenmek istediğim yeni şey', '2027 için tek kelimem'];
+var RUMUZ = ['⛄ Neşeli Kardan Adam','🌟 Parlak Yıldız','🦌 Meraklı Geyik','🎁 Sürpriz Paket','🔔 Altın Çan','🐧 Sevimli Penguen','❄️ Kar Tanesi','🕯️ Sıcak Fener','🍪 Tarçınlı Kurabiye','🎄 Yeşil Çam','🧣 Kırmızı Atkı','☕ Sıcak Çikolata'];
+var sira = {}, son = '';
+function ekle(kutu, etiket, yazi){ var e = document.createElement(etiket); e.textContent = yazi; kutu.appendChild(e); return e; }
+function goster(liste){
+  var metin = liste.map(function(m){ return JSON.stringify(m); }).sort();
+  if (metin.join() === son) return;
+  son = metin.join();
+  metin.forEach(function(t){ if (!(t in sira)) sira[t] = {yer: Math.random(), ad: RUMUZ[Math.floor(Math.random() * RUMUZ.length)]}; });
+  metin.sort(function(a, b){ return sira[a].yer - sira[b].yer; });
+  $('kartlar').textContent = '';
+  metin.forEach(function(t){
+    var m = JSON.parse(t), k = ekle($('kartlar'), 'div', '');
+    k.className = 'kart';
+    ekle(k, 'b', sira[t].ad);
+    ekle(k, 'p', m.mesaj);
+    m.alanlar.forEach(function(v, i){ if (v) { var p = ekle(k, 'p', ''); ekle(p, 'small', ETIKET[i] + ': '); p.appendChild(document.createTextNode(v)); } });
+  });
+  $('duvar').hidden = !liste.length;
+}
+function yenile(){
+  if (!ADRES) return;
+  fetch(ADRES).then(function(r){ return r.json(); }).then(goster).catch(function(){});
+}
+yenile();
+setInterval(yenile, 15000);
 </script>
 </body>
 </html>
