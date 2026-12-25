@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Yeni Yıl Mesajım</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;font-family:system-ui,sans-serif;background:linear-gradient(#0a1430,#2e4a80);color:#fdf7ea}
+main{max-width:460px;margin:auto;text-align:center}
+.isik{font-size:26px;letter-spacing:6px}
+h1{font-family:Georgia,serif;color:#e8c46c;font-size:56px;margin:8px 0 0}
+h2{font-family:Georgia,serif;font-style:italic;font-weight:400;margin:0 0 20px}
+form,#tamam{background:#fdf7ea;color:#1b3026;border:3px solid #e8c46c;border-radius:20px;padding:20px;text-align:left}
+label{display:block;font-weight:700;margin-bottom:6px}
+select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #b9a77e;border-radius:10px;margin-bottom:14px;background:#fff}
+button{width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:30px;background:#b2222c;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+#sayac{text-align:right;font-size:13px;margin:-10px 0 12px}
+#hata{color:#b2222c}
+#tamam{display:none;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="isik">🎄✨❄️✨🎄</div>
+<h1>2027</h1>
+<h2>Yeni yıl mesajınızı yazın</h2>
+<form id="form">
+<label for="ad">Adınız</label>
+<select id="ad" required>
+<option value="">Seçin…</option>
+<option>Aslı</option><option>Berivan</option><option>Damla</option><option>Emir</option><option>Esra</option><option>Feray</option><option>Gülden</option><option>Hakan</option><option>Mehmet</option><option>Mehtap</option><option>Melike</option><option>Murat Onur</option><option>Okan</option><option>Rengin</option><option>Selin (Beden Eğitimi)</option><option>Selin (Rehberlik)</option><option>Sevcan</option><option>Şadan</option><option>Şahin</option><option>Şeyhmus</option><option>Taylan</option><option>Tuba</option><option>Ulya</option><option>Yeşim</option><option>Yusuf</option>
+</select>
+<label for="mesaj">Mesajınız</label>
+<textarea id="mesaj" rows="5" maxlength="200" required placeholder="Yeni yılda herkese…"></textarea>
+<div id="sayac">0 / 200</div>
+<button id="btn">Gönder 🎁</button>
+<p id="hata"></p>
+</form>
+<div id="tamam"><h3>Teşekkürler! 🎉</h3><p>Mesajınız kaydedildi. Mutlu yıllar!</p></div>
+</main>
+<script>
+// Google Apps Script web uygulaması adresi (/exec ile biter)
+var ADRES = '';
+var $ = function(id){ return document.getElementById(id); };
+if (!ADRES) { $('btn').disabled = true; $('hata').textContent = 'Mesaj gönderimi henüz açılmadı.'; }
+$('mesaj').oninput = function(){ $('sayac').textContent = this.value.length + ' / 200'; };
+$('form').onsubmit = function(e){
+  e.preventDefault();
+  if (!ADRES) return;
+  $('btn').disabled = true;
+  $('hata').textContent = '';
+  fetch(ADRES, {method: 'POST', body: JSON.stringify({ad: $('ad').value, mesaj: $('mesaj').value})})
+    .then(function(r){ return r.json(); })
+    .then(function(s){ if (!s.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; })
+    .catch(function(){ $('btn').disabled = false; $('hata').textContent = 'Gönderilemedi, tekrar deneyin.'; });
+};
+</script>
+</body>
+</html>
