@@ -78,19 +78,23 @@ body.sahne #kartlar{height:calc(100vh - 160px);min-height:0}
 <section id="duvar" hidden><h2>✨ Yeni yıl duvarı ✨</h2><button type="button" id="tam">Duvarı büyüt</button><div id="kartlar"></div></section>
 </main>
 <script>
-// Google Apps Script web uygulaması adresi (/exec ile biter)
-var ADRES = '';
+// Supabase (bu anahtar tarayıcıda kullanılmak için herkese açıktır)
+var SUPA = 'https://vsvsqeketgokdkqnvgjt.supabase.co/rest/v1/';
+var ANAHTAR = 'sb_publishable_hOT3_Ouud1KqfGIt2JnhjA_VhoeBBcA';
+var BASLIK = {apikey: ANAHTAR, 'Content-Type': 'application/json'};
 var $ = function(id){ return document.getElementById(id); };
-if (!ADRES) { $('btn').disabled = true; $('hata').textContent = 'Mesaj gönderimi henüz açılmadı.'; }
 $('mesaj').oninput = function(){ $('sayac').textContent = this.value.length + ' / 200'; };
 $('form').onsubmit = function(e){
   e.preventDefault();
-  if (!ADRES) return;
+  var ad = $('ad').value.trim(), mesaj = $('mesaj').value.trim();
+  if (ad.indexOf(' ') < 0) { $('hata').textContent = 'Adınızı ve soyadınızı birlikte yazın.'; return; }
+  if (!mesaj) { $('hata').textContent = 'Mesajınızı yazın.'; return; }
   $('btn').disabled = true;
   $('hata').textContent = '';
-  fetch(ADRES, {method: 'POST', body: JSON.stringify({ad: $('ad').value, mesaj: $('mesaj').value, hedefler: Array.prototype.map.call(document.querySelectorAll('.hedef'), function(i){ return i.value; })})})
-    .then(function(r){ return r.json(); })
-    .then(function(s){ if (!s.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; yenile(); })
+  var kayit = {ad: ad, mesaj: mesaj};
+  ['hedef', 'istek', 'gezi', 'ogrenme', 'kelime'].forEach(function(s, i){ kayit[s] = $('a' + i).value.trim(); });
+  fetch(SUPA + 'mesajlar', {method: 'POST', headers: BASLIK, body: JSON.stringify(kayit)})
+    .then(function(r){ if (!r.ok) throw 0; $('form').style.display = 'none'; $('tamam').style.display = 'block'; yenile(); })
     .catch(function(){ $('btn').disabled = false; $('hata').textContent = 'Gönderilemedi, tekrar deneyin.'; });
 };
 
@@ -167,8 +171,7 @@ for (var i = 0; i < 110; i++) taneler.push({x: Math.random(), y: Math.random(), 
   requestAnimationFrame(yagdir);
 })();
 function yenile(){
-  if (!ADRES) return;
-  fetch(ADRES).then(function(r){ return r.json(); }).then(goster).catch(function(){});
+  fetch(SUPA + 'rpc/duvar', {method: 'POST', headers: BASLIK, body: '{}'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(goster).catch(function(){});
 }
 yenile();
 setInterval(yenile, 15000);
