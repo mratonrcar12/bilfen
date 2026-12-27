@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Robot Atölyesi</title>
-<meta name="description" content="Okul öncesi çocuklar için robot yapma ve oynama oyunu. Altı oyun, otuzar bölüm.">
+<meta name="description" content="Okul öncesi çocuklar için robot yapma ve oynama oyunu. On iki oyun, otuzar bölüm.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css?v=2">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -15,6 +15,7 @@
   <header><h1>Robot Atölyesi</h1><div id="yas" role="group" aria-label="Yaş"></div></header>
   <div class="ana">
     <button id="yap" aria-label="Robotunu yap"><canvas id="evRobot"></canvas><i id="anahtar"></i></button>
+    <button id="album" aria-label="Robot arkadaşlarım"><canvas></canvas><b></b></button>
     <div id="kartlar"></div>
   </div>
 </section>
@@ -26,20 +27,23 @@
 
 <section id="harita" class="ekran" hidden><div id="bolumler"></div></section>
 
+<section id="arkadas" class="ekran" hidden><div id="raf"></div></section>
+
 <div id="kod" hidden>
   <div id="sira" aria-label="Komutlar"></div>
   <div id="oklar"></div>
 </div>
 
 <section id="kutla" hidden><canvas id="kutlaRobot"></canvas><div id="yildizlar"></div>
-  <div class="satir"><button id="tekrar" class="yuv" aria-label="Tekrar oyna"></button><button id="sonraki" class="yuv dev" aria-label="Sonraki bölüm"></button></div></section>
+  <div class="satir"><button id="tekrar" class="yuv" aria-label="Tekrar oyna"></button><button id="sonraki" class="yuv dev" aria-label="Sonraki bölüm"></button><button id="hediye" aria-label="Hediyeyi aç"><canvas></canvas></button></div></section>
 
 <button id="geri" class="yuv kose sol" aria-label="Geri" hidden></button>
 <button id="ses" class="yuv kose sag" aria-label="Sesi aç veya kapat"></button>
 <button id="tam" class="yuv kose sag2" aria-label="Tam ekran"></button>
 <button id="zar" class="yuv kose sag2" aria-label="Rastgele robot" hidden></button>
-<script src="robot.js"></script>
-<script src="oyunlar.js"></script>
-<script src="uygulama.js"></script>
+<script src="robot.js?v=2"></script>
+<script src="oyunlar.js?v=2"></script>
+<script src="oyunlar2.js?v=2"></script>
+<script src="uygulama.js?v=2"></script>
 </body>
 </html>

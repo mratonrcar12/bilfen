@@ -75,12 +75,12 @@ K.oda={ad:'Oda',anlat:'Ekrana dokun, robot zıplasın. Üç yıldızı topla!',b
    else if(e.n==='trambolin'){if(g.h<34&&g.vh<=0){g.vh=820;g.h=30;sfx('boing')}}
    else if(g.h<e.hh-6&&Math.abs(e.x-g.x)<e.w+16&&carp(g,e.x,yer()-30))e.bit=1}
   g.e=g.e.filter(e=>!e.bit&&e.x>-120)},
- ciz(g){const Y=yer();rr(0,0,VW,Y,0,'#ffe3c2');for(let x=-(g.yol*.3%120)-60;x<VW+60;x+=120)rr(x,0,60,Y,0,'#ffd8ad');
+ ciz(g){const Y=yer();if(g.b>9)odaFon(g,Y);else{rr(0,0,VW,Y,0,'#ffe3c2');for(let x=-(g.yol*.3%120)-60;x<VW+60;x+=120)rr(x,0,60,Y,0,'#ffd8ad');
   const w=900;for(let i=0;i<Math.ceil(VW/w)+2;i++){const x=i*w-(g.yol*.3%w)-100;
    rr(x+60,Y-430,180,170,14,'#fff');rr(x+72,Y-418,156,146,8,'#7fd4f5');ci(x+190,Y-380,22,'#ffd23f');el(x+120,Y-320,36,14,'#fff');ln([x+150,Y-418,x+150,Y-272],7,'#fff');
    rr(x+400,Y-330,220,14,7,'#c98544');[['#3f8efc',90],['#ff6b57',74],['#7ac74f',84],['#a56eff',66],['#ffd23f',88]].forEach((b,j)=>rr(x+420+j*26,Y-330-b[1],22,b[1],4,b[0]));ci(x+590,Y-356,26,'#25c4c0');
    rr(x+700,Y-190,150,190,12,'#e58aa8');rr(x+714,Y-174,122,70,8,'#f7b6cb');rr(x+714,Y-90,122,70,8,'#f7b6cb');ci(x+775,Y-139,7,'#fff');ci(x+775,Y-55,7,'#fff')}
-  rr(0,Y,VW,VH-Y,0,'#c98544');rr(0,Y,VW,10,0,'#a96a30');for(let x=-(g.yol%160);x<VW;x+=160)ln([x,Y+10,x-60,VH],3,'#a96a30');
+  rr(0,Y,VW,VH-Y,0,'#c98544');rr(0,Y,VW,10,0,'#a96a30');for(let x=-(g.yol%160);x<VW;x+=160)ln([x,Y+10,x-60,VH],3,'#a96a30')}
   for(const e of g.e){const x=e.x;
    if(e.n==='yildiz')NES.yildiz({x,y:Y-e.h,r:e.r},g);else if(e.n==='kalkan')kalkanSimge(x,Y-e.h,g.t);
    else if(e.n==='kup'){const f=RENK[e.f];rr(x-28,Y-48,56,48,6,f);rr(x+12,Y-48,16,48,[0,6,6,0],mix(f,-.25));rr(x-20,Y-57,16,10,3,f);rr(x+4,Y-57,16,10,3,f)}
@@ -113,8 +113,8 @@ K.labirent={ad:'Labirent',anlat:'Parmağını yolda gezdir. Üç yıldızı bul,
   for(const e of g.ys)if(!e.al&&Math.hypot(e.i%g.C-g.x,(e.i/g.C|0)-g.y)<.4){e.al=1;yildizAl(g,{x:ox+(g.x+.5)*b,y:oy+(g.y+.5)*b})}
   if(g.yildiz===3&&Math.hypot(g.kupa%g.C-g.x,(g.kupa/g.C|0)-g.y)<.3)kazan(g);
   for(const u of g.du){if(u.h==null){let a=[0,1,2,3].filter(k=>!g.d[u.c][k]);if(a.length>1)a=a.filter(k=>(k+2)%4!==u.g);const k=a[Math.random()*a.length|0];u.g=k;u.h=u.c+YON[k][0]+YON[k][1]*g.C}git(u,.9+g.z);if(Math.hypot(u.x-g.x,u.y-g.y)<.55)carp(g,ox+(u.x+.5)*b,oy+(u.y+.5)*b)}},
- ciz(g){const{b,ox,oy}=this.olcu(g);rr(0,0,VW,VH,0,'#1f5fc4');X.globalAlpha=.16;for(let x=0;x<VW;x+=30)ln([x,0,x,VH],1.5,'#fff');for(let y=0;y<VH;y+=30)ln([0,y,VW,y],1.5,'#fff');X.globalAlpha=1;
-  rr(ox-6,oy-6,b*g.C+12,b*g.S+12,16,'#1a4fa6');
+ ciz(g){const{b,ox,oy}=this.olcu(g);rr(0,0,VW,VH,0,LAB_RENK[g.b/10|0][0]);X.globalAlpha=.16;for(let x=0;x<VW;x+=30)ln([x,0,x,VH],1.5,'#fff');for(let y=0;y<VH;y+=30)ln([0,y,VW,y],1.5,'#fff');X.globalAlpha=1;
+  rr(ox-6,oy-6,b*g.C+12,b*g.S+12,16,LAB_RENK[g.b/10|0][1]);
   const w=Math.max(7,b*.12);g.d.forEach((h,i)=>{const x=ox+i%g.C*b,y=oy+(i/g.C|0)*b;if(h[0])ln([x,y,x+b,y],w,'#fff');if(h[3])ln([x,y,x,y+b],w,'#fff');if(h[1]&&i%g.C===g.C-1)ln([x+b,y,x+b,y+b],w,'#fff');if(h[2]&&i>=g.C*(g.S-1))ln([x,y+b,x+b,y+b],w,'#fff')});
   const q=i=>[ox+(i%g.C+.5)*b,oy+((i/g.C|0)+.5)*b];
   for(const e of g.ys)if(!e.al){const[x,y]=q(e.i);NES.yildiz({x,y,r:b*.28},g)}
@@ -139,8 +139,8 @@ K.yaris={ad:'Yarış',anlat:'Gitmek istediğin yola dokun. Üç yıldızı topla
   for(const e of g.e){e.y+=g.v*e.v*dt;const x=o+(e.s+.5)*k;if(e.n==='bitis'){if(e.y>Y-60)kazan(g);continue}
    if(Math.abs(x-g.x)<k*.55&&Math.abs(e.y-(Y-40))<62){if(e.n==='yildiz'){yildizAl(g,{x,y:e.y});e.bit=1}else if(e.n==='kalkan'){g.kalkan=7;sfx('kalkan');e.bit=1}else if(carp(g,x,e.y))e.bit=1}}
   g.e=g.e.filter(e=>!e.bit&&e.y<VH+140)},
- ciz(g){const{w,o,k}=this.yolu(g);rr(0,0,VW,VH,0,'#6cc04a');for(let i=0;i<10;i++){const y=((i*173+g.yol)%(VH+160))-80,s=i%2?o-60-(i*47%90):o+w+60+(i*61%90);ci(s,y,34,'#3f9b45');ci(s-10,y-10,20,'#5bb85a')}
-  rr(o-10,0,w+20,VH,0,'#fff');for(let y=(g.yol%80)-80;y<VH;y+=80){rr(o-10,y,10,40,0,'#ff6b57');rr(o+w,y,10,40,0,'#ff6b57')}rr(o,0,w,VH,0,'#4a5568');
+ ciz(g){const{w,o,k}=this.yolu(g);const T=g.b/10|0;rr(0,0,VW,VH,0,YARIS_RENK[T][0]);for(let i=0;i<10;i++){const y=((i*173+g.yol)%(VH+160))-80,s=i%2?o-60-(i*47%90):o+w+60+(i*61%90);yarisSus(T,s,y,i)}
+  rr(o-10,0,w+20,VH,0,'#fff');for(let y=(g.yol%80)-80;y<VH;y+=80){rr(o-10,y,10,40,0,'#ff6b57');rr(o+w,y,10,40,0,'#ff6b57')}rr(o,0,w,VH,0,YARIS_RENK[T][1]);
   for(let i=1;i<g.n;i++)for(let y=(g.yol%90)-90;y<VH;y+=90)rr(o+i*k-4,y,8,46,4,'#ffffffb0');
   for(const e of g.e){const x=o+(e.s+.5)*k;if(e.n==='yildiz')NES.yildiz({x,y:e.y,r:34},g);else if(e.n==='kalkan')kalkanSimge(x,e.y,g.t);
    else if(e.n==='bitis'){for(let i=0;i<w/25;i++)for(let j=0;j<3;j++)rr(o+i*25,e.y+j*25,Math.min(25,w-i*25),25,0,(i+j)%2?'#fff':'#13343b')}
