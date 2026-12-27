@@ -38,7 +38,8 @@ function harita(){goster('harita');const s=BITEN[kim+YAS]||[];let ilk=[...Array(
 $('bolumler').onclick=e=>{const b=e.target.closest('button');if(b){sfx('tik');basla(+b.dataset.b)}};
 function yeni(k,b,yas){const g={k,b,yas,z:b/29,t:0,r:rng(SIRA.indexOf(k)*9973+b*131+yas*7919+17),yildiz:0,dok:0,kalkan:0,eksik:0,sars:0,biter:K[k].biter,anlat:K[k].anlat};K[k].kur(g);return g}
 function basla(b){goster('oyun');olc();G=yeni(kim,b,YAS);P.bas=P.yeni=false;kodYuk=$('kod').hidden?0:$('kod').offsetHeight;soyle(G.anlat)}
-function kazan(g){if(g.bitti)return;g.bitti=1;if(g!==G)return;sfx('kazan');soyle(['Aferin!','Harika!','Süper!','Çok güzel!'][g.b%4]);const a=kim+YAS,s=BITEN[a]=BITEN[a]||[];if(!s.includes(g.b))s.push(g.b);hediyeHazirla();yaz('biten',BITEN);for(let i=0;i<6;i++)setTimeout(()=>patla(VW*(.15+Math.random()*.7),VH*(.2+Math.random()*.3),RENK,20),i*180);setTimeout(()=>{if(G===g)$('kutla').hidden=false},700)}
+// bekle: son hareketin animasyonu tamamlansın diye kutlamadan önceki süre
+function kazan(g,bekle){if(g.bitti)return;if(bekle){g.kz??=bekle;return}g.bitti=1;if(g!==G)return;sfx('kazan');soyle(['Aferin!','Harika!','Süper!','Çok güzel!'][g.b%4]);const a=kim+YAS,s=BITEN[a]=BITEN[a]||[];if(!s.includes(g.b))s.push(g.b);hediyeHazirla();yaz('biten',BITEN);for(let i=0;i<6;i++)setTimeout(()=>patla(VW*(.15+Math.random()*.7),VH*(.2+Math.random()*.3),RENK,20),i*180);setTimeout(()=>{if(G===g)$('kutla').hidden=false},700)}
 $('sonraki').onclick=()=>{sfx('tik');G.b>=29?harita():basla(G.b+1)};$('tekrar').onclick=()=>{sfx('tik');basla(G.b)};
 $('geri').onclick=()=>{sfx('tik');window.speechSynthesis?.cancel();ekran==='oyun'?harita():goster('ev');if(ekran==='ev')kartlar()};
 $('ses').onclick=()=>{SES=!SES;yaz('ses',SES);sesSimge();if(!SES)window.speechSynthesis?.cancel();else sfx('tik')};
@@ -84,7 +85,7 @@ addEventListener('resize',()=>{olc();kodYuk=$('kod').hidden?0:$('kod').offsetHei
 /* döngü */
 function sahne(c,o){const[w,h]=hazir(c),s=Math.min(w/250,h/345);at(w/2,h-14*s,0,1,()=>{el(0,2,85*s,10*s,'#0003');X.scale(s*(o.b||1),s*(2-(o.b||1)));robot(R,{t:zaman,...o})})}
 function duvar(){const[w,h]=hazir(C);rr(0,0,w,h,0,'#12a5a0');for(let y=20;y<h;y+=34)for(let x=20;x<w;x+=34)ci(x,y,2.6,'#0f8f8c')}
-function adim(dt){if(!G)return;G.t+=dt;sureler(G,dt);if(!G.bitti)K[G.k].adim(G,dt);P.yeni=false}
+function adim(dt){if(!G)return;G.t+=dt;sureler(G,dt);if(G.kz>0){P.bas=P.yeni=false;if((G.kz-=dt)<=0){G.kz=0;kazan(G)}}if(!G.bitti)K[G.k].adim(G,dt);P.yeni=false}
 function ciz(dt){if(G){hazir(C);X.scale(OL,OL);if(G.sars>0)X.translate(Math.sin(G.t*70)*7*G.sars*3,0);K[G.k].ciz(G);parcalar(dt);if(!$('kutla').hidden)sahne($('kutlaRobot'),{sevinc:1,f:zaman*8})}
  else{duvar();if(ekran==='ev')sahne($('evRobot'),{kol:Math.sin(zaman*4)*.4});if(ekran==='atolye'){const a=zaman-takildi;sahne($('yapRobot'),a<.6?{b:1+Math.sin(a*18)*.08*(1-a/.6),sevinc:1}:{})}}}
 function don(ms){muzikCal();const dt=Math.min(.04,(ms-sonT)/1000||0);sonT=ms;zaman+=dt;adim(dt);ciz(dt);requestAnimationFrame(don)}
