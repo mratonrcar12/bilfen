@@ -155,6 +155,45 @@ details summary{font-weight:800;cursor:pointer}
 #wask{display:none;gap:8px;margin-top:10px;align-items:center}
 #wask.on{display:flex}#wask label{font-weight:800;white-space:nowrap}
 .wmsg{font-size:14px;margin-top:8px;color:var(--bad);min-height:1.2em}
+
+.tabsbar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.tabsbar>button{flex:none;width:40px;height:48px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:800 22px "Baloo 2",sans-serif;padding:0}
+.tabsbar .tasks{flex:1;margin:0;padding:4px 2px 6px}
+.tasks button{flex:0 0 44px!important;max-width:none!important}
+.tasks button.k{box-shadow:inset 0 -4px 0 #1f9d55}.tasks button.o{box-shadow:inset 0 -4px 0 #d98a00}.tasks button.z{box-shadow:inset 0 -4px 0 #d6336c}
+.bench[hidden],#act[hidden]{display:none}
+.tp{font-weight:700;color:var(--mute);font-size:13px;margin-left:6px}
+#act .wp{margin:0 0 14px}
+.aq{padding:12px 0;border-bottom:1px solid var(--line)}.aq:last-of-type{border-bottom:0}
+.aq p{margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.opt{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:700}
+.opt input{accent-color:var(--band);width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--band);background:light-dark(#e8edff,#1d2760)}
+.opt.ok{border-color:var(--ok)!important;background:light-dark(#e3f7ea,#123322)!important}
+.opt.bad{border-color:var(--bad)!important;background:light-dark(#fde5e5,#3a1418)!important}
+.aq .why{font-size:14px;color:var(--mute);margin-top:6px}
+.chartbox{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;max-height:620px;margin-bottom:12px}
+.chart{display:block;margin:0 auto;max-width:100%;height:auto}
+.chart .cbt{display:grid;place-items:center;height:100%;text-align:center;font:800 14px/1.15 Nunito,sans-serif;color:#17192e;padding:0 22px;box-sizing:border-box;pointer-events:none}
+.chart text{font:800 14px Nunito,sans-serif;fill:var(--ink)}
+.chart.click .cb{cursor:pointer}.chart.click .cb:hover path{stroke:var(--band);stroke-width:4}
+.chart .cb.ok path{stroke:var(--ok);stroke-width:5}.chart .cb.bad path{stroke:var(--bad);stroke-width:5}
+.tq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.tq{grid-template-columns:minmax(0,1fr)}}
+.tq input{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.tq input.ok{border-color:var(--ok)}.tq input.bad{border-color:var(--bad)}
+.tq b{font-variant-numeric:tabular-nums}
+.ordl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ordl li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700}
+.ordl li span{flex:1}.ordl li.ok{border-color:var(--ok);background:light-dark(#e3f7ea,#123322)}.ordl li.bad{border-color:var(--bad);background:light-dark(#fde5e5,#3a1418)}
+.ordl li button{width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:18px;font-weight:800}
+.ordl li i{font-style:normal;font-weight:800;color:var(--band);min-width:1.5em}
+.tt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.tt td,.tt th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tt tr.ok td:last-child{color:var(--ok);font-weight:800}.tt tr.bad td:last-child{color:var(--bad);font-weight:800}
+.mission{display:none;background:light-dark(#fff3c4,#3a3a1a);border:2px solid var(--acc);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+.mission.on{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 footer a,details a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
@@ -210,11 +249,12 @@ footer a,details a{color:inherit}
 <section id="atolye">
  <div class="wrap">
   <h2>Görevler</h2>
-  <p class="lead">Kartları sürükleyip “?” kutularına bırak. Dokunmatik tahtada karta dokunup sonra kutuya da dokunabilirsin. Kutudaki karta dokunursan kart geri döner. Dikkat: Bazı kartların yazısı doğru ama şekli yanlış!</p>
-  <div class="tasks" id="tasks"></div>
-  <div class="bench">
+  <p class="lead">50 etkinlik, kolaydan zora doğru ve farklı türlerde: sürükle-bırak, çoktan seçmeli, doğru/yanlış, çıktıyı bul, hatayı bul, sıralama ve kendi programını yazma. Sürükle-bırak etkinliklerinde kartları “?” kutularına bırak. Dokunmatik tahtada karta dokunup sonra kutuya da dokunabilirsin. Kutudaki karta dokunursan kart geri döner. Dikkat: Bazı kartların yazısı doğru ama şekli yanlış!</p>
+  <div class="tabsbar"><button id="tprev" aria-label="Önceki görev">‹</button><div class="tasks" id="tasks"></div><button id="tnext" aria-label="Sonraki görev">›</button></div>
+  <div class="goal" id="goal"></div>
+  <div id="act" hidden></div>
+  <div class="bench" id="bench">
    <div>
-    <div class="goal" id="goal"></div>
     <div class="boardwrap" id="bw"><div class="board" id="board"></div></div>
    </div>
    <div class="side">
@@ -236,6 +276,7 @@ footer a,details a{color:inherit}
  <div class="wrap">
   <h2>Serbest çalışma alanı</h2>
   <p class="lead">Şekilleri ekle, sürükle, içine yaz, oklarla bağla ve programını çalıştır. <b>Değişkenler yalnızca paralelkenarla (Giriş) oluşturulur</b>: “A, B gir” ya da “T = 0 oluştur”. İşlem, karar ve çıkışta yalnızca oluşturulmuş değişkenler kullanılabilir.</p>
+  <div class="mission" id="wmis"><span id="wmist"></span><button class="p" id="wmisb" style="min-height:44px;border-radius:10px;border:0;padding:0 14px;font-weight:800;background:var(--band);color:#fff">Göreve dön ↑</button></div>
   <div class="wpal" id="wpal"></div>
   <div class="wgrid">
    <div id="wcv"><div id="wi"><svg id="wl"><defs><marker id="wh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs><g id="wlg"></g></svg></div></div>
@@ -268,7 +309,7 @@ footer a,details a{color:inherit}
    <summary>Öğretmen notu: müfredat bağlantısı ve kullanım</summary>
    <p><b>Matematik 9 (Türkiye Yüzyılı Maarif Modeli):</b> “Algoritma ve Bilişim” teması, MAT.9.3.1 “Algoritma temelli yaklaşımlarla problem çözebilme”: algoritma, akış şeması ve sözde kod kavramları; sayılar ve gerçek yaşam problemlerinin algoritmayla çözümü. (Tema numarası program sürümüne göre değişebilir.)</p>
    <p><b>Bilgisayar Bilimi / Bilişim Teknolojileri ve Yazılım:</b> problem çözme süreçlerinde karar yapıları ve döngü yapıları kullanarak akış şeması oluşturma.</p>
-   <p><b>Önerilen akış (1–2 ders saati):</b> Video (5 dk) → Görev 1–2 şekilleri tanıma → Görev 3–8 doğrusal (sıralı) yapı → Görev 9–15 karar yapısı → Görev 16–20 döngü yapısı. Görevler kolaydan zora doğru sıralıdır. Doğru çözümden sonra “Çalıştır” ile örnek değerlerle izleme (trace) yapılır; öğrencilerden farklı girdilerle tahtada izleme istenebilir. Görev 12’deki “Y1 + Y2 / 2” ve Görev 6’daki “a + b + c / 3” kartı işlem önceliğini tartışmak için konmuştur.</p>
+   <p><b>50 etkinlik, kolaydan zora (1–17 kolay, 18–35 orta, 36–50 zor):</b> 20 sürükle-bırak şema tamamlama, 7 çoktan seçmeli, 3 doğru/yanlış, 8 “çıktıyı bul” (şemayı izleyip ekrana yazılanı bulma), 4 “hatayı bul” (hatalı şekle tıklama), 3 adım sıralama ve 5 “programla” etkinliği. “Programla” etkinliklerinde öğrenci serbest alanda kendi şemasını kurar; sistem birkaç giriş değeriyle şemayı çalıştırıp çıktıyı otomatik kontrol eder. “Çıktıyı bul” etkinliklerinde doğru cevaplar şemanın kendisi çalıştırılarak hesaplanır. Önerilen akış: 1–17 numaralı etkinlikler ilk ders, 18–35 ikinci ders, 36–50 pekiştirme ve değerlendirme. Görev 28’deki “Y1 + Y2 / 2” ve Görev 15’teki “a + b + c / 3” kartları işlem önceliğini tartışmak için konmuştur.</p>
    <p><b>Serbest çalışma alanı:</b> öğrenciler şekilleri kendileri yerleştirip oklarla bağlar ve çalıştırır. Kural: değişkenler yalnızca paralelkenarla oluşturulur (“A, B gir”, “T = 0 oluştur”); tanımsız değişken kullanılırsa program nedenini açıklayan bir hata verir. “Hata örneği” bu durumu gösterir. Adım düğmesiyle program tahtada adım adım izlenebilir.</p>
    <p>Kaynaklar: <a href="https://tymm.meb.gov.tr/upload/telafi/telafi-matematik-9.pdf">MEB TYMM Matematik 9 telafi materyali</a> · <a href="https://tymm.meb.gov.tr/ogretim-programlari/matematik-dersi/11">TYMM Matematik öğretim programı</a> · <a href="https://www.meb.gov.tr/yeni-mufredatta-matematik-derslerinde-algoritma-bilisim-odakta-olacak/haber/33510/tr">MEB haberi: Yeni müfredatta algoritma-bilişim</a></p>
   </details>
@@ -572,9 +613,99 @@ const ciftTop={id:'ciftop',name:'Çift sayıların toplamı',goal:'1’den N’e
  cards:[C('bas','term','Başla'),C('gir','io','N gir'),C('ilk','proc','T ← 0 , i ← 1'),C('k1','dec','i ≤ N ?'),C('k2','dec','i mod 2 = 0 ?'),C('ek','proc','T ← T + i'),C('ar','proc','i ← i + 1'),C('ty','out','T yaz'),C('bit','term','Bitir'),
   C('d1','proc','T ← T × i','Toplam isteniyor; çarpma değil toplama yapılmalı: T ← T + i.'),C('d2','dec','i mod 2 = 1 ?','Bu soru tek sayıları seçer; biz çift sayıları topluyoruz.'),C('d3','proc','T ← 1 , i ← 1','Toplamaya 0 ile başlanır; 1 ile başlarsak sonuç 1 fazla çıkar.')],
  sols:[{m:{s1:'bas',s2:'gir',s3:'ilk',s4:'k1',s5:'k2',s6:'ek',s7:'ar',s8:'ty',s9:'bit'},run:(()=>{const r=[['s1','Program başladı.'],['s2','N = 4 girildi.'],['s3','T = 0 , i = 1']];let T=0;for(let i=1;i<=4;i++){r.push(['s4',`${i} ≤ 4 ? → Evet`]);if(i%2)r.push(['s5',`${i} mod 2 = 1 → Hayır`]);else{T+=i;r.push(['s5',`${i} mod 2 = 0 → Evet`],['s6',`T = ${T}`])}r.push(['s7',`i = ${i+1}`])}r.push(['s4','5 ≤ 4 ? → Hayır'],['s8','Ekran ▸ 6'],['s9','Program bitti.']);return r})()}]};
-const TASKS=[by('sekil'),islev,merhaba,by('toplam'),kare,ort3,by('dikdortgen'),fahr,pozitif,by('buyuk'),by('tekcift'),by('gecti'),by('mutlak'),indirim,isaret,say5,by('dongu'),fakt,ciftYaz,ciftTop];
-const lvl=i=>i<8?'Kolay':i<15?'Orta':'Zor';
-TASKS.forEach(t=>{if(!t.arrows)t.arrows=chain(t.slots.map(s=>[0,s[1],s[2]]));t.order=shuffle(t.cards.map(c=>c.id),t.id)});
+const PUZ=[by('sekil'),islev,merhaba,by('toplam'),kare,ort3,by('dikdortgen'),fahr,pozitif,by('buyuk'),by('tekcift'),by('gecti'),by('mutlak'),indirim,isaret,say5,by('dongu'),fakt,ciftYaz,ciftTop];
+const ch=(b,l)=>({b,l:l||b.slice(1).map((_,i)=>[i,i+1])});
+const LOOPL=[[0,1],[1,2],[2,3],[3,4,'Evet'],[3,6,'Hayır'],[4,5],[5,3],[6,7]];
+const IFL=[[0,1],[1,2],[2,3,'Evet'],[2,4,'Hayır'],[3,5],[4,5]];
+const MC=(id,name,goal,qs)=>({id,type:'mc',name,goal,qs});
+const TF=(id,name,goal,qs)=>({id,type:'tf',name,goal,qs});
+const ACT=[
+ MC('mc_alg','Algoritma ve akış şeması','Doğru seçeneği işaretle.',[
+  {q:'Algoritma nedir?',o:['Bir problemi çözmek için izlenen adımlar dizisi','Bilgisayarın bir donanım parçası','Bir programlama dili','Bir internet sitesi türü']},
+  {q:'Akış şeması nedir?',o:['Algoritmanın adımlarını şekil ve oklarla gösteren çizim','Bilgisayarın elektrik şeması','Ekranda çalışan bir oyun','Sayıların listesi']},
+  {q:'Sözde kod (pseudocode) nedir?',o:['Algoritmanın günlük dile yakın yazılışı','Şifrelenmiş bir dosya','Bir resim biçimi','Hatalı bir program']},
+  {q:'Hangisi günlük hayattan bir algoritma örneğidir?',o:['Yemek tarifi','Okulun adı','Sınıfın duvar rengi','Sıranın boyu']}]),
+ MC('mc_sekil','Şekil adları','Gösterilen şeklin adını seç.',['term','io','out','proc','dec'].map((t,i)=>({q:'Bu şeklin adı nedir?',sh:t,o:[['Başla / Bitir','Giriş','Çıkış','İşlem','Karar'][i],...['Başla / Bitir','Giriş','Çıkış','İşlem','Karar'].filter((_,j)=>j!==i).slice(0,3)]}))),
+ MC('mc_hangi','Hangi şekli kullanırım?','Her iş için doğru şekli seç.',[
+  {q:'Kullanıcıdan yaşını almak',o:['Giriş (paralelkenar)','Çıkış (dalgalı dörtgen)','İşlem (dikdörtgen)','Karar (eşkenar dörtgen)']},
+  {q:'Toplam = A + B hesaplamak',o:['İşlem (dikdörtgen)','Giriş (paralelkenar)','Çıkış (dalgalı dörtgen)','Karar (eşkenar dörtgen)']},
+  {q:'Sonucu ekrana yazmak',o:['Çıkış (dalgalı dörtgen)','Giriş (paralelkenar)','İşlem (dikdörtgen)','Karar (eşkenar dörtgen)']},
+  {q:'Sayı pozitif mi diye sormak',o:['Karar (eşkenar dörtgen)','İşlem (dikdörtgen)','Giriş (paralelkenar)','Çıkış (dalgalı dörtgen)']},
+  {q:'Yeni bir değişken oluşturmak (A, B gir)',o:['Giriş (paralelkenar)','Karar (eşkenar dörtgen)','İşlem (dikdörtgen)','Çıkış (dalgalı dörtgen)']}]),
+ TF('tf_sekil','Doğru mu, yanlış mı? Şekiller','Her cümlenin doğru ya da yanlış olduğunu seç.',[
+  {q:'Elips (yuvarlatılmış dikdörtgen) Başla ve Bitir için kullanılır.',a:true,why:'Doğru: algoritma elipsle başlar ve elipsle biter.'},
+  {q:'Karar şeklinin tek bir çıkışı vardır.',a:false,why:'Karar şeklinin iki çıkışı vardır: Evet ve Hayır.'},
+  {q:'Giriş paralelkenarla gösterilir.',a:true,why:'Doğru: veri alma ve değişken oluşturma paralelkenarla yapılır.'},
+  {q:'İşlem şekli dalgalı dörtgendir.',a:false,why:'İşlem dikdörtgendir. Dalgalı dörtgen çıkış (ekrana yazma) şeklidir.'},
+  {q:'Oklar adımların hangi sırayla yapılacağını gösterir.',a:true,why:'Doğru: oklar akışın yönünü belirler.'}]),
+ {id:'or_cay',type:'order',name:'Çay demleme adımları',goal:'Günlük hayattan bir algoritma: adımları doğru sıraya diz. Algoritmada sıra önemlidir!',steps:['Suyu çaydanlığa koy ve kaynat','Demliğe çay yaprağı koy','Kaynayan suyu demliğe ekle','Çayın demlenmesini bekle','Çayı bardağa doldur']},
+ MC('mc_kural','Akış şeması kuralları','Kuralları doğru bil.',[
+  {q:'Bir akış şemasında kaç tane Başla şekli olur?',o:['Bir','İki','Üç','İstediğimiz kadar']},
+  {q:'Bir karar şeklinden kaç ok çıkar?',o:['İki (Evet ve Hayır)','Bir','Üç','Hiç']},
+  {q:'Bitir şeklinden kaç ok çıkar?',o:['Hiç','Bir','İki','Üç']},
+  {q:'Oklar neyi gösterir?',o:['Adımların sırasını (akış yönünü)','Şeklin rengini','Yazı boyutunu','Değişkenin adını']},
+  {q:'Akış şeması genellikle nasıl okunur?',o:['Yukarıdan aşağıya, okları izleyerek','Aşağıdan yukarıya','Rastgele','Sağdan sola']}]),
+ {id:'or_toplam',type:'order',name:'Toplama algoritmasını sırala',goal:'İki sayının toplamını bulan algoritmanın adımlarını sıraya koy.',steps:['Başla','A ve B sayılarını gir','T ← A + B işlemini yap','T değerini ekrana yaz','Bitir']},
+ {id:'tr_carp',type:'trace',name:'Çıktıyı bul: çarpım',goal:'Şemayı izle. Verilen değerler için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'A, B gir'],['io',300,250,'T = 0 oluştur'],['proc',300,350,'T ← A × B + 1'],['out',300,450,'T yaz'],['end',300,550]]),runs:[[3,4],[5,0],[6,2]]},
+ MC('mc_sembol','Sembol dili','Akış şemasında kullanılan sembolleri tanı.',[
+  {q:'A ← 5 ne demektir?',o:['A değişkenine 5 değerini aktar','A, 5’ten küçüktür','A ile 5’i çarp','A’yı sil']},
+  {q:'N mod 2 = 1 olan N nasıl bir sayıdır?',o:['Tek sayı','Çift sayı','Negatif sayı','Sıfır']},
+  {q:'i ← i + 1 ne yapar?',o:['i’nin değerini 1 artırır','i’yi sıfırlar','i’yi 1 azaltır','i ile 1’i karşılaştırır']},
+  {q:'≤ sembolü ne anlama gelir?',o:['Küçük veya eşit','Büyük veya eşit','Eşit değil','Çarpı']},
+  {q:'T = 3 iken T ← T × 2 çalışırsa T kaç olur?',o:['6','5','9','3']}]),
+ {id:'bd_fark',type:'build',name:'Programla: iki sayının farkı',goal:'Serbest alanda iki sayı alıp A − B farkını ekrana yazan bir akış şeması kur. Değişkenleri paralelkenarla oluşturmayı unutma!',tests:[{in:[9,4],out:'5'},{in:[2,7],out:'-5'},{in:[10,10],out:'0'}],hint:'Başla → A, B gir → F = 0 oluştur → F ← A − B → F yaz → Bitir'},
+ TF('tf_degisken','Değişkenler','Doğru mu, yanlış mı?',[
+  {q:'Bu atölyede değişkenler paralelkenarla (Giriş) oluşturulur.',a:true,why:'Doğru: “A, B gir” ya da “T = 0 oluştur” gibi.'},
+  {q:'T ← A + B, A ile B’nin toplamını T değişkenine aktarır.',a:true,why:'Doğru: ok işareti “sağdaki değeri soldakine aktar” demektir.'},
+  {q:'Bir değişkenin aynı anda iki farklı değeri olabilir.',a:false,why:'Bir değişken bir anda tek değer taşır; yeni değer atanınca eskisi silinir.'},
+  {q:'i = 4 iken i ← i + 1 çalışırsa i, 5 olur.',a:true,why:'Doğru: i’nin yeni değeri eski değerin 1 fazlasıdır.'},
+  {q:'Oluşturulmamış bir değişkeni işlemde kullanmak hata verir.',a:true,why:'Doğru: önce paralelkenarla oluşturulmalı.'}]),
+];
+ACT.push(
+ MC('mc_karar','Karar koşulları','Doğru koşulu seç.',[
+  {q:'Ortalaması 50 ve üzeri olan öğrenci geçer. Koşul hangisi?',o:['Ort ≥ 50 ?','Ort > 50 ?','Ort < 50 ?','Ort = 5 ?']},
+  {q:'N sayısı çift mi? Koşul hangisi?',o:['N mod 2 = 0 ?','N mod 2 = 1 ?','N / 2 = 0 ?','N × 2 = 0 ?']},
+  {q:'Yaşı 18’den küçük olanları ayırmak için hangi koşul kullanılır?',o:['Yaş < 18 ?','Yaş > 18 ?','Yaş = 18 ?','Yaş ≥ 18 ?']},
+  {q:'N sayısı 5’in katı mı?',o:['N mod 5 = 0 ?','N mod 5 = 1 ?','N / 5 = 5 ?','N + 5 = 0 ?']},
+  {q:'Karar şeklinin içine ne yazılır?',o:['Evet/Hayır ile cevaplanan bir soru','Bir hesaplama','Bir ekran mesajı','Programın adı']}]),
+ {id:'tr_tekcift',type:'trace',name:'Çıktıyı bul: tek mi çift mi',goal:'Şemayı izle. Verilen N değerleri için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'N gir'],['dec',300,270,'N mod 2 = 0 ?'],['out',300,410,'“Çift” yaz'],['out',560,400,'“Tek” yaz'],['end',300,520]],IFL),runs:[[12],[7],[100]]},
+ {id:'bug_toplam',type:'bug',name:'Hatayı bul: toplama',goal:'Bu program iki sayının TOPLAMINI yazmalı ama yanlış sonuç veriyor. Hatalı şekle tıkla.',spec:ch([['start',300,50],['io',300,150,'A, B gir'],['io',300,250,'T = 0 oluştur'],['proc',300,350,'T ← A − B'],['out',300,450,'T yaz'],['end',300,550]]),bad:3,why:'T ← A − B çıkarma yapıyor. Toplam için T ← A + B yazılmalı.'},
+ {id:'tr_buyuk',type:'trace',name:'Çıktıyı bul: büyük sayı',goal:'Şemayı izle. Verilen değerler için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'A, B gir'],['dec',300,270,'A > B ?'],['out',300,410,'A yaz'],['out',560,400,'B yaz'],['end',300,520]],IFL),runs:[[4,9],[15,3],[7,7]]},
+ {id:'bd_cevre',type:'build',name:'Programla: dikdörtgenin çevresi',goal:'Kenarları a ve b olan dikdörtgenin çevresini (2 × (a + b)) hesaplayıp yazan bir akış şeması kur.',tests:[{in:[3,4],out:'14'},{in:[10,5],out:'30'},{in:[1,1],out:'4'}],hint:'a, b gir → C = 0 oluştur → C ← 2 × (a + b) → C yaz. Parantezi unutma!'},
+ {id:'tr_gecti',type:'trace',name:'Çıktıyı bul: geçti mi, kaldı mı?',goal:'Şemayı izle. İki notun ortalaması 50 ve üzeriyse geçer. Her giriş için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'Y1, Y2 gir'],['io',300,250,'Ort = 0 oluştur'],['proc',300,350,'Ort ← (Y1 + Y2) / 2'],['dec',300,470,'Ort ≥ 50 ?'],['out',300,610,'“Geçti” yaz'],['out',560,580,'“Kaldı” yaz'],['end',300,710]],[[0,1],[1,2],[2,3],[3,4],[4,5,'Evet'],[4,6,'Hayır'],[5,7],[6,7]]),runs:[[40,70],[30,50],[50,50]]},
+ {id:'bug_buyuk',type:'bug',name:'Hatayı bul: büyük sayı',goal:'Bu program iki sayıdan BÜYÜK olanı yazmalı ama küçüğünü yazıyor. Hatalı şekle tıkla.',spec:ch([['start',300,50],['io',300,150,'A, B gir'],['dec',300,270,'A < B ?'],['out',300,410,'A yaz'],['out',560,400,'B yaz'],['end',300,520]],IFL),bad:2,why:'A < B sorusuna Evet denince A yazılıyor, yani küçük olan yazılıyor. Karar A > B ? olmalı.'},
+ {id:'tr_mutlak',type:'trace',name:'Çıktıyı bul: mutlak değer',goal:'Şemayı izle. Verilen x değerleri için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'x gir'],['dec',300,270,'x < 0 ?'],['proc',160,400,'x ← −x'],['out',300,510,'x yaz'],['end',300,610]],[[0,1],[1,2],[2,3,'Evet'],[2,4,'Hayır'],[3,4],[4,5]]),runs:[[-8],[5],[0]]},
+ {id:'or_tekcift',type:'order',name:'Tek mi çift mi? adımlarını sırala',goal:'Bir sayının tek mi çift mi olduğunu bulan algoritmanın adımlarını sıraya koy.',steps:['Başla','N sayısını gir','N mod 2 = 0 sorusunu sor','Cevaba göre “Çift” ya da “Tek” yaz','Bitir']},
+ {id:'bd_tekcift',type:'build',name:'Programla: tek mi çift mi?',goal:'Girilen N sayısı çiftse “Çift”, değilse “Tek” yazan bir akış şeması kur. Karar şeklini kullan.',tests:[{in:[4],out:'Çift'},{in:[7],out:'Tek'},{in:[0],out:'Çift'}],hint:'N gir → N mod 2 = 0 ? → Evet: “Çift” yaz, Hayır: “Tek” yaz → Bitir. İki yol da Bitir’e gitmeli.'},
+ MC('mc_dongu','Döngü kavramı','Döngüyü anladın mı?',[
+  {q:'Döngü nedir?',o:['Adımların koşul sağlandıkça tekrar edilmesi','Programın başlaması','Bir değişkenin silinmesi','Ekrana yazı yazmak']},
+  {q:'Sonsuz döngü ne zaman olur?',o:['Koşul hiçbir zaman yanlış olmazsa','Program Bitir ile bitince','Değişken oluşturulunca','Çıkış şekli kullanılınca']},
+  {q:'1’den N’e toplamda i ← 1 neden döngüden önce yazılır?',o:['Sayacın başlangıç değerini vermek için','Döngüyü bitirmek için','Sonucu yazmak için','Hata vermesi için']},
+  {q:'Döngüde devam edip etmeyeceğimizi hangi şekil sorar?',o:['Karar','Giriş','Çıkış','Başla']},
+  {q:'i ← 1’den başlayıp i ≤ 5 koşuluyla, her turda i ← i + 1 yapılırsa döngü kaç kez çalışır?',o:['5','4','6','1']}]),
+ TF('tf_dongu','Döngü ve karar','Doğru mu, yanlış mı?',[
+  {q:'Döngüde koşul hiç yanlış olmazsa program bitmez.',a:true,why:'Doğru: buna sonsuz döngü denir.'},
+  {q:'N mod 2 = 0 ise N çift sayıdır.',a:true,why:'Doğru: 2’ye bölümden kalan 0 ise sayı çifttir.'},
+  {q:'Karardan çıkan Evet ve Hayır yolları sonunda Bitir’e ulaşmalıdır.',a:true,why:'Doğru: her yol Bitir şekline ulaşmalı.'},
+  {q:'Faktöriyel hesaplarken F değişkeni başta 0 yapılmalıdır.',a:false,why:'Çarpmaya 0 ile başlarsak sonuç hep 0 olur; F başta 1 olmalıdır.'},
+  {q:'Sayaç i ← i − 1 yapılırsa 1’den N’e toplam doğru bulunur.',a:false,why:'Sayaç azalırsa koşul hep doğru kalır ve sonsuz döngü olur.'}]),
+ {id:'tr_dongu',type:'trace',name:'Çıktıyı bul: döngüyle toplam',goal:'Şemayı izle. Verilen N değerleri için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'N gir'],['io',300,250,'T = 0, i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['proc',300,500,'T ← T + i'],['proc',300,600,'i ← i + 1'],['out',620,490,'T yaz'],['end',620,600]],LOOPL),runs:[[3],[5],[1]]},
+ {id:'bug_dongu',type:'bug',name:'Hatayı bul: sonsuz döngü',goal:'Bu program 1’den N’e kadar toplamı bulmalı ama hiç bitmiyor! Hatalı şekle tıkla.',spec:ch([['start',300,50],['io',300,150,'N gir'],['io',300,250,'T = 0, i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['proc',300,500,'T ← T + i'],['proc',300,600,'i ← i − 1'],['out',620,490,'T yaz'],['end',620,600]],LOOPL),bad:5,why:'i her turda azalıyor, koşul hiç yanlış olmuyor: sonsuz döngü. Sayaç artmalı: i ← i + 1.'},
+ {id:'bd_toplam',type:'build',name:'Programla: 1’den N’e toplam',goal:'1 + 2 + … + N toplamını döngü ile hesaplayıp yazan bir akış şeması kur.',tests:[{in:[4],out:'10'},{in:[10],out:'55'},{in:[1],out:'1'}],hint:'N gir → T = 0, i = 1 oluştur → i ≤ N ? → Evet: T ← T + i, i ← i + 1 (karara geri dön) → Hayır: T yaz → Bitir'},
+ {id:'tr_tek',type:'trace',name:'Çıktıyı bul: tek sayılar',goal:'Şemayı izle. Ekrana hangi sayılar yazılır? Sayıları sırayla, aralarına boşluk koyarak yaz.',spec:ch([['start',300,50],['io',300,150,'N gir'],['io',300,250,'i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['out',300,500,'i yaz'],['proc',300,600,'i ← i + 2'],['end',620,490]],[[0,1],[1,2],[2,3],[3,4,'Evet'],[3,6,'Hayır'],[4,5],[5,3]]),runs:[[7],[10],[2]]},
+ {id:'bug_fakt',type:'bug',name:'Hatayı bul: faktöriyel',goal:'Bu program N! (faktöriyel) hesaplamalı ama sonuç hep 0 çıkıyor. Hatalı şekle tıkla.',spec:ch([['start',300,50],['io',300,150,'N gir'],['io',300,250,'F = 0, i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['proc',300,500,'F ← F × i'],['proc',300,600,'i ← i + 1'],['out',620,490,'F yaz'],['end',620,600]],LOOPL),bad:2,why:'F başta 0 olursa 0 ile çarpım hep 0 verir. Çarpmaya 1 ile başlanır: F = 1.'},
+ {id:'tr_fakt',type:'trace',name:'Çıktıyı bul: faktöriyel',goal:'Şemayı izle. Verilen N değerleri için ekrana ne yazılır?',spec:ch([['start',300,50],['io',300,150,'N gir'],['io',300,250,'F = 1, i = 1 oluştur'],['dec',300,370,'i ≤ N ?'],['proc',300,500,'F ← F × i'],['proc',300,600,'i ← i + 1'],['out',620,490,'F yaz'],['end',620,600]],LOOPL),runs:[[4],[1],[5]]},
+ {id:'bd_say',type:'build',name:'Programla: 1’den N’e sayıları yaz',goal:'1’den N’e kadar bütün sayıları sırayla ekrana yazan bir akış şeması kur.',tests:[{in:[3],out:'1 2 3'},{in:[5],out:'1 2 3 4 5'},{in:[1],out:'1'}],hint:'N gir → i = 1 oluştur → i ≤ N ? → Evet: i yaz, i ← i + 1 (karara dön) → Hayır: Bitir'}
+);
+const ORDER=['sekil','mc_alg','mc_sekil','islev','mc_hangi','tf_sekil','merhaba','or_cay','toplam','mc_kural','or_toplam','kare','tr_carp','mc_sembol','ort3','bd_fark','dikdortgen',
+ 'tf_degisken','fahr','pozitif','mc_karar','tr_tekcift','buyuk','bug_toplam','tr_buyuk','tekcift','bd_cevre','gecti','tr_gecti','mutlak','bug_buyuk','tr_mutlak','indirim','or_tekcift','bd_tekcift',
+ 'isaret','mc_dongu','tf_dongu','say5','tr_dongu','bug_dongu','dongu','bd_toplam','tr_tek','fakt','bug_fakt','tr_fakt','ciftyaz','bd_say','ciftop'];
+const ALLT=[...PUZ,...ACT];
+const TASKS=ORDER.map(id=>ALLT.find(t=>t.id===id));
+const lvl=i=>i<17?'Kolay':i<35?'Orta':'Zor';
+const TYPEN={puzzle:'Sürükle-bırak',mc:'Çoktan seçmeli',tf:'Doğru / Yanlış',trace:'Çıktıyı bul',bug:'Hatayı bul',order:'Sıralama',build:'Serbest alanda programla'};
+const typ=t=>t.type||'puzzle';
+PUZ.forEach(t=>{if(!t.arrows)t.arrows=chain(t.slots.map(s=>[0,s[1],s[2]]));t.order=shuffle(t.cards.map(c=>c.id),t.id)});
 function shuffle(a,seed){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;a=a.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
 let S={ti:0,place:{},done:[]};
@@ -587,8 +718,8 @@ const card=id=>T().cards.find(c=>c.id===id);
 const cardHTML=c=>`<div class="card ${c.t}${sel===c.id?' sel':''}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.x)}"><svg viewBox="0 0 180 64" width="180" height="64"><path d="${shapePath(c.t==='chip'?'chip':c.t,180,64,2)}" style="fill:var(--f-${c.t})" stroke="#17192e" stroke-width="2.5"/></svg><span>${esc(c.x)}</span></div>`;
 
 function renderTasks(){
- $('tasks').innerHTML=TASKS.map((t,i)=>`<button data-i="${i}" class="${i===S.ti?'on':''} ${S.done.includes(t.id)?'done':''}" aria-label="Görev ${i+1}: ${esc(t.name)}${S.done.includes(t.id)?' (tamamlandı)':''}" title="${lvl(i)} · ${esc(t.name)}">${i+1}</button>`).join('');
- const on=$('tasks').querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+ $('tasks').innerHTML=TASKS.map((t,i)=>`<button data-i="${i}" class="${['k','o','z'][['Kolay','Orta','Zor'].indexOf(lvl(i))]} ${i===S.ti?'on':''} ${S.done.includes(t.id)?'done':''}" aria-label="Görev ${i+1}: ${esc(t.name)}${S.done.includes(t.id)?' (tamamlandı)':''}" title="${lvl(i)} · ${TYPEN[typ(t)]} · ${esc(t.name)}">${i+1}</button>`).join('');
+ const on=$('tasks').querySelector('.on');if(on)$('tasks').scrollTo({left:on.offsetLeft-$('tasks').clientWidth/2+22,behavior:'auto'});
 }
 function renderBoard(){
  const t=T(),p=P(),b=$('board');
@@ -606,14 +737,15 @@ function renderPal(){
  const p=P(),used=new Set(Object.values(p));
  $('pal').innerHTML=T().order.filter(id=>!used.has(id)).map(id=>cardHTML(card(id))).join('');
 }
-function fit(){const w=$('bw').clientWidth,s=Math.min(1,w/640),b=$('board');b.style.transform=`scale(${s})`;b.style.left=Math.max(0,(w-640*s)/2)+'px';$('bw').style.height=T().H*s+'px'}
+function fit(){const w=$('bw').clientWidth,s=Math.min(1,w/640),b=$('board');b.style.transform=`scale(${s})`;b.style.left=Math.max(0,(w-640*s)/2)+'px';if(T().H)$('bw').style.height=T().H*s+'px'}
 const fitObs=new ResizeObserver(fit);fitObs.observe($('bw'));
 function renderAll(){
- const t=T();$('goal').innerHTML=`<span class="lv ${['k','o','z'][['Kolay','Orta','Zor'].indexOf(lvl(S.ti))]}">${lvl(S.ti)} · Görev ${S.ti+1} / ${TASKS.length}</span><b>${esc(t.name)}</b>${esc(t.goal)}`;
- renderTasks();renderBoard();renderPal();save();
+ const t=T();$('goal').innerHTML=`<span class="lv ${['k','o','z'][['Kolay','Orta','Zor'].indexOf(lvl(S.ti))]}">${lvl(S.ti)} · Görev ${S.ti+1} / ${TASKS.length}</span><span class="tp">${TYPEN[typ(t)]}</span><b>${esc(t.name)}</b>${esc(t.goal)}`;
+ const isA=typ(t)!=='puzzle';$('bench').hidden=isA;$('act').hidden=!isA;
+ renderTasks();if(isA)actRender(t);else{renderBoard();renderPal()}save();wmission();
 }
 function resetFb(){checked=null;$('fb').className='fb';$('fb').innerHTML='Kartları yerleştir, sonra <b style="font-size:inherit">Kontrol Et</b>.';$('cons').innerHTML='';$('run').disabled=!S.done.includes(T().id)||!isRight()}
-function isRight(){const p=P();return T().sols.some(s=>Object.keys(s.m).every(k=>p[k]===s.m[k]))}
+function isRight(){const t=T();if(!t.sols)return false;const p=P();return t.sols.some(s=>Object.keys(s.m).every(k=>p[k]===s.m[k]))}
 function place(cid,slot){
  const p=P(),from=Object.keys(p).find(k=>p[k]===cid),prev=p[slot];
  if(from)delete p[from];
@@ -706,6 +838,7 @@ $('hintb').onclick=()=>{
 };
 $('reset').onclick=()=>{if(running)return;S.place[T().id]={};sel=null;resetFb();renderAll()};
 $('tasks').onclick=e=>{const b=e.target.closest('button');if(b&&!running)go(+b.dataset.i)};
+$('tprev').onclick=()=>{if(S.ti>0&&!running)go(S.ti-1)};$('tnext').onclick=()=>{if(S.ti<TASKS.length-1&&!running)go(S.ti+1)};
 function go(i){S.ti=i;sel=null;resetFb();renderAll();$('goal').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 
@@ -919,6 +1052,120 @@ $('wex').onchange=()=>{const v=$('wex').value;if(v==='')return;const ex=EX[+v];w
 $('wclr').onclick=()=>{wrunTok++;if(wask.cancel)wask.cancel();W={blocks:[],links:[],seq:1};wsel=null;wlnk=null;$('wcons').innerHTML='';wvars={};wvarsShow();wmsg('');wsave();wdraw()};
 wdraw();
 window.__W=()=>W;window.__wdraw=wdraw;
+
+
+/* ---------- ETKİNLİK TÜRLERİ ---------- */
+function simulate(spec,inputs){
+ const vars={},out=[],inq=inputs.slice(),nx=(i,lab)=>{const l=spec.l.find(l=>l[0]===i&&(lab===undefined||(l[2]||'')===lab));return l?l[1]:-1};
+ let i=spec.b.findIndex(b=>b[0]==='start'),steps=0;
+ if(i<0)throw new WErr('Programda Başla şekli yok.');
+ while(i>=0){
+  if(++steps>3000)throw new WErr('Program çok uzun sürdü. Sonsuz döngü olabilir.');
+  const [k,,,text]=spec.b[i],tx=(text||'').trim();
+  if(k==='end')return {out,vars};
+  if(k==='io'){for(const part of splitTop(tx.replace(/\s+(gir|oku|al|tanımla|oluştur)\s*$/i,''))){
+    const m=part.match(/^(\S+?)\s*(?:=|←|<-|:=)\s*(.+)$/);
+    if(m){if(!ID.test(m[1]))throw new WErr(`“${m[1]}” geçerli bir değişken adı değil.`);vars[m[1]]=evalExpr(m[2],vars)}
+    else{if(!ID.test(part))throw new WErr(`“${part}” geçerli bir değişken adı değil.`);if(!inq.length)throw new WErr(`“${part}” için değer verilmedi.`);vars[part]=inq.shift()}}}
+  else if(k==='proc'){for(const part of splitTop(tx)){const m=part.match(/^(\S+?)\s*(?:←|<-|:=|=)\s*(.+)$/);
+    if(!m)throw new WErr(`İşlem şu biçimde olmalı: “T ← A + B”. Şunu anlamadım: “${part}”`);
+    if(!(m[1] in vars))throw undef(m[1]);vars[m[1]]=evalExpr(m[2],vars)}}
+  else if(k==='out'){const o=[];for(const part of splitTop(tx.replace(/\s+yaz(dır)?\s*$/i,''))){const q=part.match(/^[“"](.*)[”"]$/);o.push(q?q[1]:fv(evalExpr(part,vars)))}out.push(o.join(' '))}
+  else if(k==='dec'){const r=evalExpr(tx,vars);i=nx(i,r?'Evet':'Hayır');if(i<0)throw new WErr(`“${tx}” kararının ${r?'Evet':'Hayır'} oku yok.`);continue}
+  i=nx(i);if(i<0)throw new WErr(`“${tx}” şeklinden çıkan ok yok.`);
+ }
+ return {out,vars};
+}
+const tokz=x=>String(x).toLocaleLowerCase('tr').replace(/−/g,'-').replace(/[“”"]/g,'').replace(/(\d),(\d)/g,'$1.$2').replace(/[^0-9a-zçğıöşüâîû.\-\s]/g,' ').split(/\s+/).filter(Boolean).map(w=>/^-?\d+(\.\d+)?$/.test(w)?+w:w);
+const same=(a,b)=>{const x=tokz(a),y=tokz(b);return x.length===y.length&&x.every((v,i)=>typeof v==='number'&&typeof y[i]==='number'?Math.abs(v-y[i])<1e-9:v===y[i])};
+function lpath(a,c,lab){
+ let ax=a.x,ay=a.y+a.h/2,tx=c.x,ty=c.y-c.h/2,d,lx=ax+8,ly=ay+16,up=false;
+ if(lab==='Hayır'){ax=a.x+a.w/2;ay=a.y;lx=ax+6;ly=ay-8}
+ if(ty<ay+20){up=true;d=`M${ax} ${ay}C${ax+210} ${ay+(lab==='Hayır'?0:70)},${tx+210} ${ty-70},${tx} ${ty}`}
+ else if(lab==='Hayır')d=`M${ax} ${ay}C${ax+90} ${ay},${tx} ${ty-70},${tx} ${ty}`;
+ else d=`M${ax} ${ay}C${ax} ${ay+70},${tx} ${ty-70},${tx} ${ty}`;
+ return {d,lx,ly,up};
+}
+let chN=0;
+function chartSVG(spec,click){
+ const bs=spec.b.map(([k,x,y,tx])=>{const t=KIND[k][0],[w,h]=wsz(t);return {k,t,x,y,w,h,tx:tx??KIND[k][1]}});
+ const ls=spec.l.map(([a,c,lab])=>({...lpath(bs[a],bs[c],lab||''),lab:lab||''}));
+ const up=ls.some(l=>l.up),x0=Math.min(...bs.map(b=>b.x-b.w/2))-24,x1=Math.max(...bs.map(b=>b.x+b.w/2))+(up?230:24),y0=Math.min(...bs.map(b=>b.y-b.h/2))-20,y1=Math.max(...bs.map(b=>b.y+b.h/2))+20,id='m'+(++chN);
+ return `<svg class="chart${click?' click':''}" width="${Math.round(x1-x0)}" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Akış şeması"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>`+
+  ls.map(l=>`<path d="${l.d}" fill="none" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#${id})"/>${l.lab?`<text x="${l.lx}" y="${l.ly}">${l.lab}</text>`:''}`).join('')+
+  bs.map((b,i)=>`<g class="cb" data-i="${i}"><path transform="translate(${b.x-b.w/2} ${b.y-b.h/2})" d="${shapePath(b.t,b.w,b.h,2)}" style="fill:var(--f-${b.t})" stroke="#17192e" stroke-width="2.5"/><foreignObject x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="cbt">${esc(b.tx)}</div></foreignObject></g>`).join('')+'</svg>';
+}
+const ttl=t=>typ(t);
+const markDone=t=>{if(!S.done.includes(t.id)){S.done.push(t.id);save();renderTasks()}};
+const nextBtn=()=>S.ti<TASKS.length-1?'<div class="wrow"><button class="p" data-next>Sonraki görev →</button></div>':'<div>Bütün etkinlikleri bitirdin! 🎉</div>';
+const winFb=(el,msg)=>{el.className='fb win';el.innerHTML=`<b>Harika! 🎉</b> ${msg||''}`+nextBtn()};
+const loseFb=(el,html)=>{el.className='fb lose';el.innerHTML=html};
+$('act').addEventListener('click',e=>{if(e.target.closest('[data-next]'))go(S.ti+1)});
+const inNames=spec=>{const b=spec.b.find(b=>b[0]==='io'&&splitTop(b[3].replace(/\s+(gir|oku|al|tanımla|oluştur)\s*$/i,'')).some(p=>!/[=←]/.test(p)));return b?splitTop(b[3].replace(/\s+(gir|oku|al|tanımla|oluştur)\s*$/i,'')).filter(p=>!/[=←]/.test(p)):[]};
+function wspec(){const ix=id=>W.blocks.findIndex(b=>b.id===id);return {b:W.blocks.map(b=>[b.k,b.x,b.y,b.text]),l:W.links.map(l=>[ix(l.from),ix(l.to),l.lab||''])}}
+function loadSpec(spec){wrunTok++;if(wask.cancel)wask.cancel();W={blocks:[],links:[],seq:1};const ids=spec.b.map(([k,x,y,t])=>wadd(k,x,y,t).id);spec.l.forEach(([a,b,lab])=>W.links.push({from:ids[a],to:ids[b],lab:lab||''}));wsel=null;wlnk=null;$('wcons').innerHTML='';wvars={};wvarsShow();wmsg('');wsave();wdraw();$('wcv').scrollTo(Math.max(0,300-$('wcv').clientWidth/2),0)}
+function wmission(){const t=T(),m=$('wmis');if(typ(t)==='build'){m.classList.add('on');$('wmist').textContent='Aktif görev '+(S.ti+1)+': '+t.name}else m.classList.remove('on')}
+$('wmisb').onclick=()=>$('goal').scrollIntoView({behavior:'smooth',block:'start'});
+
+function actRender(t){
+ const A=$('act'),k=typ(t);
+ if(k==='mc'||k==='tf'){
+  const tf=k==='tf';
+  A.innerHTML=`<div class="wp">${t.qs.map((q,i)=>{
+    const opts=tf?['Doğru','Yanlış']:shuffle(q.o,t.id+i);
+    return `<div class="aq" data-i="${i}"><p><b>${i+1}.</b> ${esc(q.q)}</p>${q.sh?`<div style="margin:0 0 8px">${smallSvg(q.sh,120,64)}</div>`:''}<div class="opts">${opts.map(o=>`<label class="opt"><input type="radio" name="q${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div><div class="why"></div></div>`}).join('')}
+   <div class="wrow"><button class="p" id="actok">✔ Kontrol Et</button></div><div class="fb" id="actfb" style="margin-top:12px">Cevaplarını seç, sonra <b style="font-size:inherit">Kontrol Et</b>.</div></div>`;
+  $('actok').onclick=()=>{let good=0,miss=0;
+   A.querySelectorAll('.aq').forEach(box=>{const i=+box.dataset.i,q=t.qs[i],r=box.querySelector('input:checked'),want=tf?(q.a?'Doğru':'Yanlış'):q.o[0];
+    box.querySelectorAll('.opt').forEach(l=>l.classList.remove('ok','bad'));
+    const why=box.querySelector('.why');why.textContent='';
+    if(!r){miss++;why.textContent='Bu soruyu cevaplamadın.';return}
+    const ok=r.value===want;if(ok)good++;
+    r.closest('.opt').classList.add(ok?'ok':'bad');
+    if(!ok){const c=[...box.querySelectorAll('input')].find(x=>x.value===want);c&&c.closest('.opt').classList.add('ok');why.textContent=tf?q.why:`Doğru cevap: ${want}`}
+    else if(tf)why.textContent=q.why});
+   const n=t.qs.length;if(good===n){markDone(t);winFb($('actfb'),`${n}/${n} doğru.`)}else loseFb($('actfb'),`<b>${good}/${n} doğru</b>${miss?`<div>${miss} soru boş.</div>`:''}<div class="hint">Kırmızı olanları düzeltip tekrar dene.</div>`)};
+ }else if(k==='trace'){
+  const names=inNames(t.spec);
+  const qs=t.runs.map(r=>{const exp=simulate(t.spec,r).out.join(' ');return {r,exp,label:names.map((n,i)=>`${n} = ${r[i]}`).join(', ')}});
+  A.innerHTML=`<div class="wp"><div class="chartbox">${chartSVG(t.spec,false)}</div>
+   ${qs.map((q,i)=>`<div class="tq" data-i="${i}"><div>Girişler: <b>${esc(q.label)}</b></div><input type="text" aria-label="Ekranda yazan (${esc(q.label)})" placeholder="Ekranda ne yazar?" autocomplete="off"><span></span></div>`).join('')}
+   <div class="wrow"><button class="p" id="actok">✔ Kontrol Et</button><button id="actopen">Şemayı serbest alanda aç</button></div>
+   <div class="fb" id="actfb" style="margin-top:12px">Şemayı okları izleyerek oku. Ekrana yazılan değeri (birden çok değer varsa sırayla, boşlukla ayırarak) yaz.</div></div>`;
+  $('actok').onclick=()=>{let good=0;A.querySelectorAll('.tq').forEach(row=>{const q=qs[+row.dataset.i],inp=row.querySelector('input'),ok=inp.value.trim()!==''&&same(inp.value,q.exp);inp.classList.toggle('ok',ok);inp.classList.toggle('bad',!ok);row.querySelector('span').textContent=ok?'✓':'✗';if(ok)good++});
+   if(good===qs.length){markDone(t);winFb($('actfb'),`${good}/${good} doğru.`)}else loseFb($('actfb'),`<b>${good}/${qs.length} doğru</b><div class="hint">İpucu: “Şemayı serbest alanda aç” ile şemayı çalıştırıp kendin deneyebilirsin.</div>`)};
+  $('actopen').onclick=()=>{loadSpec(t.spec);$('serbest').scrollIntoView({behavior:'smooth'})};
+ }else if(k==='bug'){
+  A.innerHTML=`<div class="wp"><div class="chartbox">${chartSVG(t.spec,true)}</div><div class="fb" id="actfb">Hatalı olduğunu düşündüğün şekle tıkla.</div></div>`;
+  let found=false;
+  A.querySelector('.chart').addEventListener('click',e=>{const g=e.target.closest('.cb');if(!g||found)return;const i=+g.dataset.i;
+   if(i===t.bad){found=true;g.classList.add('ok');markDone(t);winFb($('actfb'),esc(t.why))}
+   else{g.classList.add('bad');setTimeout(()=>g.classList.remove('bad'),900);loseFb($('actfb'),`<b>Bu şekil hatasız.</b> “${esc(t.spec.b[i][3]||KIND[t.spec.b[i][0]][1])}” doğru çalışıyor. Programın amacını düşünüp başka bir şekle bak.`)}});
+ }else if(k==='order'){
+  let ord=shuffle(t.steps.map((_,i)=>i),t.id);if(ord.every((v,i)=>v===i))ord=shuffle(ord,t.id+'x');
+  const draw=(mark)=>{$('ordl').innerHTML=ord.map((v,pos)=>`<li class="${mark?(v===pos?'ok':'bad'):''}"><i>${pos+1}.</i><span>${esc(t.steps[v])}</span><button data-up="${pos}" aria-label="Yukarı" ${pos===0?'disabled':''}>▲</button><button data-dn="${pos}" aria-label="Aşağı" ${pos===ord.length-1?'disabled':''}>▼</button></li>`).join('')};
+  A.innerHTML=`<div class="wp"><ol class="ordl" id="ordl"></ol><div class="wrow"><button class="p" id="actok">✔ Kontrol Et</button></div><div class="fb" id="actfb" style="margin-top:12px">▲ ▼ düğmeleriyle adımları doğru sıraya getir.</div></div>`;
+  draw();
+  $('ordl').onclick=e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');if(!u&&!d)return;const p=+(u||d).dataset[u?'up':'dn'],q=u?p-1:p+1;[ord[p],ord[q]]=[ord[q],ord[p]];draw(false)};
+  $('actok').onclick=()=>{draw(true);const good=ord.filter((v,i)=>v===i).length,n=ord.length;if(good===n){markDone(t);winFb($('actfb'),'Sıra doğru.')}else loseFb($('actfb'),`<b>${good}/${n} adım doğru yerde</b><div class="hint">Kırmızı adımların yerini değiştir.</div>`)};
+ }else if(k==='build'){
+  A.innerHTML=`<div class="wp"><table class="tt"><tr><th>Giriş</th><th>Beklenen ekran çıktısı</th><th></th></tr>${t.tests.map((x,i)=>`<tr data-i="${i}"><td>${x.in.join(', ')}</td><td>${esc(x.out)}</td><td>—</td></tr>`).join('')}</table>
+   <p class="hint">İpucu: ${esc(t.hint)}</p>
+   <div class="wrow"><button class="y" id="actgo">Serbest alanı aç ↓</button><button class="p" id="actok">✔ Testleri çalıştır</button></div>
+   <div class="fb" id="actfb" style="margin-top:12px">Serbest alanda programını kur, sonra buraya dönüp testleri çalıştır. Değişkenleri paralelkenarla oluşturmayı unutma.</div></div>`;
+  $('actgo').onclick=()=>$('serbest').scrollIntoView({behavior:'smooth'});
+  $('actok').onclick=()=>{
+   const errs=wvalidate();const rows=A.querySelectorAll('.tt tr[data-i]');rows.forEach(r=>{r.classList.remove('ok','bad');r.lastElementChild.textContent='—'});
+   if(errs.length){loseFb($('actfb'),`<b>Şema henüz hazır değil</b><ul>${errs.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return}
+   let good=0;const msgs=[];
+   t.tests.forEach((x,i)=>{const row=rows[i];let ok=false,got='';
+    try{const r=simulate(wspec(),x.in);got=r.out.join(' ');ok=same(got,x.out);if(!ok)msgs.push(`Giriş ${x.in.join(', ')}: ekranda “${got||'hiçbir şey'}” yazdı, “${x.out}” bekleniyordu.`)}
+    catch(e){if(e instanceof WErr){got='hata';msgs.push(`Giriş ${x.in.join(', ')}: ${e.message}`)}else throw e}
+    row.classList.add(ok?'ok':'bad');row.lastElementChild.textContent=ok?'✓ '+got:'✗ '+(got||'—');if(ok)good++});
+   if(good===t.tests.length){markDone(t);winFb($('actfb'),`${good}/${good} test geçti.`)}else loseFb($('actfb'),`<b>${good}/${t.tests.length} test geçti</b><ul>${[...new Set(msgs)].slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)};
+ }
+}
+window.__sim=simulate;window.__same=same;window.__wspec=wspec;window.__loadSpec=loadSpec;
 
 window.__tasks=TASKS;
 const hot=window.claude?.hot;
