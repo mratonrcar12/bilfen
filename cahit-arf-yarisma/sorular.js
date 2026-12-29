@@ -91,7 +91,7 @@ const SORULAR = [
     cevap: "48",
   },
   {
-    soru: "Bir kurbağa, <b>21 metre</b> derinlikteki kuyunun dibinden her gündüz <b>2 metre</b> tırmanıyor ve her gece <b>1 metre</b> geri düşüyor.<br>Kurbağa kaç gün sonra kuyudan çıkar?",
-    cevap: "20",
+    soru: "Bir kurbağa, <b>21 metre</b> derinlikteki kuyunun dibinden her gündüz <b>2 metre</b> tırmanıyor ve her gece <b>1 metre</b> geri düşüyor.<br>Kurbağa <b>kaçıncı gün</b> kuyudan çıkar?",
+    cevap: "20. gün",
   },
 ];
