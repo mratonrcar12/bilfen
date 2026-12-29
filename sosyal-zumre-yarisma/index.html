@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sosyal Zümre Bilgi Yarışması</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <div class="arka-perde"></div>
+
+  <!-- 1) AÇILIŞ -->
+  <section id="ekranKapak" class="ekran aktif">
+    <img src="assets/kapak.jpg" alt="" class="kapak-gorsel">
+    <div class="kapak-yazi">
+      <div class="logo-rozet kapak-logo"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+      <h1>Sosyal Zümre<br><span>Bilgi Yarışması</span></h1>
+      <p class="kapak-dersler">Tarih · Coğrafya · Din Kültürü · Felsefe · Bilişim</p>
+      <div class="kapak-dugmeler">
+        <button class="dugme buyuk birincil js-basla">Yarışmaya Başla ▶</button>
+      </div>
+    </div>
+    <button id="kapakTamEkran" class="dugme ikon kose-tam-ekran" title="Tam ekran (F)" aria-label="Tam ekran">⛶</button>
+  </section>
+
+  <!-- 1b) GRUP İSİMLERİ -->
+  <section id="ekranTakim" class="ekran">
+    <div class="skor-kart takim-giris">
+      <div class="logo-rozet buyuk"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+      <h1>Takımlar</h1>
+      <p class="skor-alt">Takım adını değiştirmek için adın üzerine yazın.</p>
+      <form id="takimForm" class="takim-form" autocomplete="off"></form>
+      <div class="skor-dugmeler">
+        <button id="dTakimBasla" class="dugme buyuk birincil">Yarışmayı Başlat ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) SORU EKRANI -->
+  <section id="ekranSoru" class="ekran">
+    <header class="ust-bar">
+      <div class="marka">
+        <div class="logo-rozet"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+        <div><b>Sosyal Zümre</b><span>Bilgi Yarışması</span></div>
+      </div>
+      <div id="soruSayac" class="soru-sayac">Soru 1 / 30</div>
+      <div id="miniSkor" class="mini-skor"></div>
+    </header>
+
+    <main class="soru-alani">
+      <div class="soru-kart">
+        <div class="soru-no"><span id="soruNo">1</span><em id="soruDers"></em></div>
+        <div id="soruGovde" class="soru-govde">
+          <div class="soru-sol">
+            <div id="soruMetni" class="soru-metni"></div>
+            <ol id="secenekler" class="secenekler"></ol>
+            <div id="cevapKutu" class="cevap-kutu" hidden>
+              <span class="cevap-etiket">Cevap</span>
+              <div id="cevapMetni" class="cevap-metni"></div>
+            </div>
+          </div>
+          <div id="soruGorsel" class="soru-gorsel"></div>
+        </div>
+      </div>
+
+      <aside class="sure-alani">
+        <div id="sureHalka" class="sure-halka">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="iz" cx="60" cy="60" r="52"></circle>
+            <circle id="sureYay" class="yay" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="sure-yazi">
+            <div id="sureSayi">60</div>
+            <small id="sureDurum">saniye</small>
+          </div>
+        </div>
+        <div id="muzikAdi" class="muzik-adi"></div>
+        <div class="sure-dugmeler">
+          <button id="dDuraklat" class="dugme" title="Boşluk">⏸ Duraklat</button>
+          <button id="dEkSure" class="dugme ek" title="T tuşu">+10 sn</button>
+          <button id="dBitir" class="dugme tehlike" title="E tuşu">⏹ Süreyi Bitir</button>
+        </div>
+      </aside>
+    </main>
+
+    <section id="degerlendirme" class="degerlendirme">
+      <div class="deg-baslik">
+        <h2>Takım Değerlendirmesi</h2>
+        <p>Her takım için doğru ya da yanlış işaretleyin. İşareti kaldırmak için aynı düğmeye tekrar basın.</p>
+      </div>
+      <div id="takimKartlari" class="takim-kartlari"></div>
+    </section>
+
+    <footer class="alt-bar">
+      <button id="dOnceki" class="dugme" title="← tuşu">◀ Önceki</button>
+      <button id="dCevap" class="dugme altin" title="C tuşu">Cevabı Göster</button>
+      <button id="dSkor" class="dugme" title="S tuşu">Puan Tablosu</button>
+      <button id="dSonraki" class="dugme birincil" title="→ tuşu">Sonraki Soru ▶</button>
+      <span class="bosluk"></span>
+      <button id="dSes" class="dugme ikon" title="Müziği aç / kapat">🔊</button>
+      <button id="dTamEkran" class="dugme ikon" title="Tam ekran (F)">⛶</button>
+      <button id="dSifirla" class="dugme ikon" title="Yarışmayı sıfırla">↺</button>
+    </footer>
+  </section>
+
+  <!-- 3) PUAN TABLOSU / SONUÇ -->
+  <section id="ekranSkor" class="ekran">
+    <div class="skor-kart">
+      <div class="logo-rozet buyuk"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
+      <h1 id="skorBaslik">Puan Tablosu</h1>
+      <p id="skorAlt" class="skor-alt"></p>
+      <ol id="skorListe" class="skor-liste"></ol>
+      <div class="skor-dugmeler">
+        <button id="dSkorGeri" class="dugme birincil">Yarışmaya Dön</button>
+        <button id="dYeniden" class="dugme ikincil">Yeni Yarışma Başlat</button>
+      </div>
+    </div>
+  </section>
+
+  <audio id="sureMuzik" loop preload="none"></audio>
+  <script src="sorular.js"></script>
+  <script src="muzik.js"></script>
+  <script src="uygulama.js"></script>
+</body>
+</html>
