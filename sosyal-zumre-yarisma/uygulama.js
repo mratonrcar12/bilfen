@@ -11,6 +11,11 @@
     isaret: {},          // { soruIndex: ["d" | "y" | null, ...] }
     cevapAcik: {},       // { soruIndex: true }
     ses: true,
+    cevaplar: {},        // { soruIndex: ["A" | null, ...] } tabletlerden gelen
+    puanlandi: {},       // { soruIndex: true } otomatik puan bir kez verilir, elle düzeltme ezilmez
+    sahip: AYARLAR.takimlar.map(() => null),   // takımı seçen tabletin kimliği
+    oda: String(1000 + Math.floor(Math.random() * 9000)),
+    oturum: Math.random().toString(36).slice(2),
   });
   let d;
   try { d = Object.assign(bos(), JSON.parse(localStorage.getItem(KAYIT)) || {}); } catch { d = bos(); }
@@ -37,11 +42,12 @@
   function yarismayaBasla() {
     tamEkranaGir();   // tıklama anında çağrılmalı; tarayıcı yalnızca kullanıcı tıklamasıyla izin verir
     sesKilidiAc();
-    const yeni = d.soru === 0 && !Object.keys(d.isaret).length && !Object.keys(d.cevapAcik).length;
-    if (yeni) takimEkrani();
-    else sorulaGec();
+    takimEkrani();
   }
+  let soruAcildi = false;   // bu sayfada soru ekranı açıldı mı (açıldıysa kaldığı saniyeden sürer)
   function sorulaGec() {
+    if (soruAcildi) { takimlariCiz(); return skordanDon(); }
+    soruAcildi = true;
     ekranGoster("ekranSoru");
     soruAc(Math.min(d.soru, SORULAR.length - 1));
   }
@@ -51,8 +57,13 @@
     $("takimForm").innerHTML = AYARLAR.takimlar.map((varsayilan, t) => `
       <label class="takim-satir">
         ${AYARLAR.takimGorselleri[t] ? `<img src="${AYARLAR.takimGorselleri[t]}" alt="">` : ""}
-        <input type="text" maxlength="28" placeholder="${kacis(varsayilan)}" value="${kacis(d.takimlar[t])}">
+        <input type="text" maxlength="28" placeholder="${kacis(varsayilan)}" value="${kacis(d.takimlar[t])}" title="Adı değiştirmek için üzerine yazın">
+        <span class="tablet-durum"></span>
       </label>`).join("");
+    karekodCiz();
+    const yeni = !soruAcildi && d.soru === 0 && !Object.keys(d.cevapAcik).length;
+    $("dTakimBasla").textContent = yeni ? "Yarışmayı Başlat ▶" : "Yarışmaya Dön ▶";
+    katilimCiz();
     ekranGoster("ekranTakim");
     setTimeout(() => $("dTakimBasla").focus(), 50);
   }
@@ -62,6 +73,13 @@
     });
     kaydet();
   }
+  $("takimForm").addEventListener("input", () => { takimlariKaydet(); yayinla(); });
+  $("takimForm").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cikar]");
+    if (!b) return;
+    e.preventDefault();
+    d.sahip[+b.dataset.cikar] = null; kaydet(); katilimCiz(); yayinla();
+  });
   $("takimForm").addEventListener("submit", (e) => e.preventDefault());
   $("takimForm").addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
@@ -127,6 +145,7 @@
     calar.cal(zm.muzikBasladi);
     zm.muzikBasladi = true;
     dongu();
+    yayinla();
   }
   function sureDuraklat() {
     if (!zm.calisiyor) return;
@@ -135,6 +154,7 @@
     cancelAnimationFrame(zm.raf);
     calar.dur();
     sureCiz();
+    yayinla();
   }
   function dongu() {
     zm.kalan = Math.max(0, zm.bitis - performance.now());
@@ -151,9 +171,38 @@
     calar.dur();
     if (sesli && d.ses) zil();
     sureCiz();
+    yayinla();
+    // son anda dokunulan cevap yoldaysa yetişsin diye çok kısa beklenir, sonra cevap ve puanlar açılır
+    const i = d.soru;
+    clearTimeout(zm.sonuc);
+    zm.sonuc = setTimeout(() => sonucAc(i), 900);
+  }
+
+  // cevabı gösterir ve tabletten oynayan takımların puanını kendiliğinden verir
+  function sonucAc(i) {
+    clearTimeout(zm.sonuc);
+    if (i !== d.soru || d.cevapAcik[i]) return;
+    d.cevapAcik[i] = true;
+    const s = SORULAR[i];
+    if (s.secenekler && !d.puanlandi[i]) {
+      const a = d.isaret[i] || (d.isaret[i] = d.takimlar.map(() => null));
+      const c = d.cevaplar[i] || [];
+      d.takimlar.forEach((_, t) => {
+        if (c[t]) a[t] = c[t] === s.dogru ? "d" : "y";
+        else if (d.sahip[t]) a[t] = "y";      // tableti var ama cevap vermedi
+      });
+      d.puanlandi[i] = true;
+    }
+    kaydet();
     $("ekranSoru").classList.add("degerlendir");
+    takimlariCiz();
+    cevabiCiz();
+    cevapDugmesi();
+    sureCiz();
+    yayinla();
   }
   function ekSureVer() {
+    if (zm.bitti) return;   // cevap açıldıktan sonra süre uzatılmaz
     const ek = AYARLAR.ekSure * 1000;
     if (zm.calisiyor) {
       zm.bitis += ek;
@@ -164,8 +213,8 @@
     zm.toplam = Math.max(zm.toplam, zm.kalan);
     const h = $("sureHalka");
     h.classList.remove("ek-anim"); void h.offsetWidth; h.classList.add("ek-anim");
-    if (zm.bitti) sureBaslat();   // süre bitmişse ek süreyle yeniden başlar
     sureCiz();
+    yayinla();
   }
   function sureCiz() {
     const sn = Math.ceil(zm.kalan / 1000);
@@ -181,6 +230,7 @@
     dd.textContent = zm.calisiyor ? "⏸ Duraklat" : "▶ Başlat / Devam";
     dd.disabled = zm.bitti || zm.kalan <= 0;
     $("dBitir").disabled = zm.bitti;
+    $("dEkSure").disabled = zm.bitti;
   }
 
   // bitiş sesi (dosya gerektirmez)
@@ -205,6 +255,7 @@
 
   // ---------------- soru ----------------
   function soruAc(i) {
+    clearTimeout(zm.sonuc);
     d.soru = i; kaydet();
     const s = SORULAR[i];
     $("soruSayac").textContent = `Soru ${i + 1} / ${SORULAR.length}`;
@@ -236,6 +287,8 @@
     if (tamamlandi) { zm.kalan = 0; zm.bitti = true; sureCiz(); }
     else sureBaslat();
     takimlariCiz();
+    sigdir();
+    yayinla();
   }
 
   const HARFLER = "ABCDEFGH";
@@ -268,11 +321,15 @@
 
   function cevapGoster() {
     const i = d.soru;
+    if (!d.cevapAcik[i] && !d.puanlandi[i]) {
+      if (!zm.bitti) sureBitti(false);
+      return sonucAc(i);
+    }
     d.cevapAcik[i] = !d.cevapAcik[i];
     kaydet();
     cevabiCiz();
     cevapDugmesi();
-    if (d.cevapAcik[i] && !zm.bitti) sureBitti(false);
+    yayinla();
   }
   function cevapDugmesi() { $("dCevap").textContent = d.cevapAcik[d.soru] ? "Cevabı Gizle" : "Cevabı Göster"; }
 
@@ -285,20 +342,38 @@
     });
   }
 
+  let cizilenKart = "";
   function takimlariCiz() {
     const p = puanlar();
     const a = d.isaret[d.soru] || [];
-    $("takimKartlari").innerHTML = d.takimlar.map((ad, t) => `
-      <div class="takim ${a[t] === "d" ? "dogru" : a[t] === "y" ? "yanlis" : ""}">
-        <div class="takim-ust">
-          <span class="takim-ad" contenteditable="true" spellcheck="false" data-t="${t}" title="Adı değiştirmek için tıklayın">${kacis(ad)}</span>
-          <span class="takim-puan">${p[t].puan} p</span>
-        </div>
-        <div class="takim-dugmeler">
+    const c = d.cevaplar[d.soru] || [];
+    const s = SORULAR[d.soru], sikli = !!s.secenekler;
+    const sonuc = $("ekranSoru").classList.contains("degerlendir");
+    const cevaplayan = c.filter(Boolean).length;
+    $("degBaslik").textContent = sonuc ? "Sonuç" : sikli ? `Cevaplayan: ${cevaplayan} / ${d.takimlar.length}` : "Sözlü soru";
+    $("degAciklama").textContent = sonuc
+      ? (sikli ? "Puanlar otomatik verildi. Gerekirse ✓ / ✗ ile düzeltebilirsiniz." : "Her takım için doğru ya da yanlış işaretleyin.")
+      : sikli && cevaplayan === d.takimlar.length ? "Herkes cevapladı. Süreyi bitirebilirsiniz." : "";
+    const kartlar = d.takimlar.map((ad, t) => {
+      const ust = `<div class="takim-ust">
+          <span class="takim-ad" ${sonuc ? 'contenteditable="true" spellcheck="false" title="Adı değiştirmek için tıklayın"' : ""} data-t="${t}">${kacis(ad)}</span>
+          <span class="takim-puan">${a[t] === "d" && sonuc ? `<em>+${AYARLAR.dogruPuani}</em> ` : ""}${p[t].puan} p</span>
+        </div>`;
+      if (!sonuc) {
+        const [sinif, yazi] = c[t] ? ["cevapladi", "✓ Cevapladı"]
+          : !d.sahip[t] ? ["yok", "Tablet yok"] : !bagliMi(t) ? ["yok", "Bağlantı koptu"]
+          : sikli ? ["bekliyor", "Düşünüyor…"] : ["bekliyor", "Bağlı"];
+        return `<div class="takim ${sinif}">${ust}<div class="takim-cevap">${yazi}</div></div>`;
+      }
+      return `<div class="takim ${a[t] === "d" ? "dogru" : a[t] === "y" ? "yanlis" : ""}">${ust}
+        <div class="takim-dugmeler ${sikli ? "harfli" : ""}">
+          ${sikli ? `<b title="Tabletten verilen cevap">${c[t] || "–"}</b>` : ""}
           <button class="d ${a[t] === "d" ? "secili" : ""}" data-t="${t}" data-v="d">✓ Doğru</button>
           <button class="y ${a[t] === "y" ? "secili" : ""}" data-t="${t}" data-v="y">✗ Yanlış</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
+    if (kartlar !== cizilenKart) $("takimKartlari").innerHTML = cizilenKart = kartlar;   // değişmediyse animasyon tekrarlanmasın
     $("miniSkor").innerHTML = d.takimlar.map((ad, t) => `<div>${kacis(ad)}<b>${p[t].puan}</b></div>`).join("");
   }
 
@@ -310,6 +385,7 @@
     a[t] = a[t] === v ? null : v;
     kaydet();
     takimlariCiz();
+    yayinla();
   });
   $("takimKartlari").addEventListener("keydown", (e) => {
     if (e.target.classList.contains("takim-ad") && e.key === "Enter") { e.preventDefault(); e.target.blur(); }
@@ -318,8 +394,10 @@
     if (!e.target.classList.contains("takim-ad")) return;
     const t = +e.target.dataset.t;
     d.takimlar[t] = e.target.textContent.trim() || AYARLAR.takimlar[t];
+    cizilenKart = "";
     kaydet();
     takimlariCiz();
+    yayinla();
   });
 
   const kacis = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -344,14 +422,113 @@
       ? "Tüm takımları tebrik ederiz!"
       : `${d.soru + 1}. soruya kadar · her doğru cevap ${AYARLAR.dogruPuani} puan`;
     $("dSkorGeri").textContent = final ? "Son Soruya Dön" : "Yarışmaya Dön";
+    sonMu = !!final;
     ekranGoster("ekranSkor");
+    yayinla();
     if (final && d.ses) { sesKilidiAc(); if (ac) Muzik.kutla(ac); }
   }
   function skordanDon() {
     Muzik.durdur();
     ekranGoster("ekranSoru");
     if (!zm.bitti && zm.kalan > 0) sureBaslat();
+    yayinla();
   }
+
+  // ---------------- tabletler ----------------
+  let sonMu = false;
+  const sonGorulme = {};     // { tablet kimliği: zaman }
+  const bagliMi = (t) => !!d.sahip[t] && Date.now() - (sonGorulme[d.sahip[t]] || 0) < 9000;
+
+  function faz() {
+    const ekran = document.querySelector(".ekran.aktif").id;
+    if (ekran === "ekranSkor") return sonMu ? "son" : "skor";
+    if (ekran !== "ekranSoru") return "lobi";
+    if (d.cevapAcik[d.soru]) return "cevap";
+    return zm.calisiyor ? "soru" : zm.bitti ? "bekle" : "durak";
+  }
+  // tabletlere yarışmanın o anki tam durumu gider; doğru cevap ve seçimler ancak cevap açılınca eklenir
+  function yayinla() {
+    if (!hat) return;
+    const s = SORULAR[d.soru], f = faz(), acik = f === "cevap", c = d.cevaplar[d.soru] || [];
+    hat.gonder("durum", {
+      oturum: d.oturum, faz: f, soru: d.soru, toplam: SORULAR.length, ders: s.ders || "",
+      metin: s.soru, secenekler: s.secenekler || null,
+      kalan: Math.round(zm.calisiyor ? Math.max(0, zm.bitis - performance.now()) : zm.kalan),
+      takimlar: d.takimlar, gorseller: AYARLAR.takimGorselleri, sahip: d.sahip,
+      bagli: d.takimlar.map((_, t) => bagliMi(t)),
+      cevapladi: d.takimlar.map((_, t) => !!c[t]),
+      puanlar: puanlar().map((x) => x.puan), puan: AYARLAR.dogruPuani,
+      dogru: acik ? s.dogru || null : null,
+      secimler: acik ? d.takimlar.map((_, t) => c[t] || null) : [],
+      isaretler: acik ? d.takimlar.map((_, t) => (d.isaret[d.soru] || [])[t] || null) : [],
+    });
+  }
+  function tabletMesaji(tur, v) {
+    if (typeof v.cihaz !== "string") return;
+    const ilk = !sonGorulme[v.cihaz];
+    sonGorulme[v.cihaz] = Date.now();
+    if (tur === "nabiz") { if (ilk) tazele(); return; }
+    const t = v.takim;
+    if (!(Number.isInteger(t) && t >= 0 && t < d.takimlar.length)) return;
+    if (tur === "katil") {
+      if (d.sahip[t] !== v.cihaz) {
+        if (bagliMi(t)) return yayinla();      // yer dolu
+        d.sahip = d.sahip.map((x) => (x === v.cihaz ? null : x));
+        d.sahip[t] = v.cihaz;
+        kaydet();
+      }
+      tazele();
+    } else if (tur === "cevap") {
+      const s = SORULAR[d.soru], c = d.cevaplar[d.soru] || (d.cevaplar[d.soru] = d.takimlar.map(() => null));
+      const gecerli = v.oturum === d.oturum && v.soru === d.soru && d.sahip[t] === v.cihaz && s.secenekler
+        && HARFLER.slice(0, s.secenekler.length).includes(v.harf) && String(v.harf).length === 1
+        && !d.cevapAcik[d.soru] && !d.puanlandi[d.soru];
+      if (gecerli && !c[t]) { c[t] = v.harf; kaydet(); }   // ilk cevap geçerlidir
+      tazele();
+    }
+  }
+  function tazele() {
+    // ad düzenlenirken kartlar yeniden çizilip imleç kaybolmasın
+    if (!document.activeElement || !document.activeElement.isContentEditable) takimlariCiz();
+    katilimCiz();
+    yayinla();
+  }
+  let hat = null, bagliOzet = "";
+  function odayaBaglan() {
+    hat = Baglanti.ac(d.oda, { mesaj: tabletMesaji, durum() { katilimCiz(); yayinla(); } });
+  }
+  setInterval(() => {
+    const ozet = d.takimlar.map((_, t) => +bagliMi(t)).join("");
+    if (ozet !== bagliOzet) { bagliOzet = ozet; tazele(); } else yayinla();
+  }, 2000);
+
+  function katilimAdresi() {
+    // dosyadan açıldıysa tabletler bu bilgisayara ulaşamaz; yayındaki sayfaya yönlendir
+    const kok = location.protocol === "file:" ? "https://mratonrcar12.github.io/bilfen/sosyal-zumre-yarisma/" : location.href;
+    return new URL("tablet.html", kok).href;
+  }
+  function karekodCiz() {
+    const q = qrcode(0, "M");
+    q.addData(katilimAdresi() + "?oda=" + d.oda);
+    q.make();
+    $("karekod").innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    $("katilimAdres").textContent = katilimAdresi().replace(/^https?:\/\//, "");
+    $("odaKodu").textContent = d.oda;
+  }
+  function katilimCiz() {
+    const n = d.takimlar.filter((_, t) => bagliMi(t)).length;
+    $("tabletSayisi").textContent = `${n}/${d.takimlar.length}`;
+    $("dTablet").classList.toggle("tehlike", n < d.takimlar.length && d.sahip.some((x, t) => x && !bagliMi(t)));
+    $("katilimDurum").textContent = !hat || !hat.hazir ? "İnternet bağlantısı kuruluyor…"
+      : n === d.takimlar.length ? "Bütün takımlar bağlandı" : `${n} / ${d.takimlar.length} takım bağlandı`;
+    document.querySelectorAll("#takimForm .tablet-durum").forEach((e, t) => {
+      const b = bagliMi(t);
+      e.className = "tablet-durum" + (b ? " bagli" : "");
+      e.innerHTML = b ? `✓ Tablet bağlandı <button type="button" data-cikar="${t}" title="Bu tableti takımdan çıkar">Çıkar</button>`
+        : d.sahip[t] ? "Bağlantı koptu" : "Tablet bekleniyor";
+    });
+  }
+  $("dTablet").addEventListener("click", () => { sureDuraklat(); takimEkrani(); yayinla(); });
 
   // ---------------- düğmeler ----------------
   $("dDuraklat").addEventListener("click", () => (zm.calisiyor ? sureDuraklat() : sureBaslat()));
@@ -360,6 +537,8 @@
   $("dCevap").addEventListener("click", cevapGoster);
   $("dOnceki").addEventListener("click", () => d.soru > 0 && soruAc(d.soru - 1));
   $("dSonraki").addEventListener("click", () => {
+    // sonucu açılmamış soru atlanmaz: ilk basış cevabı ve puanları açar
+    if (!d.cevapAcik[d.soru] && !d.puanlandi[d.soru]) return cevapGoster();
     if (d.soru < SORULAR.length - 1) soruAc(d.soru + 1);
     else skorGoster(true);
   });
@@ -387,11 +566,15 @@
   document.addEventListener("webkitfullscreenchange", tamEkranYazisi);
   function sifirla() {
     if (!confirm("Tüm puanlar, işaretler ve takım adları silinip yarışma baştan başlatılsın mı?")) return;
-    const ses = d.ses;
-    d = bos(); d.ses = ses; kaydet();
+    const { ses, oda, sahip } = d;                       // tabletler bağlı kalır
+    d = Object.assign(bos(), { ses, oda, sahip }); kaydet();
+    clearTimeout(zm.sonuc);
+    soruAcildi = false;
+    $("ekranSoru").classList.remove("degerlendir");
     takimlariCiz();
     sureKur(AYARLAR.soruSuresi);   // tüm müzikleri de durdurur
     ekranGoster("ekranKapak");
+    yayinla();
   }
 
   // klavye kısayolları
@@ -413,5 +596,7 @@
 
   sesDugmesi();
   sureKur(AYARLAR.soruSuresi);
+  kaydet();          // oda kodu yenilemede aynı kalsın
   takimlariCiz();
+  odayaBaglan();
 })();

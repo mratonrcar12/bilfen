@@ -11,7 +11,7 @@ const AYARLAR = {
 };
 
 // ŞIKLI SORU:   secenekler: [...] ve dogru: "C"   (A, B, C ... kendiliğinden yazılır)
-// AÇIK UÇLU:    cevap: "..."
+// AÇIK UÇLU:    cevap: "..."   (tabletten cevaplanamaz, puanı elle verilir)
 // GÖRSEL:       gorsel: "assets/sorular/01.jpg"   (istenmiyorsa satırı silin)
 //               birden çok görsel: gorsel: [{ src: "...", yazi: "..." }, ...]
 // MÜZİK:        her soru sırayla farklı parça çalar. Özel seçim için muzik: 3 ya da muzik: "assets/benim.mp3"
@@ -51,7 +51,8 @@ const SORULAR = [
   {
     ders: "Felsefe",
     soru: "<b>Philosophia</b> (felsefe) kelimesinin anlamı nedir?",
-    cevap: "Bilgelik sevgisi",
+    secenekler: ["Doğa bilgisi", "Bilgelik sevgisi", "İnsan sevgisi", "Konuşma sanatı"],
+    dogru: "B",
     gorsel: "assets/sorular/04.jpg",
   },
   // 5
@@ -102,7 +103,8 @@ const SORULAR = [
   {
     ders: "Felsefe",
     soru: "Felsefe tarihinin ilk filozofu olarak kim kabul edilir?",
-    cevap: "Thales",
+    secenekler: ["Sokrates", "Platon", "Aristoteles", "Thales"],
+    dogru: "D",
     gorsel: "assets/sorular/09.jpg",
   },
   // 10
@@ -141,7 +143,8 @@ const SORULAR = [
   {
     ders: "Felsefe",
     soru: "Felsefe ilk olarak nerede ortaya çıkmıştır?",
-    cevap: "Antik Yunan",
+    secenekler: ["Antik Yunan", "Roma", "Mısır", "Mezopotamya"],
+    dogru: "A",
     gorsel: "assets/sorular/14.jpg",
   },
   // 15
@@ -192,7 +195,8 @@ const SORULAR = [
   {
     ders: "Felsefe",
     soru: "Yaşadığı dönemde kendisine “ben Atina’da yaşayan bir at sineğiyim” diyen ünlü filozof kimdir?",
-    cevap: "Sokrates",
+    secenekler: ["Platon", "Diyojen", "Sokrates", "Epikuros"],
+    dogru: "C",
     gorsel: "assets/sorular/19.jpg",
   },
   // 20
@@ -247,7 +251,8 @@ const SORULAR = [
     ders: "Felsefe",
     soru: `<div class="kucuk">Sokrates’in bir grup Atinalı tarafından kentin ilahlarına inanmaması ve gençlerin ahlakını bozması iddialarıyla suçlanması, Atina demokrasisi tarafından yargılanması ve cezalandırılması sürecini konu alan Sokratik diyaloglardan oluşan esere “Sokrates’in Savunması” adı verilir.</div>
            Sokrates’in Savunması’nı kim yazmıştır?`,
-    cevap: "Platon / Eflatun",
+    secenekler: ["Aristoteles", "Platon / Eflatun", "Sokrates", "Epikuros"],
+    dogru: "B",
     gorsel: "assets/sorular/24.jpg",
   },
   // 25
@@ -292,7 +297,8 @@ const SORULAR = [
   {
     ders: "Felsefe",
     soru: "Felsefe tarihinin en çok bilinen sözlerinden biri olan “Düşünüyorum, öyleyse varım.” sözünün sahibi ünlü filozof kimdir?",
-    cevap: "Descartes",
+    secenekler: ["Kant", "Nietzsche", "Spinoza", "Descartes"],
+    dogru: "D",
     gorsel: "assets/sorular/29.jpg",
   },
   // 30

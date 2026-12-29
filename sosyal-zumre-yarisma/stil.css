@@ -266,12 +266,12 @@ button, input { font: inherit; }
 
 /* değerlendirme paneli */
 .degerlendirme {
-  display: none;
   background: var(--kart); border: 1px solid var(--kenar); border-radius: 20px;
   padding: 1.4vh 1.5vw;
   backdrop-filter: blur(6px);
 }
-#ekranSoru.degerlendir .degerlendirme { display: block; animation: yukari .4s ease; }
+.degerlendirme { display: block; }
+#ekranSoru.degerlendir .degerlendirme { animation: yukari .4s ease; }
 @keyframes yukari { from { opacity: 0; transform: translateY(30px); } }
 .deg-baslik { display: flex; align-items: baseline; gap: 1.2em; margin-bottom: 1vh; flex-wrap: wrap; }
 .deg-baslik h2 { margin: 0; font-size: clamp(16px, 1.35vw, 22px); }
@@ -346,3 +346,27 @@ button, input { font: inherit; }
 .skor-liste li.lider { background: linear-gradient(90deg, rgba(255, 201, 74, .28), rgba(255, 201, 74, .06)); border-color: var(--altin); }
 .skor-liste li.lider .sira { color: var(--altin); }
 .skor-dugmeler { display: flex; gap: 12px; justify-content: center; margin-top: 3vh; flex-wrap: wrap; }
+
+/* ---------- tabletle katılım ---------- */
+.katilim { display: flex; align-items: center; justify-content: center; gap: 2.5vw; margin-bottom: 2.4vh; text-align: left; }
+.karekod { flex: none; width: min(34vh, 24vw); background: #fff; border-radius: 16px; overflow: hidden; }
+.karekod svg { display: block; width: 100%; height: auto; }
+.katilim-yazi p { margin: .5em 0 0; color: var(--soluk); font-size: clamp(15px, 1.3vw, 22px); }
+.katilim-yazi .katilim-adres { color: var(--metin); font-weight: 700; overflow-wrap: anywhere; user-select: text; }
+.oda-kodu { margin-top: .1em; font-size: clamp(48px, 6.5vw, 110px); font-weight: 800; line-height: 1.1; letter-spacing: .12em; color: var(--altin); font-variant-numeric: tabular-nums; }
+.takim-giris .takim-satir { gap: 8px; }
+.takim-giris .takim-satir img { aspect-ratio: auto; height: 15vh; }
+.tablet-durum { color: var(--soluk); font-weight: 600; font-size: clamp(14px, 1.1vw, 18px); min-height: 1.9em; }
+.tablet-durum.bagli { color: #6ff0a5; }
+.tablet-durum button { margin-left: .4em; border: 1px solid var(--kenar); border-radius: 8px; background: none; color: var(--soluk); cursor: pointer; font-size: .8em; padding: .2em .6em; }
+.katilim-durum { align-self: center; font-weight: 700; font-size: clamp(16px, 1.3vw, 22px); }
+.takim-giris .skor-dugmeler { margin-top: 1.2vh; gap: 24px; }
+
+/* ---------- canlı cevap durumu ---------- */
+.takim-cevap { text-align: center; font-weight: 700; padding: .4em .2em; border-radius: 10px; font-size: clamp(14px, 1.2vw, 21px); color: var(--soluk); }
+.takim.yok { opacity: .6; }
+.takim.cevapladi { background: rgba(95, 180, 255, .2); border-color: var(--acik-mavi); }
+.takim.cevapladi .takim-cevap { background: var(--acik-mavi); color: #04213f; animation: cevapGel .4s cubic-bezier(.2, 1.4, .4, 1); }
+.takim-puan em { font-style: normal; color: #6ff0a5; }
+.takim-dugmeler.harfli { grid-template-columns: auto 1fr 1fr; }
+.takim-dugmeler b { display: grid; place-items: center; min-width: 2em; border-radius: 10px; background: rgba(255, 255, 255, .14); font-size: clamp(16px, 1.3vw, 23px); }

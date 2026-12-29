@@ -27,10 +27,18 @@
   <section id="ekranTakim" class="ekran">
     <div class="skor-kart takim-giris">
       <div class="logo-rozet buyuk"><img src="assets/bilfen-logo.png" alt="Bilfen İskenderun Liseleri"></div>
-      <h1>Takımlar</h1>
-      <p class="skor-alt">Takım adını değiştirmek için adın üzerine yazın.</p>
+      <div class="katilim">
+        <div id="karekod" class="karekod"></div>
+        <div class="katilim-yazi">
+          <h1>Tabletinizle katılın</h1>
+          <p>Karekodu okutun ya da şu adrese girip kodu yazın:</p>
+          <p id="katilimAdres" class="katilim-adres"></p>
+          <div id="odaKodu" class="oda-kodu"></div>
+        </div>
+      </div>
       <form id="takimForm" class="takim-form" autocomplete="off"></form>
       <div class="skor-dugmeler">
+        <span id="katilimDurum" class="katilim-durum" role="status"></span>
         <button id="dTakimBasla" class="dugme buyuk birincil">Yarışmayı Başlat ▶</button>
       </div>
     </div>
@@ -85,8 +93,8 @@
 
     <section id="degerlendirme" class="degerlendirme">
       <div class="deg-baslik">
-        <h2>Takım Değerlendirmesi</h2>
-        <p>Her takım için doğru ya da yanlış işaretleyin. İşareti kaldırmak için aynı düğmeye tekrar basın.</p>
+        <h2 id="degBaslik">Takımlar</h2>
+        <p id="degAciklama"></p>
       </div>
       <div id="takimKartlari" class="takim-kartlari"></div>
     </section>
@@ -97,6 +105,7 @@
       <button id="dSkor" class="dugme" title="S tuşu">Puan Tablosu</button>
       <button id="dSonraki" class="dugme birincil" title="→ tuşu">Sonraki Soru ▶</button>
       <span class="bosluk"></span>
+      <button id="dTablet" class="dugme" title="Karekodu ve tablet bağlantılarını göster">📱 <span id="tabletSayisi">0/4</span></button>
       <button id="dSes" class="dugme ikon" title="Müziği aç / kapat">🔊</button>
       <button id="dTamEkran" class="dugme ikon" title="Tam ekran (F)">⛶</button>
       <button id="dSifirla" class="dugme ikon" title="Yarışmayı sıfırla">↺</button>
@@ -120,6 +129,8 @@
   <audio id="sureMuzik" loop preload="none"></audio>
   <script src="sorular.js"></script>
   <script src="muzik.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="baglanti.js"></script>
   <script src="uygulama.js"></script>
 </body>
 </html>
