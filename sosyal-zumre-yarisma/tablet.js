@@ -10,7 +10,9 @@
   let cihaz = oku("cihaz");
   if (!cihaz) { cihaz = Math.random().toString(36).slice(2) + Date.now().toString(36); yaz("cihaz", cihaz); }
 
-  let oda = (new URLSearchParams(location.search).get("oda") || "").replace(/\D/g, "");
+  // kod her tablette elle girilir; yalnızca sayfa yenilenince yeniden sorulmaz
+  let oda = oku("oda") || "";
+  let girisZamani = Date.now(), kodHatasi = "";
   let hat = null, d = null, sonDurum = 0, bitis = 0;
   let secim = null;        // { anahtar, harf } : son dokunulan şık
   let istenen = null;      // istenen takım
@@ -23,10 +25,11 @@
   const kalan = () => Math.max(0, bitis - performance.now());
 
   function baglan() {
+    girisZamani = Date.now();
     hat = Baglanti.ac(oda, {
       mesaj(tur, v) {
         if (tur !== "durum") return;
-        d = v; sonDurum = Date.now();
+        d = v; sonDurum = Date.now(); yaz("oda", oda);
         bitis = performance.now() + v.kalan;
         if (benim() >= 0) { istenen = null; hata = ""; }
         else if (istenen !== null && d.sahip[istenen] && d.bagli[istenen]) { istenen = null; hata = "Bu takımı başka bir tablet seçti."; }
@@ -34,6 +37,13 @@
       },
       durum(h) { if (h) selam(); ciz(); },
     });
+  }
+  function kodaDon(neden) {
+    if (hat) hat.kapat();
+    hat = null; d = null; oda = ""; istenen = null; hata = ""; kodHatasi = neden;
+    yaz("oda", "");
+    ciz();
+    const g = document.querySelector(".kod"); if (g) g.focus();
   }
   function selam() { hat && hat.gonder("nabiz", { cihaz }); }
 
@@ -44,7 +54,12 @@
     if (istenen !== null) hat.gonder("katil", { cihaz, takim: istenen });
     cevabiYolla();
   }, 900);
-  setInterval(() => { if (d) sureCiz(); uyariCiz(); }, 200);
+  setInterval(() => {
+    if (d) sureCiz();
+    // bağlantı var ama bu kodda ana ekran yok: kod yanlış girilmiş
+    else if (oda && hat && hat.hazir && Date.now() - girisZamani > 7000) kodaDon("Bu kodla açık bir yarışma bulunamadı. Kodu kontrol edin.");
+    uyariCiz();
+  }, 200);
 
   function cevabiYolla() {
     const t = benim(), h = secilen();
@@ -64,7 +79,8 @@
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     uyanikTut();
-    if (b.dataset.takim) {
+    if (b.dataset.kod) kodaDon("");
+    else if (b.dataset.takim) {
       istenen = +b.dataset.takim; hata = "";
       hat.gonder("katil", { cihaz, takim: istenen });
       ciz();
@@ -80,9 +96,8 @@
   $("sahne").addEventListener("submit", (e) => {
     e.preventDefault();
     const k = e.target.querySelector("input").value.replace(/\D/g, "");
-    if (k.length !== 4) return;
-    oda = k;
-    history.replaceState(null, "", "?oda=" + oda);
+    if (k.length !== 4) { kodaDon("Kod 4 haneli olmalı."); return; }
+    oda = k; kodHatasi = "";
     baglan(); ciz();
   });
 
@@ -104,9 +119,9 @@
     `<div class="orta"><div class="simge">${simge}</div><h1>${baslik}</h1>${alt ? `<p>${alt}</p>` : ""}${ek}</div>`;
 
   function sahne() {
-    if (!oda) return `<form class="orta"><h1>Yarışma kodu</h1><p>Ana ekranda yazan 4 haneli kodu girin.</p>
+    if (!oda) return `<form class="orta"><h1>Yarışma kodu</h1><p>${kodHatasi || "Ana ekranda yazan 4 haneli kodu girin."}</p>
       <input class="kod" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Yarışma kodu"><button class="dugme">Bağlan</button></form>`;
-    if (!d) return orta("📡", "Yarışmaya bağlanılıyor", `Kod: ${oda}. Ana ekranda yarışma sayfası açık olmalı.`);
+    if (!d) return orta("📡", "Yarışmaya bağlanılıyor", `Kod: ${oda}`, `<button class="dugme" data-kod="1">Kodu değiştir</button>`);
     const t = benim();
     if (t < 0) return `<h1>Takımınızı seçin</h1><p>${kacis(hata) || "Seçtiğiniz takım adına cevap vereceksiniz."}</p>
       <div class="takimlar">${d.takimlar.map((ad, k) => {

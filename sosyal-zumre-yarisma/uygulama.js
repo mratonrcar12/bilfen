@@ -53,6 +53,7 @@
   }
 
   // ---------------- grup isimleri ekranı ----------------
+  const yeniMi = () => !soruAcildi && d.soru === 0 && !Object.keys(d.cevapAcik).length;
   function takimEkrani() {
     $("takimForm").innerHTML = AYARLAR.takimlar.map((varsayilan, t) => `
       <label class="takim-satir">
@@ -61,11 +62,9 @@
         <span class="tablet-durum"></span>
       </label>`).join("");
     karekodCiz();
-    const yeni = !soruAcildi && d.soru === 0 && !Object.keys(d.cevapAcik).length;
-    $("dTakimBasla").textContent = yeni ? "Yarışmayı Başlat ▶" : "Yarışmaya Dön ▶";
+    $("dTakimBasla").textContent = yeniMi() ? "Yarışmayı Başlat ▶" : "Yarışmaya Dön ▶";
     katilimCiz();
     ekranGoster("ekranTakim");
-    setTimeout(() => $("dTakimBasla").focus(), 50);
   }
   function takimlariKaydet() {
     $("takimForm").querySelectorAll("input").forEach((inp, t) => {
@@ -509,7 +508,7 @@
   }
   function karekodCiz() {
     const q = qrcode(0, "M");
-    q.addData(katilimAdresi() + "?oda=" + d.oda);
+    q.addData(katilimAdresi());
     q.make();
     $("karekod").innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
     $("katilimAdres").textContent = katilimAdresi().replace(/^https?:\/\//, "");
@@ -517,6 +516,8 @@
   }
   function katilimCiz() {
     const n = d.takimlar.filter((_, t) => bagliMi(t)).length;
+    // yarışma bütün tabletler bağlanınca başlar; başladıktan sonra kopan tablet dönüşü engellemez
+    $("dTakimBasla").disabled = yeniMi() && n < d.takimlar.length;
     $("tabletSayisi").textContent = `${n}/${d.takimlar.length}`;
     $("dTablet").classList.toggle("tehlike", n < d.takimlar.length && d.sahip.some((x, t) => x && !bagliMi(t)));
     $("katilimDurum").textContent = !hat || !hat.hazir ? "İnternet bağlantısı kuruluyor…"
