@@ -14,6 +14,11 @@
   });
   let d;
   try { d = Object.assign(bos(), JSON.parse(localStorage.getItem(KAYIT)) || {}); } catch { d = bos(); }
+  // eski kayıtlarda kalan "1. Grup" gibi adları yeni ön tanımlı adlarla değiştir
+  d.takimlar = AYARLAR.takimlar.map((ad, t) => {
+    const k = d.takimlar[t];
+    return !k || k === `${t + 1}. Grup` ? ad : k;
+  });
   const kaydet = () => localStorage.setItem(KAYIT, JSON.stringify(d));
 
   // ---------------- ekranlar ----------------
@@ -75,7 +80,7 @@
       <label class="takim-satir">
         <span class="takim-rozet">${t + 1}</span>
         <input type="text" maxlength="28" placeholder="${kacis(varsayilan)}"
-               value="${d.takimlar[t] !== varsayilan ? kacis(d.takimlar[t]) : ""}">
+               value="${kacis(d.takimlar[t])}">
       </label>`).join("");
     ekranGoster("ekranTakim");
     setTimeout(() => $("takimForm").querySelector("input").focus(), 50);

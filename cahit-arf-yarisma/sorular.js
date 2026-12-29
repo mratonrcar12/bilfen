@@ -13,7 +13,7 @@ const AYARLAR = {
   soruSuresi: 45,        // saniye
   ekSure: 10,            // "+10 sn" düğmesinin eklediği süre
   dogruPuani: 10,        // her doğru cevap kaç puan
-  takimlar: ["1. Grup", "2. Grup", "3. Grup", "4. Grup", "5. Grup"],
+  takimlar: ["Baby Jr.", "Maths Warrior", "Pisagor", "Steel Team", "Gauss Team"],
 };
 
 // soru ve cevap alanlarında HTML kullanılabilir.
