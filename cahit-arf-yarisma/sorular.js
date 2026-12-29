@@ -90,4 +90,8 @@ const SORULAR = [
            biçiminde bir A sayısı elde ediliyor. Bilgiye göre A sayısı kaç basamaklıdır?`,
     cevap: "48",
   },
+  {
+    soru: "Bir kurbağa, <b>21 metre</b> derinlikteki kuyunun dibinden her gündüz <b>2 metre</b> tırmanıyor ve her gece <b>1 metre</b> geri düşüyor.<br>Kurbağa kaç gün sonra kuyudan çıkar?",
+    cevap: "20",
+  },
 ];
