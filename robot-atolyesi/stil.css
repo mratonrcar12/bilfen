@@ -1,7 +1,8 @@
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#12a5a0;color:#13343b;font:600 18px/1.2 "Baloo 2","Trebuchet MS",sans-serif;touch-action:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button.basili{transform:scale(.93)!important;filter:brightness(.94)}
 button:focus-visible{outline:4px solid #13343b;outline-offset:3px}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ekran{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}

@@ -12,7 +12,8 @@ function at(x,y,q,s,fn){X.save();X.translate(x,y);X.rotate(q);X.scale(s,s);fn();
 function star(x,y,r,f='#ffd23f',q=0){const p=[];for(let i=0;i<10;i++){const a=q-Math.PI/2+i*Math.PI/5,k=i%2?r*.5:r;p.push(x+Math.cos(a)*k,y+Math.sin(a)*k)}X.lineJoin='round';po(p,f);ln([...p,p[0],p[1]],r*.22,f)}
 function eye(x,y,r,b){ci(x,y,r,'#fff');if(b)ln([x-r*.6,y,x+r*.6,y],r*.25,INK);else{ci(x+r*.12,y+r*.05,r*.52,INK);ci(x+r*.3,y-r*.2,r*.18,'#fff')}}
 function smile(x,y,r,w=5){arc(x,y,r,.25,Math.PI-.25,w,INK)}
-const mix=(h,k)=>{const n=parseInt(h.slice(1),16),t=k<0?0:255,a=Math.abs(k);return'#'+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(v+(t-v)*a).toString(16).padStart(2,'0')}).join('')};
+const MIX=new Map();const mix=(h,k)=>{const an=h+k;let v=MIX.get(an);if(!v){if(MIX.size>4000)MIX.clear();MIX.set(an,v=mix0(h,k))}return v};
+const mix0=(h,k)=>{const n=parseInt(h.slice(1),16),t=k<0?0:255,a=Math.abs(k);return'#'+[16,8,0].map(s=>{const v=n>>s&255;return Math.round(v+(t-v)*a).toString(16).padStart(2,'0')}).join('')};
 const RENK=['#ff6b57','#3f8efc','#ffd23f','#7ac74f','#a56eff','#ff8fc7','#25c4c0','#8d9db0'];
 // k: ana renk, d: gölge, l: ışık, b: göz kırpma
 const BAS=[
