@@ -305,7 +305,7 @@ async function pdf(P){
   await lib('pdfmake/0.2.12/pdfmake.min.js');await lib('pdfmake/0.2.12/vfs_fonts.min.js');
   const H=t=>({text:t,bold:true,fillColor:'#e6eff8'});
   const content=P.flatMap((p,i)=>[{columns:[{image:'logo',width:105},{text:p.title+'\n25-29 Ocak 2027',bold:true,fontSize:15,alignment:'center',margin:[0,2,0,0]},{text:'',width:105}],margin:[0,0,0,8],...(i?{pageBreak:'before'}:{})},{text:p.sub,fontSize:11,margin:[0,0,0,8],preserveLeadingSpaces:true},
-    {table:{headerRows:1,dontBreakRows:true,widths:[62,'*','*','*','*','*'],body:[[H('DERS'),...DAYS.map((d,x)=>H(d+'\n'+DATES[x]))],...p.cells.map((r,l)=>[{stack:[{text:l+1+'. DERS',bold:true},{text:HOURS[l],fontSize:8}],fillColor:'#e6eff8'},...r.map(c=>({stack:c.filter(Boolean).map((t,j)=>({text:t,bold:j===0&&!!c[0]})),margin:[0,1,0,c.length<3?14:1]}))])]},layout:{hLineColor:()=>'#8593a1',vLineColor:()=>'#8593a1',hLineWidth:()=>.6,vLineWidth:()=>.6}}]);
+    {table:{headerRows:1,dontBreakRows:Math.max(...p.cells.flat().map(c=>c.length))<=36,widths:[62,'*','*','*','*','*'],body:[[H('DERS'),...DAYS.map((d,x)=>H(d+'\n'+DATES[x]))],...p.cells.map((r,l)=>[{stack:[{text:l+1+'. DERS',bold:true},{text:HOURS[l],fontSize:8}],fillColor:'#e6eff8'},...r.map(c=>({stack:c.filter(Boolean).map((t,j)=>({text:t,bold:j===0&&!!c[0]})),margin:[0,1,0,c.length<3?14:1]}))])]},layout:{hLineColor:()=>'#8593a1',vLineColor:()=>'#8593a1',hLineWidth:()=>.6,vLineWidth:()=>.6}}]);
   return new Promise(ok=>pdfMake.createPdf({pageSize:'A4',pageOrientation:'landscape',pageMargins:[28,24,28,24],defaultStyle:{fontSize:9},info:{title:'YKS kampı ders programı'},images:{logo:LOGO},content}).getBlob(ok))}
 async function xls(P,kind,id){
   await lib('exceljs/4.4.0/exceljs.min.js');const W=new ExcelJS.Workbook,used=new Set,B={style:'thin',color:{argb:'FF8593A1'}},bd={top:B,left:B,bottom:B,right:B},fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6EFF8'}},logo=W.addImage({base64:LOGO,extension:'png'});
@@ -314,10 +314,12 @@ async function xls(P,kind,id){
     w.columns=[['Öğrenci',26],['Sınıf',9],['Okul no',10],['Danışman',24],['Gün',12],['Tarih',13],['Ders saati',11],['Saat',15],['Ders',16],['Öğretmen',26],['Konu',28]].map(([header,width])=>({header,width}));
     students().filter(s=>kind==='t'||names.has(s.name)).forEach(s=>slots().forEach(k=>{const p=pick(s,k,T);if(!p?.t&&!(p?.free&&kind==='s'))return;const[d,l]=k.split('-').map(Number);const r=w.addRow([s.name,s.cls,s.no,s.advisor,DAYS[d],new Date(Date.UTC(2027,0,25+d)),l+1,HOURS[l],...(p.t?[p.t.subject,p.t.name,topic(p.t,k)]:['Boş ders','',''])]);r.getCell(6).numFmt='dd.mm.yyyy'}));
     w.getRow(1).eachCell(c=>{c.font={bold:true};c.fill=fill});w.autoFilter='A1:K1'}
-  for(const p of P){const w=sheet(p.name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1}});w.columns=[{width:15},...DAYS.map(()=>({width:27}))];
+  for(const p of P){const w=sheet(p.name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});w.columns=[{width:15},...DAYS.map(()=>({width:27}))];
     w.mergeCells('A1:F1');w.mergeCells('A2:F2');w.getCell('A1').value=p.title+' (25-29 Ocak 2027)';w.getCell('A1').font={bold:true,size:15};w.getCell('A1').alignment={horizontal:'center',vertical:'middle'};w.getRow(1).height=48;w.addImage(logo,{tl:{col:.1,row:.1},ext:{width:160,height:54}});w.getCell('A2').value=p.sub;w.getRow(2).height=22;
     const h=w.addRow(['DERS',...DAYS.map((d,i)=>d+'\n'+DATES[i])]);h.height=32;
-    p.cells.forEach((r,l)=>{const x=w.addRow([`${l+1}. DERS\n${HOURS[l]}`,...r.map(c=>c.filter(Boolean).join('\n'))]);x.height=Math.min(400,Math.max(48,16*Math.max(...r.map(c=>c.length))+4))});
+    // Excel satırı en çok 409 punto olabilir: kalabalık ders 18'er satırlık parçalara bölünür
+    p.cells.forEach((r,l)=>{const C=r.map(c=>c.filter(Boolean)),N=Math.ceil(Math.max(1,...C.map(c=>c.length))/18);
+      for(let n=0;n<N;n++){const q=C.map(c=>c.slice(n*18,n*18+18)),x=w.addRow([`${l+1}. DERS${n?' (devam)':''}\n${HOURS[l]}`,...q.map(c=>c.join('\n'))]);x.height=Math.min(405,Math.max(48,15.5*Math.max(...q.map(c=>c.reduce((a,t)=>a+Math.ceil(t.length/25),0)))+6))}});
     for(let y=3;y<=w.rowCount;y++)for(let x=1;x<7;x++){const c=w.getCell(y,x);c.border=bd;c.alignment={wrapText:true,vertical:'top'};if(y===3||x===1){c.fill=fill;c.font={bold:true}}}}
   return new Blob([await W.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
