@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>YKS kampı ders seçimi</title>
-<meta name="claude:search" content="Okul kampı için ders programı hazırlama sayfası. Danışman öğretmen öğrenciyi kaydeder, beş günün her ders saati için öğretmen ve konu seçer; öğretmenlerin haftalık programı ve ders ders öğrenci listeleri kendiliğinden oluşur. PDF ve Excel çıktısı verir. Mavi başlıklı, haftalık çizelge görünümlü bir etüt planlayıcı.">
+<meta name="claude:search" content="Okul kampı için ders programı hazırlama sayfası. Danışman öğretmen öğrenciyi kaydeder, beş günün her ders saati için öğretmen ve konu seçer; öğretmenlerin haftalık programı ve ders ders öğrenci listeleri kendiliğinden oluşur. Şu an bölümü, o saatte hangi öğretmende hangi öğrencilerin olduğunu gösterir. PDF ve Excel çıktısı verir. Mavi başlıklı, haftalık çizelge görünümlü bir etüt planlayıcı.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
@@ -51,6 +51,8 @@ th{background:var(--pale);font-weight:600}th small,td small{display:block;font-w
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
 .chips button{text-align:left;line-height:1.25}.chips small{display:block;font-weight:400}
 .chips [aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.now{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin:20px 0}.now section{border:1px solid var(--line);border-radius:10px;overflow:hidden}.now header{display:block;background:var(--pale);color:var(--ink);padding:10px 14px}.now header>*{padding:0}.now header b{font-size:18px}.now header span{display:block}.now ol{margin:0;padding:10px 14px 12px 38px}
+.sel{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}.sel label{width:170px}
 td ol{margin:4px 0 0;padding-left:20px}
 .off{color:var(--mute)}
 .t{border-top:1px solid var(--line);padding:16px 0}
@@ -72,7 +74,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;
 <h1>YKS kampı ders seçimi</h1>
 <p>25–29 Ocak 2027</p>
 <div id="st" role="status">Kayıtlar yükleniyor…</div>
-<nav><a href="#secim">Ders seçimi</a><a href="#ogretmenler">Öğretmen programları</a><a href="#ogrenciler">Öğrenciler</a><a href="#duzen">Öğretmen ve konular</a></nav>
+<nav><a href="#secim">Ders seçimi</a><a href="#simdi">Şu an</a><a href="#ogretmenler">Öğretmen programları</a><a href="#ogrenciler">Öğrenciler</a><a href="#duzen">Öğretmen ve konular</a></nav>
 </header>
 <main id="app"></main>
 <div id="toast" role="status" hidden></div>
@@ -95,7 +97,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const up=s=>String(s).toLocaleUpperCase('tr');
 const cmp=(a,b)=>String(a).localeCompare(String(b),'tr');
-const VIEWS=['secim','ogretmenler','ogrenciler','duzen'];
+const VIEWS=['secim','simdi','ogretmenler','ogrenciler','duzen'];
 let S={cur:null,slot:null,teacher:'mat-emir',q:'',form:{},dup:null,open:null};
 const mem={students:{},teachers:{},config:{}},queue={},KEY='yks-kamp-2027';
 let code='',since=null,timer=0,local=false,ready=false,pend=false,busy=new Set,undo=null,tt;
@@ -161,7 +163,7 @@ function render(){
   if(!ready)return;
   const v=view(),a=document.activeElement,id=a?.id,pos=a?.type==='text'||a?.type==='search'?a.selectionStart:null;
   document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
-  app.innerHTML={secim:vSecim,ogretmenler:vHoca,ogrenciler:vOgr,duzen:vDuzen}[v]();
+  app.innerHTML={secim:vSecim,simdi:vSimdi,ogretmenler:vHoca,ogrenciler:vOgr,duzen:vDuzen}[v]();
   if(id&&$(id)&&app.contains($(id))){$(id).focus({preventScroll:true});if(pos!=null)$(id).setSelectionRange(pos,pos)}
 }
 const head=()=>'<thead><tr><th>Ders</th>'+DAYS.map((d,i)=>`<th><span class="fl">${d}</span><span class="sh">${d.slice(0,3)}</span><small>${DATES[i]}</small></th>`).join('')+'</tr></thead>';
@@ -181,18 +183,38 @@ function vSecim(){
     <div class="row"><button class="p" id="go">${f.id?'Kaydet':'Ders seçimine başla'}</button><span class="mute">${students().length} öğrenci kayıtlı</span></div></form>`}
   const T=teachers(),K=slots(),n=done(s);let k=S.slot;if(k&&!K.includes(k))k=null;
   const cell=x=>{const p=pick(s,x,T),[d,l]=x.split('-'),nm=`${DAYS[d]} ${+l+1}. ders`;let h='<span class="mute">Seç</span>',c='';
-    if(p?.free)h='Boş';else if(p?.bad){h='Yeniden seç';c='bad'}else if(p){c='f';h=`<span class="fl">${esc(p.t.subject)}</span><span class="sh">${esc(SHORT[p.t.subject]||p.t.subject.slice(0,3))}</span><small>${esc(p.t.name)}</small>`}
-    return `<td><button id="c${x}" class="${c}" data-a="slot" data-k="${x}" aria-pressed="${x===k}" aria-label="${nm}: ${p?.t?esc(p.t.subject+', '+p.t.name):p?.free?'boş':'seçilmedi'}">${h}</button></td>`};
+    if(p?.free){c='f';h='Boş<span class="fl"> ders</span>'}else if(p?.bad){h='Yeniden seç';c='bad'}else if(p){c='f';h=`<span class="fl">${esc(p.t.subject)}</span><span class="sh">${esc(SHORT[p.t.subject]||p.t.subject.slice(0,3))}</span><small>${esc(p.t.name)}</small>`}
+    return `<td><button id="c${x}" class="${c}" data-a="slot" data-k="${x}" aria-pressed="${x===k}" aria-label="${nm}: ${p?.t?esc(p.t.subject+', '+p.t.name):p?.free?'boş ders':'seçilmedi'}">${h}</button></td>`};
   const grid=`<div><table class="grid">${head()}<tbody>${Array.from({length:lessons()},(_,l)=>`<tr><th>${l+1}.<span class="fl"> ders</span><small>${HOURS[l]}</small></th>${DAYS.map((_,d)=>cell(d+'-'+l)).join('')}</tr>`).join('')}</tbody></table></div>`;
   let side;
   if(k){const[d,l]=k.split('-'),L=students(),opts=T.filter(t=>gives(t,k));
     side=`<h2>${DAYS[d]} ${+l+1}. ders</h2><p class="mute" style="margin:4px 0 0">${DATES[d]}, ${HOURS[l]}. Öğretmen ve konu seçin.</p><div class="opts">${opts.map(t=>{const c=inClass(t,k,L).length,on=s.sel[k]===t.id,full=t.cap>0&&c>=t.cap&&!on;
-      return `<button id="o-${esc(t.id)}" data-a="pick" data-id="${esc(t.id)}" aria-pressed="${on}" ${full?'disabled':''}><b>${esc(t.subject)}</b><span class="c">${full?'Dolu':c+(t.cap?'/'+t.cap:'')+' öğrenci'}</span><span>${esc(t.name)}</span><span></span><span>${esc(topic(t,k))}</span></button>`}).join('')||'<p>Bu saatte ders veren öğretmen yok.</p>'}</div>
-      <div class="row"><button id="bos" data-a="pick" data-id="-">Bu saati boş bırak</button>${s.sel[k]?'<button id="sil" data-a="pick" data-id="">Seçimi kaldır</button>':''}</div>`}
+      return `<button id="o-${esc(t.id)}" data-a="pick" data-id="${esc(t.id)}" aria-pressed="${on}" ${full?'disabled':''}><b>${esc(t.subject)}</b><span class="c">${full?'Dolu':c+(t.cap?'/'+t.cap:'')+' öğrenci'}</span><span>${esc(t.name)}</span><span></span><span>${esc(topic(t,k))}</span></button>`}).join('')}<button id="bos" data-a="pick" data-id="-" aria-pressed="${s.sel[k]==='-'}"><b>Boş ders</b><span class="c">${L.filter(x=>x.sel[k]==='-').length} öğrenci</span><span>Bu saatte ders almayacak</span></button></div>
+      <div class="row">${s.sel[k]?'<button id="sil" data-a="pick" data-id="">Seçimi kaldır</button>':''}</div>`}
   else side=`<h2>${n===K.length?'Program tamamlandı':'Program özeti'}</h2><p>${n===K.length?'Çıktıyı alabilir ya da değiştirmek için bir saate tıklayabilirsiniz.':`${K.length-n} ders saati daha seçilecek. Çizelgeden bir saate tıklayın.`}</p>`;
   return `<div class="row sp"><div><h2>${esc(s.name)}</h2><span class="mute">${info(s)}. ${n}/${K.length} ders seçildi.</span></div>
   <div class="row"><button data-a="pdfS" data-id="${s.id}">PDF indir</button><button data-a="xlsS" data-id="${s.id}">Excel indir</button><button data-a="edit">Bilgileri düzenle</button><button class="${k?'':'p'}" data-a="new">Yeni öğrenci</button></div></div>
   <div class="work">${grid}<aside>${side}</aside></div>`}
+
+// Ders saatleri Türkiye saatiyle (UTC+3) mutlak zamana çevrilir; cihazın saat dilimi etkilemez
+function anlik(){
+  const n=Date.now(),L=slots().map(k=>{const[d,l]=k.split('-').map(Number),[a,b]=HOURS[l].split(' - ').map(x=>x.split('.').map(Number)),t=([h,m])=>Date.UTC(2027,0,25+d,h-3,m);return{k,a:t(a),b:t(b)}});
+  const i=L.findIndex(x=>n<x.b);if(i<0)return{k:L.at(-1).k,h:'Kamp bitti',m:'Son ders gösteriliyor.'};
+  const x=L[i],dk=t=>Math.max(1,Math.ceil((t-n)/60000)),[d,l]=x.k.split('-'),ad=`${DAYS[d]} ${+l+1}. ders`;
+  if(n>=x.a)return{k:x.k,h:'Şu an '+ad,m:`Dersin bitmesine ${dk(x.b)} dakika var.`};
+  if(!i)return{k:x.k,h:'Kamp henüz başlamadı',m:'İlk ders 25 Ocak Pazartesi 09.00. O dersin listesi gösteriliyor.'};
+  return dk(x.a)<=60?{k:x.k,h:'Şu an ara',m:`Sıradaki ${ad}, ${dk(x.a)} dakika sonra başlıyor.`}:{k:x.k,h:'Bugünkü dersler bitti',m:`Sıradaki ${ad}, ${DATES[d]} ${HOURS[l].slice(0,5)}.`}}
+function vSimdi(){
+  const A=anlik(),K=slots(),man=S.nk&&K.includes(S.nk),k=man?S.nk:A.k,[d,l]=k.split('-').map(Number),T=teachers(),L=students();
+  const V=T.filter(t=>gives(t,k)).map(t=>({t,o:inClass(t,k,L)})),full=V.filter(v=>v.o.length),empty=V.filter(v=>!v.o.length);
+  const rest=L.filter(s=>!pick(s,k,T)?.t),li=s=>`<li>${esc(s.name)}${s.cls?` <span class="mute">${esc(s.cls)}</span>`:''}</li>`;
+  return `<h2>${man?`${DAYS[d]} ${l+1}. ders`:A.h}</h2><p style="margin:4px 0 0">${man?'Seçtiğiniz ders gösteriliyor.':A.m}</p>
+  <div class="sel"><label>Gün<select id="nd" data-c="nk">${DAYS.map((x,i)=>`<option value="${i}" ${i===d?'selected':''}>${x}</option>`).join('')}</select></label><label>Ders<select id="nl" data-c="nk">${Array.from({length:lessons()},(_,i)=>`<option value="${i}" ${i===l?'selected':''}>${i+1}. ders</option>`).join('')}</select></label>${man?'<button class="p" data-a="live">Şu ana dön</button>':''}</div>
+  <p class="mute" style="margin:14px 0 0">${DAYS[d]} ${l+1}. ders, ${DATES[d]}, ${HOURS[l]}. ${L.length-rest.length} öğrenci derste.</p>
+  ${full.length?`<div class="now">${full.map(({t,o})=>`<section><header><b>${esc(t.name)}</b><span>${esc(t.subject)}, ${o.length} öğrenci</span><span class="mute">${esc(topic(t,k))}</span></header><ol>${o.map(li).join('')}</ol></section>`).join('')}</div>`:'<p>Bu derse henüz öğrenci yazılmadı.</p>'}
+  ${empty.length?`<div class="t"><h3>Öğrencisi olmayan öğretmenler</h3><p>${empty.map(v=>esc(v.t.name)).join(', ')}</p></div>`:''}
+  ${rest.length?`<div class="t"><h3>Bu saatte dersi olmayan öğrenciler</h3><p>${rest.map(s=>esc(s.name)+(s.cls?' ('+esc(s.cls)+')':'')).join(', ')}</p></div>`:''}`}
+setInterval(()=>{if(ready&&view()==='simdi'&&!S.nk)remote()},15000);
 
 function vHoca(){
   const T=teachers(),L=students(),t=T.find(x=>x.id===S.teacher)||T[0];if(!t)return'<h2>Henüz öğretmen yok</h2><p>Öğretmen ve konular sayfasından ekleyin.</p>';
@@ -232,6 +254,7 @@ const A={
   open(b){S.cur=b.dataset.id;S.dup=null;S.form={};const s=students().find(x=>x.id===S.cur),T=teachers();S.slot=slots().find(k=>{const p=pick(s,k,T);return!p||p.bad})||null;go('secim')},
   new(){const s=mem.students[S.cur];S.form={advisor:s?.advisor||'',cls:s?.cls||''};S.cur=S.slot=null;render();$('name').focus()},
   edit(){const s=mem.students[S.cur];S.form={id:S.cur,name:s.name,advisor:s.advisor,cls:s.cls,no:s.no};S.cur=null;render()},
+  live(){S.nk=null;render()},
   teacher(b){S.teacher=b.dataset.id;render()},
   delS(b){const id=b.dataset.id,o=clone(mem.students[id]);save('students',id,{...o,deleted:true});if(S.cur===id)S.cur=null;render();toast(o.name+' silindi.',()=>{save('students',id,o);render()})},
   delT(b){const o=getT(b.dataset.id),n=students().filter(s=>Object.values(s.sel).includes(o.id)).length;save('teachers',o.id,{...o,deleted:true});render();toast(`${o.name} silindi.${n?` ${n} öğrencinin seçimi yenilenmeli.`:''}`,()=>{save('teachers',o.id,o);render()})},
@@ -253,7 +276,7 @@ app.addEventListener('change',async e=>{const x=e.target,c=x.dataset.c;
   if(x.id==='file'){const f=x.files[0];if(!f)return;let n=0;try{const o=JSON.parse(await f.text());if(!o.students||!o.teachers)throw 0;
       for(const col in mem)for(const[id,d]of Object.entries(o[col]||{}))if(/^[\w-]+$/.test(id)&&d&&typeof d==='object'&&(d.updatedAt||0)>(mem[col][id]?.updatedAt||0)){save(col,id,d);n++}
       render();toast(n+' kayıt yedekten alındı.')}catch{toast('Bu dosya bir kamp yedeği değil.')}return}
-  if(!c)return;if(c==='less'){save('config','general',{lessons:+x.value});return render()}
+  if(!c)return;if(c==='nk'){S.nk=$('nd').value+'-'+$('nl').value;return render()}if(c==='less'){save('config','general',{lessons:+x.value});return render()}
   const t=getT(x.closest('[data-t]').dataset.t),v=x.value.trim();
   if(c==='day')t.days=ALL.filter(d=>d===+x.dataset.d?x.checked:t.days.includes(d));
   else if(c==='topic'){t.topics={...t.topics};if(v)t.topics[x.dataset.k]=v;else delete t.topics[x.dataset.k]}
@@ -271,7 +294,7 @@ const slug=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,c=>({ç:'c',ğ
 function pages(kind,id){
   const T=teachers(),L=students(),R=Array.from({length:lessons()},(_,l)=>l);
   if(kind==='s'){const q=S.q.toLocaleLowerCase('tr');return L.filter(s=>id?s.id===id:[s.name,s.cls,s.no,s.advisor].join(' ').toLocaleLowerCase('tr').includes(q)).map(s=>({name:s.name,title:'YKS KAMPI DERS PROGRAMI',sub:`Öğrenci: ${s.name}    Sınıf: ${s.cls||'-'}    Okul no: ${s.no||'-'}    Danışman: ${s.advisor}`,
-    cells:R.map(l=>DAYS.map((_,d)=>{const k=d+'-'+l,p=pick(s,k,T);return p?.t?[p.t.subject,p.t.name,topic(p.t,k)]:p?.free?['','Boş']:['']}))}))}
+    cells:R.map(l=>DAYS.map((_,d)=>{const k=d+'-'+l,p=pick(s,k,T);return p?.t?[p.t.subject,p.t.name,topic(p.t,k)]:p?.free?['Boş ders']:['']}))}))}
   return T.filter(t=>!id||t.id===id).map(t=>({name:t.name,title:up(t.subject)+' DERS PROGRAMI',sub:`Öğretmen: ${t.name}`,
     cells:R.map(l=>DAYS.map((_,d)=>{const k=d+'-'+l;return gives(t,k)?[topic(t,k),...inClass(t,k,L).map((s,i)=>`${i+1}. ${s.name}${s.cls?' ('+s.cls+')':''}`)]:['','Ders yok']}))}))}
 async function out(type,kind,id){
@@ -289,7 +312,7 @@ async function xls(P,kind,id){
   const sheet=(n,o)=>{const b=n.replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,27)||'Sayfa';let x=b,i=2;while(used.has(up(x)))x=b+' '+i++;used.add(up(x));return W.addWorksheet(x,o)};
   if(!id){const w=sheet('Tüm seçimler',{views:[{state:'frozen',ySplit:1}]}),T=teachers(),names=new Set(P.map(p=>p.name));
     w.columns=[['Öğrenci',26],['Sınıf',9],['Okul no',10],['Danışman',24],['Gün',12],['Tarih',13],['Ders saati',11],['Saat',15],['Ders',16],['Öğretmen',26],['Konu',28]].map(([header,width])=>({header,width}));
-    students().filter(s=>kind==='t'||names.has(s.name)).forEach(s=>slots().forEach(k=>{const p=pick(s,k,T);if(!p?.t)return;const[d,l]=k.split('-').map(Number);const r=w.addRow([s.name,s.cls,s.no,s.advisor,DAYS[d],new Date(Date.UTC(2027,0,25+d)),l+1,HOURS[l],p.t.subject,p.t.name,topic(p.t,k)]);r.getCell(6).numFmt='dd.mm.yyyy'}));
+    students().filter(s=>kind==='t'||names.has(s.name)).forEach(s=>slots().forEach(k=>{const p=pick(s,k,T);if(!p?.t&&!(p?.free&&kind==='s'))return;const[d,l]=k.split('-').map(Number);const r=w.addRow([s.name,s.cls,s.no,s.advisor,DAYS[d],new Date(Date.UTC(2027,0,25+d)),l+1,HOURS[l],...(p.t?[p.t.subject,p.t.name,topic(p.t,k)]:['Boş ders','',''])]);r.getCell(6).numFmt='dd.mm.yyyy'}));
     w.getRow(1).eachCell(c=>{c.font={bold:true};c.fill=fill});w.autoFilter='A1:K1'}
   for(const p of P){const w=sheet(p.name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1}});w.columns=[{width:15},...DAYS.map(()=>({width:27}))];
     w.mergeCells('A1:F1');w.mergeCells('A2:F2');w.getCell('A1').value=p.title+' (25-29 Ocak 2027)';w.getCell('A1').font={bold:true,size:15};w.getCell('A1').alignment={horizontal:'center',vertical:'middle'};w.getRow(1).height=48;w.addImage(logo,{tl:{col:.1,row:.1},ext:{width:160,height:54}});w.getCell('A2').value=p.sub;w.getRow(2).height=22;
